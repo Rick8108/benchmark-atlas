@@ -298,6 +298,111 @@ export interface CategorySummary {
   leader: RowPreview | null
 }
 
+export interface AnalysisBenchmark {
+  id: string
+  name: string
+  short_name: string
+  category: string
+  category_name: string
+  category_icon: string
+  color: string
+  description: string
+  focus: string
+  rationale: string
+  weight: number
+  weight_pct: number
+  source_name: string
+  publisher: string
+  homepage: string
+  unit: string
+  score_label: string
+  updated_at: string | null
+  row_count: number
+  covered_models: number
+  top_model: TopModelRef | null
+}
+
+export interface AnalysisComponent {
+  benchmark_id: string
+  raw_score: number | null
+  normalized: number | null
+  contribution: number | null
+  unit: string
+  weight_pct: number
+}
+
+export interface AnalysisEntry {
+  rank: number
+  model_id: string
+  model_name: string
+  organization: string | null
+  is_open: boolean | null
+  is_new: boolean
+  score: number
+  coverage: number
+  total_benchmarks: number
+  coverage_weight_pct: number
+  is_complete: boolean
+  components: AnalysisComponent[]
+}
+
+export type AnalysisScoring = 'relative' | 'percentile'
+export type MissingStrategy = 'renormalize' | 'zero' | 'fixed' | 'exclude'
+
+export interface AnalysisSettings {
+  weights: Record<string, number>
+  scoring: AnalysisScoring
+  missing_strategy: MissingStrategy
+  missing_score: number
+  min_benchmarks: number
+  min_weight_pct: number
+}
+
+export interface AnalysisSettingsBenchmark {
+  id: string
+  name: string
+  short_name: string
+  category: string
+  category_name: string
+  category_icon: string
+  color: string
+  description: string
+  focus: string
+  rationale: string
+  unit: string
+  score_label: string
+  covered_models: number
+  default_weight_pct: number
+  current_weight_pct: number
+}
+
+export interface AnalysisSettingsPayload {
+  configured: boolean
+  defaults: AnalysisSettings
+  current: AnalysisSettings
+  benchmarks: AnalysisSettingsBenchmark[]
+}
+
+export interface AnalysisPayload {
+  name: string
+  tagline: string
+  description: string
+  formula: string
+  relative_score: string
+  scoring: AnalysisScoring
+  missing_strategy: MissingStrategy
+  missing_score: number
+  notes: string[]
+  min_benchmarks: number
+  min_weight_pct: number
+  total_weight: number
+  total_benchmarks: number
+  tracked_models: number
+  qualified_models: number
+  benchmarks: AnalysisBenchmark[]
+  leaderboard: AnalysisEntry[]
+}
+
 export interface OverviewPayload {
   generated_at: string
   stats: OverviewStats
@@ -308,6 +413,7 @@ export interface OverviewPayload {
   usage: UsageSnapshot[]
   sources: SourceBrief[]
   hero_benchmark_ids: string[]
+  analysis: AnalysisPayload
 }
 
 export interface BenchmarksPayload {

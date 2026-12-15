@@ -2,7 +2,7 @@
 # Atlas launcher installed by the benchmark-atlas .deb package.
 set -euo pipefail
 
-APP_DIR="/usr/lib/benchmark-atlas"
+APP_DIR="/opt/benchmark-atlas"
 SHARE_DIR="/usr/share/benchmark-atlas"
 
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
@@ -10,6 +10,7 @@ if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
 Atlas — 模型能力观测站
 
 用法:
+  atlas-desktop                打开桌面应用窗口（推荐）
   benchmark-atlas              启动本地服务（默认 http://127.0.0.1:8080）
   benchmark-atlas --open       启动并尝试用默认浏览器打开
   benchmark-atlas --help       显示本帮助

@@ -10,11 +10,7 @@ export function UsagePulse({ usage }: { usage: UsageSnapshot | null }) {
   if (!usage) {
     return (
       <section className="surface-raised col-span-12 rounded-[28px] p-5 sm:p-6 2xl:col-span-5">
-        <SectionHeading
-          eyebrow="Ecosystem Signal"
-          title="生态用量"
-          description="真实开发者调用与留存数据，不参与能力跑分。"
-        />
+        <SectionHeading eyebrow="Ecosystem Signal" title="生态用量" />
         <EmptyState
           className="mt-5"
           title="暂无公开用量信号"
@@ -50,7 +46,7 @@ export function UsagePulse({ usage }: { usage: UsageSnapshot | null }) {
       <SectionHeading
         eyebrow="Ecosystem Signal"
         title={usage.title}
-        description={usage.subtitle}
+        info="真实开发者调用与留存数据，不参与能力排名。"
         action={
           <Badge variant="positive" className="gap-1.5">
             <Flame className="size-3" />
@@ -97,8 +93,7 @@ export function UsagePulse({ usage }: { usage: UsageSnapshot | null }) {
         ))}
       </div>
 
-      <div className="mt-auto flex items-center justify-between gap-3 pt-5 text-[11px] text-muted-foreground">
-        <span>仅作生态采用信号，不计入能力排名</span>
+      <div className="mt-auto flex items-center justify-end gap-3 pt-5 text-[11px] text-muted-foreground">
         <a
           href={usage.page_url}
           target="_blank"

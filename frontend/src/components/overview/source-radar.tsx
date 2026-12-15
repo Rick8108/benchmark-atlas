@@ -21,7 +21,6 @@ export function SourceRadar({ sources }: { sources: SourceBrief[] }) {
       <SectionHeading
         eyebrow="Source Health"
         title="数据源雷达"
-        description={`${online}/${sources.length} 个公开来源在线，失败时自动保留上一份可用快照。`}
         action={
           <Button variant="ghost" size="sm" asChild>
             <Link to="/sources">

@@ -653,6 +653,7 @@ mod tests {
         let mut prefix_aliases = std::collections::BTreeMap::new();
         prefix_aliases.insert("opus".into(), "claude opus".into());
         prefix_aliases.insert("fable".into(), "claude fable".into());
+        prefix_aliases.insert("grogu".into(), "grok 4 6".into());
         ModelRules {
             effort_tokens: [
                 "high", "medium", "low", "max", "xhigh", "minimal", "extra", "thinking",
@@ -660,7 +661,7 @@ mod tests {
             .iter()
             .map(|s| s.to_string())
             .collect(),
-            noise_tokens: ["unknown", "none", "self", "hosted", "it"]
+            noise_tokens: ["unknown", "none", "self", "hosted", "together", "it"]
                 .iter()
                 .map(|s| s.to_string())
                 .collect(),
@@ -716,6 +717,17 @@ mod tests {
             canonical_model_id("Z.ai GLM-5.3 Flash", &rules),
             "glm 5 3 flash"
         );
+        assert_eq!(canonical_model_id("grogu", &rules), "grok 4 6");
+    }
+
+    #[test]
+    fn canonical_merges_provider_suffixes() {
+        let rules = test_rules();
+        assert_eq!(
+            canonical_model_id("kimi-k3.1-pro-together_max", &rules),
+            canonical_model_id("Kimi K3.1 Pro", &rules)
+        );
+        assert_eq!(canonical_model_id("Kimi K3.1 Pro", &rules), "kimi k 3 1 pro");
     }
 
     #[test]

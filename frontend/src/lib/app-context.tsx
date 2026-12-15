@@ -9,7 +9,12 @@ import {
   type ReactNode,
 } from 'react'
 import { api, SNAPSHOT_EXPORT_URL } from './api'
-import type { MetaPayload, StatusPayload } from './types'
+import type {
+  AnalysisSettings,
+  AnalysisSettingsPayload,
+  MetaPayload,
+  StatusPayload,
+} from './types'
 
 export interface ActionResult {
   ok: boolean
@@ -30,6 +35,9 @@ interface AppContextValue {
   retryBootstrap: () => Promise<void>
   syncAll: () => Promise<ActionResult>
   syncSource: (id: string) => Promise<ActionResult>
+  analysisSettings: AnalysisSettingsPayload | null
+  refreshAnalysisSettings: () => Promise<void>
+  saveAnalysisSettings: (settings: AnalysisSettings) => Promise<ActionResult>
   exportUrl: string
 }
 
@@ -41,6 +49,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<StatusPayload | null>(null)
   const [backendError, setBackendError] = useState<string | null>(null)
   const [dataVersion, setDataVersion] = useState(0)
+  const [analysisSettings, setAnalysisSettings] = useState<AnalysisSettingsPayload | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
 
   const metaRef = useRef<MetaPayload | null>(null)
@@ -70,10 +79,25 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const refreshAnalysisSettings = useCallback(async () => {
+    try {
+      const payload = await api.getAnalysisSettings()
+      setAnalysisSettings(payload)
+    } catch {
+      // The setup dialog stays hidden until settings can be read; pages surface
+      // backend errors through the boot screen instead.
+    }
+  }, [])
+
   useEffect(() => {
     void loadMeta()
     void refreshStatus()
-  }, [loadMeta, refreshStatus])
+    void refreshAnalysisSettings()
+  }, [loadMeta, refreshStatus, refreshAnalysisSettings])
+
+  useEffect(() => {
+    if (status?.ready && !analysisSettings) void refreshAnalysisSettings()
+  }, [status?.ready, analysisSettings, refreshAnalysisSettings])
 
   useEffect(() => {
     const interval = !status?.ready || status?.syncing ? 1500 : 10000
@@ -140,6 +164,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [refreshStatus],
   )
 
+  const saveAnalysisSettings = useCallback(
+    async (settings: AnalysisSettings): Promise<ActionResult> => {
+      try {
+        const payload = await api.saveAnalysisSettings(settings)
+        setAnalysisSettings(payload)
+        setDataVersion((version) => version + 1)
+        return { ok: true, message: '综合指数设置已保存' }
+      } catch (error) {
+        const message = error instanceof Error ? error.message : '保存设置失败'
+        return { ok: false, message }
+      }
+    },
+    [],
+  )
+
   const retryBootstrap = useCallback(async () => {
     await refreshStatus()
     if (!metaRef.current) await loadMeta()
@@ -159,6 +198,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       retryBootstrap,
       syncAll,
       syncSource,
+      analysisSettings,
+      refreshAnalysisSettings,
+      saveAnalysisSettings,
       exportUrl: SNAPSHOT_EXPORT_URL,
     }),
     [
@@ -172,6 +214,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       retryBootstrap,
       syncAll,
       syncSource,
+      analysisSettings,
+      refreshAnalysisSettings,
+      saveAnalysisSettings,
     ],
   )
 

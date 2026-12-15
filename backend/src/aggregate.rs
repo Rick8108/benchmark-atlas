@@ -2,7 +2,7 @@ use chrono::{DateTime, Utc};
 use std::cmp::Ordering;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use crate::config::AppConfig;
+use crate::config::{AnalysisSettings, AppConfig};
 use crate::models::{
     BenchmarkData, BenchmarkSummary, CategorySummary, ModelProfile, ModelScore, OverviewPayload,
     OverviewStats, ProgressState, RowPreview, Snapshot, SnapshotStats, SourceBenchmarkRef,
@@ -569,6 +569,7 @@ pub fn benchmark_summaries(snapshot: &Snapshot, preview_len: usize) -> Vec<Bench
 pub fn overview_payload(
     config: &AppConfig,
     snapshot: &Snapshot,
+    analysis_settings: &AnalysisSettings,
     runtime: &BTreeMap<String, SourceRuntime>,
     runs: &[SyncRun],
     _next_run_at: DateTime<Utc>,
@@ -708,6 +709,7 @@ pub fn overview_payload(
         usage: snapshot.usage.clone(),
         sources,
         hero_benchmark_ids: snapshot.hero_benchmark_ids.clone(),
+        analysis: crate::analysis::build_analysis_with_settings(config, snapshot, analysis_settings),
     }
 }
 

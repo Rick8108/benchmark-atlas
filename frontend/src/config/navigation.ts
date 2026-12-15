@@ -54,6 +54,12 @@ export const NAV_SECTIONS: NavSection[] = [
         icon: 'Database',
         description: '抓取状态、策略与同步日志',
       },
+      {
+        to: '/settings',
+        label: '设置',
+        icon: 'Settings',
+        description: '综合指数权重、计分与缺失处理',
+      },
     ],
   },
 ]
@@ -89,6 +95,11 @@ export const PAGE_COPY: Record<string, PageCopy> = {
     eyebrow: 'DATA PIPELINE',
     title: '数据源',
     description: 'Atlas 主动抓取与调度的控制台：查看每个来源的健康度、抓取策略、手动触发同步与历史日志。',
+  },
+  '/settings': {
+    eyebrow: 'SETTINGS',
+    title: '设置',
+    description: '',
   },
 }
 

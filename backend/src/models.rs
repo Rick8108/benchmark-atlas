@@ -2,7 +2,10 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
-use crate::config::{AppMeta, CategoryConfig, SourceConfig, SourceKind};
+use crate::config::{
+    AnalysisScoring, AnalysisSettings, AppMeta, CategoryConfig, MissingStrategy, SourceConfig,
+    SourceKind,
+};
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Benchmark {
@@ -487,6 +490,106 @@ pub struct OverviewPayload {
     pub usage: Vec<UsageSnapshot>,
     pub sources: Vec<SourceBrief>,
     pub hero_benchmark_ids: Vec<String>,
+    pub analysis: AnalysisPayload,
+}
+
+#[derive(Clone, Debug, Serialize, Default)]
+pub struct AnalysisBenchmark {
+    pub id: String,
+    pub name: String,
+    pub short_name: String,
+    pub category: String,
+    pub category_name: String,
+    pub category_icon: String,
+    pub color: String,
+    pub description: String,
+    pub focus: String,
+    pub rationale: String,
+    pub weight: f64,
+    pub weight_pct: f64,
+    pub source_name: String,
+    pub publisher: String,
+    pub homepage: String,
+    pub unit: String,
+    pub score_label: String,
+    pub updated_at: Option<String>,
+    pub row_count: usize,
+    pub covered_models: usize,
+    pub top_model: Option<TopModelRef>,
+}
+
+#[derive(Clone, Debug, Serialize, Default)]
+pub struct AnalysisComponent {
+    pub benchmark_id: String,
+    pub raw_score: Option<f64>,
+    pub normalized: Option<f64>,
+    pub contribution: Option<f64>,
+    pub unit: String,
+    pub weight_pct: f64,
+}
+
+#[derive(Clone, Debug, Serialize, Default)]
+pub struct AnalysisEntry {
+    pub rank: u32,
+    pub model_id: String,
+    pub model_name: String,
+    pub organization: Option<String>,
+    pub is_open: Option<bool>,
+    pub is_new: bool,
+    pub score: f64,
+    pub coverage: usize,
+    pub total_benchmarks: usize,
+    pub coverage_weight_pct: f64,
+    pub is_complete: bool,
+    pub components: Vec<AnalysisComponent>,
+}
+
+#[derive(Clone, Debug, Serialize, Default)]
+pub struct AnalysisPayload {
+    pub name: String,
+    pub tagline: String,
+    pub description: String,
+    pub formula: String,
+    pub relative_score: String,
+    pub scoring: AnalysisScoring,
+    pub missing_strategy: MissingStrategy,
+    pub missing_score: f64,
+    pub notes: Vec<String>,
+    pub min_benchmarks: usize,
+    pub min_weight_pct: f64,
+    pub total_weight: f64,
+    pub total_benchmarks: usize,
+    pub tracked_models: usize,
+    pub qualified_models: usize,
+    pub benchmarks: Vec<AnalysisBenchmark>,
+    pub leaderboard: Vec<AnalysisEntry>,
+}
+
+#[derive(Clone, Debug, Serialize, Default)]
+pub struct AnalysisSettingsBenchmark {
+    pub id: String,
+    pub name: String,
+    pub short_name: String,
+    pub category: String,
+    pub category_name: String,
+    pub category_icon: String,
+    pub color: String,
+    pub description: String,
+    pub focus: String,
+    pub rationale: String,
+    pub unit: String,
+    pub score_label: String,
+    pub covered_models: usize,
+    pub default_weight_pct: f64,
+    pub current_weight_pct: f64,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct AnalysisSettingsPayload {
+    pub configured: bool,
+    pub defaults: AnalysisSettings,
+    pub current: AnalysisSettings,
+    pub benchmarks: Vec<AnalysisSettingsBenchmark>,
 }
 
 #[derive(Clone, Debug, Serialize)]

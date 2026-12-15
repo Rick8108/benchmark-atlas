@@ -70,6 +70,7 @@
       "none",
       "self",
       "hosted",
+      "together",
       "it"
     ],
     "prefix_noise": [
@@ -96,7 +97,8 @@
       "opus": "claude opus",
       "fable": "claude fable",
       "sonnet": "claude sonnet",
-      "haiku": "claude haiku"
+      "haiku": "claude haiku",
+      "grogu": "grok 4 6"
     },
     "drop_tokens": [
       "v"
@@ -338,6 +340,67 @@
       "arc-agi-2",
       "dualentry-accounting",
       "aicodingdaily-coding"
+    ]
+  },
+  "analysis": {
+    "name": "Atlas Analysis",
+    "tagline": "综合实力榜",
+    "description": "把精选榜单换算到同一把 0–100 的尺子上，再按权重合成一个总分。它回答「综合能力现在排在哪」，不替代单榜里的原始分数和测试配置。",
+    "formula": "Σ（单榜得分 × 权重）÷ 已覆盖权重",
+    "relative_score": "单榜得分 =（该榜模型数 − 名次）÷（该榜模型数 − 1）× 100",
+    "min_benchmarks": 4,
+    "min_weight_pct": 65,
+    "default_scoring": "percentile",
+    "default_missing_strategy": "renormalize",
+    "default_missing_score": 40,
+    "notes": [
+      "不同量纲的原始分不直接相加，只在榜内换算成统一 0–100 得分，再进入加权平均。",
+      "每张榜只取模型名下原始分最高的一条成绩，可能来自不同的推理强度或运行工具；具体配置可以在原榜单里看到。",
+      "ECI 这类已经汇总多项测试的二阶指数不重复计入，LiveBench 2.0 保留为动态综合套件。"
+    ],
+    "benchmarks": [
+      {
+        "benchmark_id": "livebench-2",
+        "weight": 15,
+        "focus": "跨领域的动态综合套件",
+        "rationale": "官方按周期更新题库，覆盖推理、编程、长程 Agent 与设计等多条能力线。作为唯一保留的综合套件，给 15% 观察模型面对新题时的整体适应性。"
+      },
+      {
+        "benchmark_id": "gpqa-diamond",
+        "weight": 10,
+        "focus": "研究生水平的科学知识",
+        "rationale": "题目由领域专家编写且防搜索，用来区分模型是否真正掌握物理、化学与生物的高阶知识。给 10%，作为科学素养的基础项。"
+      },
+      {
+        "benchmark_id": "frontiermath",
+        "weight": 13,
+        "focus": "研究级数学推导",
+        "rationale": "题目未公开，需要多步严格推导，是当前最不容易靠背题得分的数学测试之一。给 13%，让数学与符号推理在总分里占足够分量。"
+      },
+      {
+        "benchmark_id": "arc-agi-2",
+        "weight": 12,
+        "focus": "抽象规则推理与泛化",
+        "rationale": "半私有验证集要求模型从少量示例中归纳规则，测的是迁移能力而不是背题。占 12%，补上数学与科学知识题测不到的抽象推理维度。"
+      },
+      {
+        "benchmark_id": "aicodingdaily-coding",
+        "weight": 20,
+        "focus": "真实项目里的编码交付",
+        "rationale": "使用真实多项目任务，覆盖代码质量、Bug 发现、迭代速度与边界用例；不同推理强度和运行工具分别记分。作为与日常开发最接近的一项，占 20%，是单项最高权重。"
+      },
+      {
+        "benchmark_id": "vals-terminal-bench-4-1",
+        "weight": 15,
+        "focus": "终端环境中的 Agent 工程能力",
+        "rationale": "在 Docker 终端里完成配置、编译与排错，并以公开的 Mini-SWE-agent Harness 统一测试。占 15%，衡量模型调用工具、长程完成任务的能力。"
+      },
+      {
+        "benchmark_id": "designarena-game-dev",
+        "weight": 15,
+        "focus": "前端实现与交互审美",
+        "rationale": "真实用户对模型生成的单文件 HTML 游戏两两盲选，以 Elo 排位、胜率展示。占 15%，让视觉与交互质量进入综合分，而不只是做对题。"
+      }
     ]
   },
   "sources": [

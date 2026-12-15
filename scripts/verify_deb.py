@@ -16,8 +16,12 @@ from pathlib import Path
 REQUIRED_CONTROL = ["./control", "./md5sums", "./conffiles", "./postinst", "./prerm", "./postrm"]
 REQUIRED_DATA = [
     "./usr/bin/benchmark-atlas",
-    "./usr/lib/benchmark-atlas/benchmark-atlas",
-    "./usr/lib/benchmark-atlas/frontend/dist/index.html",
+    "./usr/bin/atlas-desktop",
+    "./opt/benchmark-atlas/benchmark-atlas",
+    "./opt/benchmark-atlas/desktop.py",
+    "./opt/benchmark-atlas/frontend/dist/index.html",
+    "./usr/share/applications/atlas.desktop",
+    "./usr/share/icons/hicolor/256x256/apps/atlas.png",
     "./etc/benchmark-atlas/atlas.json",
     "./usr/share/benchmark-atlas/seed/store.json",
     "./lib/systemd/system/benchmark-atlas.service",
@@ -102,7 +106,7 @@ def main() -> int:
                 raise SystemExit(f"md5 mismatch for {rel}")
             if member.uid != 0 or member.gid != 0 or member.uname != "root":
                 raise SystemExit(f"non-root ownership on {rel}")
-        binary = tar.extractfile("./usr/lib/benchmark-atlas/benchmark-atlas").read()  # type: ignore[union-attr]
+        binary = tar.extractfile("./opt/benchmark-atlas/benchmark-atlas").read()  # type: ignore[union-attr]
         if binary[:4] != b"\x7fELF" or binary[4] != 2 or int.from_bytes(binary[18:20], "little") != 62:
             raise SystemExit("backend binary is not an x86-64 ELF")
         launcher = tar.extractfile("./usr/bin/benchmark-atlas").read().decode("utf-8")  # type: ignore[union-attr]
@@ -111,6 +115,13 @@ def main() -> int:
         launcher_mode = tar.getmember("./usr/bin/benchmark-atlas").mode
         if not launcher_mode & 0o111:
             raise SystemExit("launcher is not executable")
+        desktop = tar.extractfile("./opt/benchmark-atlas/desktop.py").read().decode("utf-8")  # type: ignore[union-attr]
+        if not desktop.startswith("#!/usr/bin/python3"):
+            raise SystemExit("desktop.py is missing its python shebang")
+        if not tar.getmember("./usr/bin/atlas-desktop").mode & 0o111:
+            raise SystemExit("atlas-desktop launcher is not executable")
+        if "Exec=/usr/bin/atlas-desktop" not in tar.extractfile("./usr/share/applications/atlas.desktop").read().decode("utf-8"):  # type: ignore[union-attr]
+            raise SystemExit("atlas.desktop entry is missing its launcher")
 
     digest = hashlib.sha256(raw).hexdigest()
     print(f"OK  {path}")

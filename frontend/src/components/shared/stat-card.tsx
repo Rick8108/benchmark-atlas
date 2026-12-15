@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { InfoHint } from '@/components/shared/info-hint'
 import { cn } from '@/lib/utils'
 
 interface StatCardProps {
@@ -29,7 +30,7 @@ export function StatCard({
   return (
     <div
       className={cn(
-        'group relative flex min-h-[138px] flex-col justify-between overflow-hidden rounded-[24px] p-5 transition-transform duration-300 hover:-translate-y-0.5',
+        'group relative flex min-h-[120px] flex-col justify-between overflow-hidden rounded-[24px] p-5 transition-transform duration-300 hover:-translate-y-0.5',
         ink ? 'ink-panel' : 'surface-raised',
         className,
       )}
@@ -45,10 +46,13 @@ export function StatCard({
         </>
       )}
       <div className="relative flex items-center justify-between gap-3">
-        <span className={cn('eyebrow', ink && 'text-white/50')}>{label}</span>
+        <span className="flex min-w-0 items-center gap-1">
+          <span className={cn('eyebrow', ink && 'text-white/50')}>{label}</span>
+          {hint && <InfoHint tone={tone} size="sm" label={`${label}说明`}>{hint}</InfoHint>}
+        </span>
         <span
           className={cn(
-            'flex size-9 items-center justify-center rounded-[12px]',
+            'flex size-9 shrink-0 items-center justify-center rounded-[12px]',
             ink ? 'border border-white/10 bg-white/[0.08] text-white' : 'surface-inset text-muted-foreground',
           )}
           style={!ink && accent ? { color: accent } : undefined}
@@ -65,11 +69,6 @@ export function StatCard({
             <span className={cn('text-[13px] font-medium', ink ? 'text-white/55' : 'text-muted-foreground')}>{unit}</span>
           )}
         </div>
-        {hint && (
-          <div className={cn('mt-2 line-clamp-2 text-[12px] leading-relaxed', ink ? 'text-white/55' : 'text-muted-foreground')}>
-            {hint}
-          </div>
-        )}
         {footer}
       </div>
     </div>

@@ -32,17 +32,17 @@ Version: {version}
 Architecture: {arch}
 Maintainer: {maintainer}
 Installed-Size: {installed_size}
-Depends: bash, coreutils
+Depends: bash, coreutils, python3, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1
 Section: utils
 Priority: optional
 Homepage: {homepage}
-Description: open-source benchmark observatory for open and closed AI models
- Atlas is a self-hosted, Rust-powered benchmark aggregator and dashboard for
- AI model evaluation. It actively fetches 24 public benchmarks and real-world
- usage signals from 9 live sources (Epoch AI, LiveBench, ARC Prize, Vals AI,
+Description: desktop benchmark observatory for open and closed AI models
+ Atlas is a Rust-powered benchmark aggregator and desktop app for AI model
+ evaluation. It actively fetches 24 public benchmarks and real-world usage
+ signals from 9 live sources (Epoch AI, LiveBench, ARC Prize, Vals AI,
  DualEntry, DesignArena / Intelligence.ai, AI Coding Daily, OpenCode), unifies
  model identities, keeps cost semantics explicit, and renders everything in a
- local web UI.
+ native desktop window.
  .
  Why it exists: legacy leaderboards such as Artificial Analysis have tilted
  toward the closed-source camp and lost credibility as a neutral ground
@@ -51,9 +51,10 @@ Description: open-source benchmark observatory for open and closed AI models
  identity, cost and provenance rules. Code, data pipeline and binaries are
  fully open source.
  .
- This package installs the static Linux binary (musl, no OpenSSL runtime
- dependency), the prebuilt frontend, a launcher (/usr/bin/benchmark-atlas) and
- an optional systemd service.
+ This package installs the static Linux backend (musl, no OpenSSL runtime
+ dependency), the prebuilt frontend, a native GTK/WebKit2 desktop launcher
+ (atlas-desktop with an applications menu entry), the CLI launcher
+ (/usr/bin/benchmark-atlas) and an optional systemd service.
 """
 
 POSTINST = """#!/bin/sh
@@ -61,8 +62,14 @@ set -e
 if [ -d /run/systemd/system ] && command -v systemctl >/dev/null 2>&1; then
   systemctl daemon-reload >/dev/null 2>&1 || true
 fi
-echo "Atlas installed. Run 'benchmark-atlas --open' (or 'benchmark-atlas')."
-echo "Optional system service: sudo systemctl enable --now benchmark-atlas"
+if command -v update-desktop-database >/dev/null 2>&1; then
+  update-desktop-database /usr/share/applications >/dev/null 2>&1 || true
+fi
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+  gtk-update-icon-cache -q /usr/share/icons/hicolor >/dev/null 2>&1 || true
+fi
+echo "Atlas installed. Open 'Atlas' from the applications menu or run 'atlas-desktop'."
+echo "CLI mode is still available via 'benchmark-atlas'; optional service: sudo systemctl enable --now benchmark-atlas"
 exit 0
 """
 
@@ -191,9 +198,14 @@ def build_deb(
     def put(path: str, data: bytes, mode: int = 0o644) -> None:
         files[path] = (data, mode)
 
-    # Launcher, binary, unit, config, seed and documentation.
+    # Desktop shell, launchers, binary, unit, config, seed and documentation.
     put("usr/bin/benchmark-atlas", (ROOT / "packaging/linux/benchmark-atlas").read_bytes(), 0o755)
-    put("usr/lib/benchmark-atlas/benchmark-atlas", binary.read_bytes(), 0o755)
+    put("usr/bin/atlas-desktop", (ROOT / "packaging/linux/atlas-desktop").read_bytes(), 0o755)
+    put("opt/benchmark-atlas/benchmark-atlas", binary.read_bytes(), 0o755)
+    put("opt/benchmark-atlas/desktop.py", (ROOT / "packaging/linux/desktop.py").read_bytes(), 0o755)
+    put("opt/benchmark-atlas/icon.png", (ROOT / "packaging/linux/atlas.png").read_bytes(), 0o644)
+    put("usr/share/applications/atlas.desktop", (ROOT / "packaging/linux/atlas.desktop").read_bytes(), 0o644)
+    put("usr/share/icons/hicolor/256x256/apps/atlas.png", (ROOT / "packaging/linux/atlas.png").read_bytes(), 0o644)
     put("etc/benchmark-atlas/atlas.json", config_path.read_bytes(), 0o644)
     put("usr/share/benchmark-atlas/seed/store.json", seed_path.read_bytes(), 0o644)
     put("lib/systemd/system/benchmark-atlas.service", (ROOT / "packaging/linux/benchmark-atlas.service").read_bytes(), 0o644)
@@ -206,7 +218,7 @@ def build_deb(
         if not path.is_file():
             continue
         rel = path.relative_to(dist_dir).as_posix()
-        put(f"usr/lib/benchmark-atlas/frontend/dist/{rel}", path.read_bytes(), 0o644)
+        put(f"opt/benchmark-atlas/frontend/dist/{rel}", path.read_bytes(), 0o644)
 
     # md5sums for all regular data files.
     md5_lines = []
@@ -314,20 +326,28 @@ def validate_deb(path: Path) -> None:
         for required in ["./control", "./md5sums", "./conffiles", "./postinst", "./prerm", "./postrm"]:
             assert required in control_names, f"missing {required} in control tar"
         control = tar.extractfile("./control").read().decode("utf-8")  # type: ignore[union-attr]
-        for field in ["Package: benchmark-atlas", "Architecture: amd64", "Depends: bash, coreutils"]:
+        for field in [
+            "Package: benchmark-atlas",
+            "Architecture: amd64",
+            "Depends: bash, coreutils, python3, python3-gi, gir1.2-gtk-3.0, gir1.2-webkit2-4.1",
+        ]:
             assert field in control, f"missing {field} in control"
     with tarfile.open(fileobj=io.BytesIO(members["data.tar.gz"]), mode="r:gz") as tar:
         names = set(tar.getnames())
         for required in [
             "./usr/bin/benchmark-atlas",
-            "./usr/lib/benchmark-atlas/benchmark-atlas",
-            "./usr/lib/benchmark-atlas/frontend/dist/index.html",
+            "./usr/bin/atlas-desktop",
+            "./opt/benchmark-atlas/benchmark-atlas",
+            "./opt/benchmark-atlas/desktop.py",
+            "./opt/benchmark-atlas/frontend/dist/index.html",
+            "./usr/share/applications/atlas.desktop",
+            "./usr/share/icons/hicolor/256x256/apps/atlas.png",
             "./etc/benchmark-atlas/atlas.json",
             "./usr/share/benchmark-atlas/seed/store.json",
             "./lib/systemd/system/benchmark-atlas.service",
         ]:
             assert required in names, f"missing {required} in data tar"
-        binary = tar.extractfile("./usr/lib/benchmark-atlas/benchmark-atlas").read()  # type: ignore[union-attr]
+        binary = tar.extractfile("./opt/benchmark-atlas/benchmark-atlas").read()  # type: ignore[union-attr]
         assert binary[:4] == b"\x7fELF" and binary[4] == 2 and int.from_bytes(binary[18:20], "little") == 62
 
 

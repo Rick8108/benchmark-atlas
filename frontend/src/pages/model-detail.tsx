@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowUpRight, GitCompareArrows, Layers } from 'lucide-react'
 import { ModelRadar } from '@/components/charts/model-radar'
 import { OpenBadge } from '@/components/shared/badges'
+import { InfoHint } from '@/components/shared/info-hint'
 import { MetricBar } from '@/components/shared/metric-bar'
 import { ModelAvatar } from '@/components/shared/model-avatar'
 import { SectionHeading } from '@/components/shared/section-heading'
@@ -141,36 +142,44 @@ export function ModelDetailPage() {
 
         <div className="relative mt-6 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
           <div className="surface-inset rounded-[18px] px-4 py-4">
-            <p className="eyebrow text-[9.5px]">相对强度</p>
+            <p className="flex items-center gap-1 eyebrow text-[9.5px]">
+              相对强度
+              <InfoHint size="sm" label="相对强度说明">各榜以榜首为 100 归一后的均值。</InfoHint>
+            </p>
             <p className="tnum mt-2 text-[28px] leading-none font-semibold tracking-[-0.045em]">
               {model.normalized_index.toFixed(1)}
               <span className="ml-1 text-[12px] font-medium text-muted-foreground">/ 100</span>
             </p>
-            <p className="mt-2 text-[11px] text-muted-foreground">各榜以榜首为 100 归一后的均值</p>
           </div>
           <div className="surface-inset rounded-[18px] px-4 py-4">
-            <p className="eyebrow text-[9.5px]">覆盖榜单</p>
+            <p className="flex items-center gap-1 eyebrow text-[9.5px]">
+              覆盖榜单
+              <InfoHint size="sm" label="覆盖榜单说明">来自 {model.sources.length} 个公开来源。</InfoHint>
+            </p>
             <p className="tnum mt-2 text-[28px] leading-none font-semibold tracking-[-0.045em]">
               {model.coverage}
               <span className="ml-1 text-[12px] font-medium text-muted-foreground">个</span>
             </p>
-            <p className="mt-2 text-[11px] text-muted-foreground">来自 {model.sources.length} 个公开来源</p>
           </div>
           <div className="surface-inset rounded-[18px] px-4 py-4">
-            <p className="eyebrow text-[9.5px]">最佳名次</p>
+            <p className="flex items-center gap-1 eyebrow text-[9.5px]">
+              最佳名次
+              <InfoHint size="sm" label="最佳名次说明">在任一收录榜单中的最高排名。</InfoHint>
+            </p>
             <p className="tnum mt-2 text-[28px] leading-none font-semibold tracking-[-0.045em]">
               #{model.best_rank}
             </p>
-            <p className="mt-2 text-[11px] text-muted-foreground">在任一收录榜单中的最高排名</p>
           </div>
           <div className="surface-inset rounded-[18px] px-4 py-4">
-            <p className="eyebrow text-[9.5px]">成绩条目</p>
+            <p className="flex items-center gap-1 eyebrow text-[9.5px]">
+              成绩条目
+              <InfoHint size="sm" label="成绩条目说明">
+                {model.is_open === true ? '开放权重模型' : model.is_open === false ? '闭源 API 模型' : '权重属性未知'}
+              </InfoHint>
+            </p>
             <p className="tnum mt-2 text-[28px] leading-none font-semibold tracking-[-0.045em]">
               {model.scores.length}
               <span className="ml-1 text-[12px] font-medium text-muted-foreground">项</span>
-            </p>
-            <p className="mt-2 text-[11px] text-muted-foreground">
-              {model.is_open === true ? '开放权重模型' : model.is_open === false ? '闭源 API 模型' : '权重属性未知'}
             </p>
           </div>
         </div>
@@ -181,7 +190,7 @@ export function ModelDetailPage() {
           <SectionHeading
             eyebrow="Capability Profile"
             title="能力轮廓"
-            description="按能力线取该模型表现最好的一项，以各榜榜首为 100 归一；未收录的类别记为 0。"
+            info="按能力线取该模型表现最好的一项，以各榜榜首为 100 归一；未收录的类别记为 0。"
           />
           <div className="surface-inset mt-5 rounded-[22px] p-3 sm:p-4">
             <ModelRadar axes={categoryAxes} series={radarSeries} height={318} />
@@ -220,7 +229,7 @@ export function ModelDetailPage() {
           <SectionHeading
             eyebrow="Cross-Benchmark Results"
             title="跨榜成绩"
-            description={`${model.coverage} 个榜单中的表现，按能力线与榜单优先级排列；点击任意一行可跳到对应榜单。`}
+            info={`${model.coverage} 个榜单中的表现，按能力线与榜单优先级排列；点击任意一行可跳到对应榜单。`}
             action={
               <Badge variant="soft" size="lg">
                 {formatScore(model.normalized_index, '分')} 相对强度

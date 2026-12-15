@@ -9,6 +9,7 @@ import {
   X,
 } from 'lucide-react'
 import { RankingBars } from '@/components/charts/ranking-bars'
+import { InfoHint } from '@/components/shared/info-hint'
 import { LeaderboardTable } from '@/components/shared/leaderboard-table'
 import { PageHeader } from '@/components/shared/page-header'
 import { SectionHeading } from '@/components/shared/section-heading'
@@ -145,7 +146,7 @@ export function LeaderboardsPage() {
   if (error && !data) {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
+        <PageHeader eyebrow={copy.eyebrow} title={copy.title} />
         <ErrorState message={error} onRetry={reload} />
       </div>
     )
@@ -186,7 +187,6 @@ export function LeaderboardsPage() {
       <PageHeader
         eyebrow={copy.eyebrow}
         title={copy.title}
-        description={copy.description}
         actions={
           <>
             <Badge variant="soft" size="lg" className="h-9 px-3.5">
@@ -221,9 +221,6 @@ export function LeaderboardsPage() {
             )
           })}
         </ToggleGroup>
-        <p className="hidden shrink-0 text-[11.5px] text-muted-foreground 2xl:block">
-          选择榜单后，图表与完整排名会在右侧展开。
-        </p>
       </div>
 
       <div className="grid grid-cols-12 gap-5">
@@ -361,9 +358,6 @@ export function LeaderboardsPage() {
                     <h2 className="text-[26px] leading-[1.12] font-semibold tracking-[-0.04em] sm:text-[32px]">
                       {activeDetail.benchmark.name}
                     </h2>
-                    <p className="mt-3 text-[13.5px] leading-relaxed text-muted-foreground">
-                      {activeDetail.benchmark.description}
-                    </p>
                     <div className="mt-3.5 flex flex-wrap gap-1.5">
                       {activeDetail.benchmark.tags.map((tag) => (
                         <span
@@ -428,12 +422,12 @@ export function LeaderboardsPage() {
                 <SectionHeading
                   eyebrow="Visual Ranking"
                   title={`Top 12 · 排名图`}
-                  description={
+                  info={
                     effectiveMetric === 'score'
                       ? '按官方名次排列；条形长度表示得分，分数口径因榜而异。'
                       : effectiveMetric === 'cost'
-                        ? '按官方名次排列；条形长度表示该来源公开的成本字段。'
-                        : '按官方名次排列；条形长度表示单次评测或单题耗时。'
+                        ? '按官方名次排列；条形长度表示该来源公开的成本字段。切换指标时，名次仍沿用官方排名，不按成本重排。'
+                        : '按官方名次排列；条形长度表示单次评测或单题耗时。切换指标时，名次仍沿用官方排名，不按耗时重排。'
                   }
                   action={
                     <ToggleGroup
@@ -473,15 +467,10 @@ export function LeaderboardsPage() {
                   )}
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-muted-foreground">
-                  <span>
-                    {ranking && ranking.items.length > 0
-                      ? `图中展示前 ${ranking.items.length} 名 · 共 ${activeDetail.benchmark.row_count} 条成绩`
-                      : '切换指标查看可用数据'}
-                  </span>
-                  {effectiveMetric !== 'score' && (
-                    <span>提示：切换成本 / 耗时时，名次仍沿用官方排名，不按成本重排。</span>
-                  )}
+                <div className="mt-4 text-[11.5px] text-muted-foreground">
+                  {ranking && ranking.items.length > 0
+                    ? `图中展示前 ${ranking.items.length} 名 · 共 ${activeDetail.benchmark.row_count} 条成绩`
+                    : '切换指标查看可用数据'}
                 </div>
               </section>
 
@@ -672,7 +661,10 @@ function HeroMetric({
 }) {
   return (
     <div className="surface-inset rounded-[18px] px-4 py-3.5">
-      <p className="eyebrow text-[9.5px]">{label}</p>
+      <p className="flex items-center gap-1 eyebrow text-[9.5px]">
+        {label}
+        {sub && <InfoHint size="sm" label={`${label}说明`}>{sub}</InfoHint>}
+      </p>
       <p
         className="mt-1.5 truncate text-[15px] leading-snug font-semibold tracking-[-0.025em]"
         style={accent ? { color: accent } : undefined}
@@ -680,7 +672,6 @@ function HeroMetric({
       >
         {value}
       </p>
-      <p className="mt-1 truncate text-[10.5px] text-muted-foreground">{sub}</p>
     </div>
   )
 }

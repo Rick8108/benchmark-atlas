@@ -18,6 +18,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { CategoryBadge } from '@/components/shared/badges'
+import { InfoHint } from '@/components/shared/info-hint'
 import { PageHeader } from '@/components/shared/page-header'
 import { SectionHeading } from '@/components/shared/section-heading'
 import { ErrorState, PageSkeleton } from '@/components/shared/states'
@@ -111,7 +112,7 @@ export function SourcesPage() {
   if (error && !data) {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
+        <PageHeader eyebrow={copy.eyebrow} title={copy.title} />
         <ErrorState message={error} onRetry={reload} />
       </div>
     )
@@ -154,7 +155,6 @@ export function SourcesPage() {
       <PageHeader
         eyebrow={copy.eyebrow}
         title={copy.title}
-        description={copy.description}
         actions={
           <>
             <Button variant="outline" size="pill" asChild>
@@ -192,44 +192,52 @@ export function SourcesPage() {
             </span>
             <div className="min-w-0">
               <p className="eyebrow text-[10px]">Sync Orchestrator</p>
-              <h2 className="mt-1.5 text-[21px] leading-tight font-semibold tracking-[-0.03em] sm:text-[23px]">
-                {liveProgress
-                  ? `正在并行抓取 ${liveProgress.completed}/${liveProgress.total} 个数据源`
-                  : online === total
-                    ? '全部公开数据源运行正常'
-                    : '部分数据源需要关注'}
-              </h2>
-              <p className="mt-2 max-w-2xl text-[12.5px] leading-relaxed text-muted-foreground">
-                {liveProgress
-                  ? liveProgress.message ?? '抓取完成后会自动原子替换本地快照，并刷新所有视图。'
-                  : `每 ${formatMinutes(data.refresh_minutes)} 主动同步一次；下一次将在 ${timeAgo(data.next_run_at)}（${formatDateTime(data.next_run_at)}）触发。单个来源失败时自动保留上一份可用快照。`}
-              </p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                <h2 className="text-[21px] leading-tight font-semibold tracking-[-0.03em] sm:text-[23px]">
+                  {liveProgress
+                    ? `正在并行抓取 ${liveProgress.completed}/${liveProgress.total} 个数据源`
+                    : online === total
+                      ? '全部公开数据源运行正常'
+                      : '部分数据源需要关注'}
+                </h2>
+                <InfoHint>
+                  {liveProgress
+                    ? liveProgress.message ?? '抓取完成后会自动原子替换本地快照，并刷新所有视图。'
+                    : `每 ${formatMinutes(data.refresh_minutes)} 主动同步一次；下一次将在 ${timeAgo(data.next_run_at)}（${formatDateTime(data.next_run_at)}）触发。单个来源失败时自动保留上一份可用快照。`}
+                </InfoHint>
+              </div>
             </div>
           </div>
 
           <div className="grid shrink-0 grid-cols-3 gap-2 sm:min-w-[400px]">
             <div className="surface-inset rounded-[18px] px-4 py-3.5">
-              <p className="eyebrow text-[9.5px]">在线来源</p>
-              <p className="tnum mt-1.5 text-[22px] leading-none font-semibold tracking-[-0.04em]">
+              <p className="flex items-center gap-1 eyebrow text-[9.5px]">
+                在线来源
+                <InfoHint size="sm" label="在线来源说明">当前健康或正在同步的来源数 / 启用来源总数。</InfoHint>
+              </p>
+              <p className="tnum mt-2 text-[22px] leading-none font-semibold tracking-[-0.04em]">
                 {online}/{total}
               </p>
-              <p className="mt-1.5 text-[10.5px] text-muted-foreground">启用来源</p>
             </div>
             <div className="surface-inset rounded-[18px] px-4 py-3.5">
-              <p className="eyebrow text-[9.5px]">最近全量耗时</p>
-              <p className="tnum mt-1.5 text-[22px] leading-none font-semibold tracking-[-0.04em]">
+              <p className="flex items-center gap-1 eyebrow text-[9.5px]">
+                最近全量耗时
+                <InfoHint size="sm" label="最近全量耗时说明">
+                  {lastFullRun ? `上次全量抓取完成于 ${timeAgo(lastFullRun.finished_at)}。` : '最近一次全量抓取耗时。'}
+                </InfoHint>
+              </p>
+              <p className="tnum mt-2 text-[22px] leading-none font-semibold tracking-[-0.04em]">
                 {formatMs(lastDuration || null)}
               </p>
-              <p className="mt-1.5 text-[10.5px] text-muted-foreground">
-                {lastFullRun ? timeAgo(lastFullRun.finished_at) : '运行数据'}
-              </p>
             </div>
             <div className="surface-inset rounded-[18px] px-4 py-3.5">
-              <p className="eyebrow text-[9.5px]">快照记录</p>
-              <p className="tnum mt-1.5 text-[22px] leading-none font-semibold tracking-[-0.04em]">
+              <p className="flex items-center gap-1 eyebrow text-[9.5px]">
+                快照记录
+                <InfoHint size="sm" label="快照记录说明">榜单成绩行与用量序列点数之和。</InfoHint>
+              </p>
+              <p className="tnum mt-2 text-[22px] leading-none font-semibold tracking-[-0.04em]">
                 {formatInt(totalRows)}
               </p>
-              <p className="mt-1.5 text-[10.5px] text-muted-foreground">行 / 用量点</p>
             </div>
           </div>
         </div>
@@ -429,7 +437,7 @@ export function SourcesPage() {
           <SectionHeading
             eyebrow="Sync History"
             title="抓取日志"
-            description={`保留最近 ${data.runs.length} 次运行 · ${okRuns} 次完全成功 · 展开任意一条查看逐源结果。`}
+            info={`保留最近 ${data.runs.length} 次运行 · ${okRuns} 次完全成功 · 展开任意一条查看逐源结果。`}
           />
           <Badge variant="soft" size="lg" className="shrink-0 self-start">
             <FileJson />
@@ -578,13 +586,13 @@ function PolicyCard({
   description: string
 }) {
   return (
-    <div className="surface-soft flex items-start gap-3.5 rounded-[22px] p-5">
-      <span className="surface-inset flex size-10 shrink-0 items-center justify-center rounded-[13px] text-muted-foreground">
+    <div className="surface-soft flex items-center gap-3.5 rounded-[22px] px-4 py-4">
+      <span className="surface-inset flex size-9 shrink-0 items-center justify-center rounded-[12px] text-muted-foreground">
         <Icon className="size-4" />
       </span>
-      <div>
-        <h3 className="text-[14px] font-semibold tracking-[-0.02em]">{title}</h3>
-        <p className="mt-1.5 text-[12px] leading-relaxed text-muted-foreground">{description}</p>
+      <div className="flex min-w-0 items-center gap-1">
+        <h3 className="text-[13.5px] font-semibold tracking-[-0.02em]">{title}</h3>
+        <InfoHint size="sm" label={`${title}说明`}>{description}</InfoHint>
       </div>
     </div>
   )

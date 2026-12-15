@@ -50,7 +50,6 @@ export function CapabilityPulse({
       <SectionHeading
         eyebrow="Capability Pulse"
         title="能力前沿"
-        description="切换榜单，观察当前领跑者、分数与差距；条形长度按各自榜单的分数口径绘制。"
       />
 
       <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

@@ -1,413 +1,259 @@
-# Atlas · 模型能力观测站
+# Benchmark Atlas
 
-**Benchmark Atlas** 是一个用 **Rust（Axum）** 编写的基准榜单聚合与可视化项目：后端主动并行抓取全球公开模型评测榜单，统一模型身份、分数与成本口径并保存为本地快照；前端用 **React + Tailwind CSS + shadcn/ui** 把这些数据持续汇总、主动可视化。
+**把公开的模型评测收进一个桌面应用。看原始成绩，也可以自己定总榜的算法。**
 
-**GitHub**：<https://github.com/Rick8108/benchmark-atlas> · **License**：MIT（代码）· 榜单数据归各发布方所有（见文末）
+我做 Atlas，是因为我已经不再信任 Artificial Analysis。在我看来，它如今全面倒向了闭源阵营，在开源和闭源模型之间做比较时，已经失去了作为中立评测方的公信力。
 
-它不生产跑分，也不人工录入任何成绩——页面上看到的每一个数字，都来自公开来源的实时抓取。
+但 benchmark 还是得看。
 
----
+要是我另做一张总榜，替所有人决定数学占多少、编程占多少、没参加的测试算几分，你还是得先相信我。于是 Atlas 把这些选择放到了第一次启动的窗口里。你可以直接用推荐配比，也可以改完再看排名。每一项都能回到原榜核对。
 
-## 为什么做 Atlas：当榜单不再中立，而 benchmark 还是得看
+[Windows 安装版](dist/Atlas_1.0.0_x64-setup.exe) · [Windows 便携版](dist/Atlas-1.0.0-win64-portable.zip) · [Ubuntu 24.04](dist/benchmark-atlas_1.0.0_amd64.deb) · [安装说明](#安装) · [评测来源](#评测来源) · [从源码构建](#从源码构建) · [MIT](LICENSE)
 
-**痛点很直接：Artificial Analysis 当下已全面倒向闭源阵营，在开源与闭源模型之间丧失了中立性与公信力；但 benchmark 还是得看。**
+![Atlas 总览：综合排名、各榜成绩与覆盖情况](docs/screenshots/overview-light.png)
 
-问题从来不是「看不看榜」，而是「看谁的榜、数据能不能追溯、口径是不是只服务于单一叙事」。Atlas 因此不去做另一张黑盒总榜，而是：
+## 一项成绩都没变，为什么从第 16 掉到了第 22？
 
-- **回到一手来源**：直接抓取 Epoch AI、LiveBench、ARC Prize、Vals AI、DualEntry、DesignArena、AI Coding Daily、OpenCode 等公开原始页面，不转载二手结论；
-- **开源与闭源同一把尺**：同一套模型身份归一、成本字段、开放权重标注与排名规则，不把两者混成一个不可审计的总分；
-- **口径透明**：ECI、百分制、总分、Elo 分开展示；成本区分单题 / 单 Prompt / 整套；来源、授权、原始链接逐项可见；
-- **连代码、配置、快照和二进制一起开源**：任何人都可以审计、复现、替换数据源或自建部署，不再只依赖某一家商业榜单给出的「结论」。
+在随包的 [2026 年 12 月 15 日快照（UTC）](data/store.json)里，DeepSeek V4.1 Flash 1214 有四项成绩：LiveBench 2.0、AI Coding Daily、Terminal-Bench 4.1 和 DesignArena。它们合计占推荐权重的 65%。另外三项，GPQA Diamond、FrontierMath 和 ARC-AGI-2，还没有这个版本的记录。
 
-> **English**: Artificial Analysis has tilted toward the closed-source camp and lost credibility as a neutral benchmark between open and closed models — yet benchmarks still matter. Atlas is an open-source, self-hostable observatory that goes back to primary public sources (Epoch AI, LiveBench, ARC Prize, Vals AI, DualEntry, DesignArena, AI Coding Daily, OpenCode), applies the same model-identity, cost and provenance rules to open and closed models, and keeps every score auditable.
+保持同一份快照、同一套权重、同一种计分方式，只改「缺失成绩处理」，两个版本的先后顺序就会变：
 
-| 总览 · 浅色 | 总览 · 深色 |
-| --- | --- |
-| ![总览浅色](docs/screenshots/overview-light.png) | ![总览深色](docs/screenshots/overview-dark.png) |
+| 缺失成绩处理 | Flash 1214（4/7 项） | Flash 1017（7/7 项） |
+| --- | ---: | ---: |
+| 按已覆盖权重折算（推荐） | 71.3 分 · 第 16 | 60.9 分 · 第 19 |
+| 缺失记 0 分 | 46.3 分 · 第 22 | 60.9 分 · 第 15 |
+| 缺失按固定分计入，这里用 40 分 | 60.3 分 · 第 18 | 60.9 分 · 第 17 |
+| 仅完整覆盖模型入榜 | 不入榜 | 60.9 分 · 第 9 |
 
-| 榜单库 | 模型对比 |
-| --- | --- |
-| ![榜单库](docs/screenshots/leaderboards.png) | ![模型对比](docs/screenshots/compare.png) |
+`1214` 的四项成绩按推荐权重加起来，给总分贡献了约 46.3 分。只看测过的部分，就用未舍入的加权和除以 65%；缺项记零，就保留这 46.3 分；每项补 40 分，缺掉的 35% 权重就再贡献 14 分。
 
-| 模型库 | 数据源与抓取日志 |
-| --- | --- |
-| ![模型库](docs/screenshots/models.png) | ![数据源](docs/screenshots/sources.png) |
+`1017` 七项都测过，**分数一次都没变，名次却变了四次**。最后一行只剩 11 个模型参加排名，前三行有 31 个。所以我看总榜时，先看两个模型共同参加了哪些测试，再看相差几分。
 
-> 截图使用当前快照渲染（1600 × 1000 视口）。项目内置的 [data/store.json](data/store.json) 是最近一次基线快照，并会在服务启动后按计划自动刷新。
+## Atlas Analysis 怎么算
 
----
+第一次打开 Atlas，点「保存并开始」即可采用推荐设置。以后在「设置 → 综合指数公式」里修改，保存后总览会立即重算，不用重新抓取数据。想回到默认值，点「恢复推荐配置」，再点「保存设置」。
 
-## 下载与安装
+![综合指数设置：计分方式、缺失成绩、七项权重和入榜门槛](docs/screenshots/settings.png)
 
-本仓库同时托管源码、Windows 可执行文件与 Ubuntu 24.04 安装包，GitHub Releases 页也会附带同样的构建产物。
+| 榜单 | 测什么 | 推荐权重 |
+| --- | --- | ---: |
+| LiveBench 2.0 | 面对定期更新的题目，跨领域完成推理、编程等任务 | 15% |
+| GPQA Diamond | 回答研究生水平的物理、化学和生物问题 | 10% |
+| FrontierMath | 完成研究级数学推导 | 13% |
+| ARC-AGI-2 | 从少量示例归纳规则，再用到新题上 | 12% |
+| AI Coding Daily | 在真实项目中写代码、找问题、完成迭代 | 20% |
+| Vals Terminal-Bench 4.1 | 在终端里调用工具，完成配置、编译和排错 | 15% |
+| DesignArena · HTML 游戏开发 | 让用户盲选两个 HTML 游戏，比较实现和交互体验 | 15% |
 
-| 平台 | 文件 | 说明 |
-| --- | --- | --- |
-| **Ubuntu 24.04 (amd64)** | [dist/benchmark-atlas_1.0.0_amd64.deb](dist/benchmark-atlas_1.0.0_amd64.deb) | 静态 musl 后端 + 预构建前端 + 配置 + 基线快照 + 启动器 + 可选 systemd 服务 |
-| **Windows x64** | [bin/benchmark-atlas.exe](bin/benchmark-atlas.exe) | 绿色单文件后端，配合仓库内 `frontend/dist` 启动 |
-| **全部源码** | 整个仓库 | Rust（Axum）后端 + React / Tailwind / shadcn 前端 + 配置 + 打包脚本 |
+**先算单榜。** 同一模型在一张榜有多种配置时，取原始分最高的一条。默认用「名次百分位」：按每个模型的最佳原始分重新排名，再算 `100 ×（模型数 − 名次）÷（模型数 − 1）`。同分并列，只有一个模型时记 100 分。这里数的是模型，不是原榜的成绩行。例如 DesignArena 原榜按 Elo 排序，Atlas 的综合指数用的是盲测胜率。
 
-### Ubuntu 24.04 安装 `.deb`
+百分位告诉你排在什么位置，不保留原始分差。如果你更关心离最高分有多远，可以切到「相对榜首分」：`100 × 模型原始分 ÷ 该榜最高分`。
+
+**再算总榜。** 默认至少覆盖 4 张榜，且覆盖权重不低于 65%，两项都满足才入榜。推荐公式是 `Σ（单榜得分 × 权重）÷ 已覆盖权重`。这样不会把没测过当成答错，但如果缺的恰好是弱项，综合分就可能偏高。只想比较测过同一套题的模型，可以选「仅完整覆盖模型入榜」。
+
+七项权重和两道门槛都能改。权重填 `0` 就不计那一项，保存时其余权重按比例换算到合计 100%。总览里可以筛选「开放权重」和「完整覆盖」。往下滚动，还能看到每张榜测了什么、为什么推荐这个权重。ECI 等已经汇总过多项测试的指数留在榜单库，不再加进总分。
+
+[推荐配置](config/atlas.json) · [计算代码与测试](backend/src/analysis.rs) · [设置界面](frontend/src/components/settings/analysis-settings-editor.tsx)
+
+## 真要选模型，得看你用的是哪一行
+
+比如我想知道一个开放权重模型能不能替掉手上的闭源模型。平常我用 OpenCode，推理强度开 High。那我该拿哪条成绩来比？
+
+同一份快照里，DeepSeek V4.1 Flash 1214 在 [AI Coding Daily](https://aicodingdaily.com/leaderboard) 上有四条记录：
+
+| 原榜名次 | 运行工具（Harness） | 推理强度 | 得分 | 每次提示的费用 |
+| ---: | --- | --- | ---: | ---: |
+| 19 | OpenCode | Max | 81.39 | $0.02 |
+| 23 | DeepSeek Harness | Max | 79.34 | $0.03 |
+| 30 | OpenCode Go | Max | 75.87 | $0.03 |
+| 39 | OpenCode | High | 72.56 | $0.02 |
+
+第一行和最后一行，模型版本相同，工具相同，榜上列出的费用也一样。推理强度一个是 Max，一个是 High，成绩差了 **8.83 分**。总榜取的是第 19 名那条，我自己更该看第 39 名。
+
+- **查自己的配置**：打开「榜单库」，选 AI Coding Daily，在排名表里搜 `1214`。点「查看原始榜单」可以回到发布方的网站。
+- **挑几个模型试用**：打开「模型库」，点卡片右上角的 `+`，最多选四个，再点「对比所选」。对比页每张榜只取各模型的最好成绩，具体配置还得回单榜看。
+- **核对模型版本**：打开 `1214` 的模型档案。即使 ARC-AGI-2 有 `1017` 的记录，Atlas 也不会把旧版本的分数借给新版。
+
+![模型对比：并排查看各模型的覆盖范围、分数与名次](docs/screenshots/compare.png)
+
+[榜单库](docs/screenshots/leaderboards.png) · [模型库](docs/screenshots/models.png) · [抓取日志](docs/screenshots/sources.png) · [深色外观](docs/screenshots/overview-dark.png)
+
+## 安装
+
+Windows 和 Ubuntu 的安装包都带有界面、Rust 后端和初始快照。打开应用就能看榜，不需要另开浏览器、安装开发工具或配置数据库。联网后可以刷新，关闭窗口时随应用启动的后端也会退出。
+
+### Windows 10 / 11 x64
+
+- **[安装版](dist/Atlas_1.0.0_x64-setup.exe)**：双击安装，从开始菜单打开 Atlas。无边框窗口可拖动顶栏移动，右上角可以最小化、最大化或关闭。
+- **[便携版](dist/Atlas-1.0.0-win64-portable.zip)**：先完整解压，再双击 `Atlas.exe`。请把 `WebView2Loader.dll` 留在同一目录，单独复制 EXE 会导致启动失败。
+
+如果系统缺少 WebView2 Runtime，请安装微软的 [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。它和便携包里的 DLL 是两回事。
+
+两种版本都在 `%APPDATA%\com.rick8108.atlas\data\` 保存快照 `store.json` 和个人设置 `analysis-settings.json`，升级时保留。桌面版每次启动都会从程序内恢复 `config/atlas.json`，长期调整抓取规则请用源码或命令行后端。
+
+### Ubuntu 24.04 amd64
+
+下载 [DEB 安装包](dist/benchmark-atlas_1.0.0_amd64.deb) 和 [SHA-256 校验文件](dist/benchmark-atlas_1.0.0_amd64.deb.sha256)，在下载目录运行：
 
 ```bash
+sha256sum -c benchmark-atlas_1.0.0_amd64.deb.sha256
 sudo apt install ./benchmark-atlas_1.0.0_amd64.deb
-benchmark-atlas --open          # 启动服务并打开 http://127.0.0.1:8080
 ```
 
-或者作为常驻系统服务运行（可选）：
+在应用菜单打开 **Atlas**，或运行 `atlas-desktop`。APT 会安装 GTK 3、WebKit2GTK 4.1 和 Python 绑定。快照、个人设置和 `desktop-backend.log` 默认放在 `~/.local/share/benchmark-atlas/`。卸载用 `sudo apt remove benchmark-atlas`。
+
+> **网络访问**：Windows 桌面版只监听 `127.0.0.1` 的随机端口。Ubuntu 桌面版使用随机端口，但启动的后端监听所有 IPv4 网卡；命令行后端和 systemd 服务默认监听 `0.0.0.0:8080`。API 不要求登录，能连上端口的人可以读取数据、触发同步和修改综合指数设置。请用防火墙限制入站访问，不要直接暴露到公网。
+
+<details>
+<summary>可选：单独运行网页服务或 API</summary>
+
+Windows 在仓库根目录运行 `bin\benchmark-atlas.exe`。这个文件只启动后端，需要仓库中的 `config/atlas.json` 和 `frontend/dist/`，与便携包里的 `Atlas.exe` 不同。
+
+Ubuntu 安装 DEB 后可以选用以下任一方式：
 
 ```bash
-sudo systemctl enable --now benchmark-atlas
-# 浏览器打开 http://<服务器地址>:8080
-sudo systemctl status benchmark-atlas
+benchmark-atlas          # 前台运行，访问 http://127.0.0.1:8080
+benchmark-atlas --open   # 启动并尝试用默认浏览器打开
+sudo systemctl enable --now benchmark-atlas  # 常驻服务
 ```
 
-包内文件与行为：
+Ubuntu 的桌面应用与当前用户运行的命令行服务共用数据目录，不要让两个实例同时写入。systemd 使用独立的 `/var/lib/benchmark-atlas/`，首次启动若没有快照会自行抓取。三者都读 `/etc/benchmark-atlas/atlas.json`。
 
-| 路径 | 说明 |
+</details>
+
+## 评测来源
+
+Atlas 不自己跑评测。v1.0.0 随包快照收录了 **24 张榜单、628 个模型、2,378 条成绩**，其中 174 个模型标为开放权重。同步后，数量和排名都会变化。
+
+| 来源 | 收录内容 |
 | --- | --- |
-| `/usr/bin/benchmark-atlas` | 启动器：准备数据目录、写入默认环境变量并启动后端；支持 `--open` / `--help` |
-| `/usr/lib/benchmark-atlas/benchmark-atlas` | 静态链接的 x86-64 musl 后端（约 9.6 MB，**不依赖 OpenSSL / glibc**） |
-| `/usr/lib/benchmark-atlas/frontend/dist/` | 预构建的前端静态资源 |
-| `/etc/benchmark-atlas/atlas.json` | 注册表与模型规则配置（Debian conffile，升级时保留你的修改） |
-| `/usr/share/benchmark-atlas/seed/store.json` | 首次启动的基线快照 |
-| `/lib/systemd/system/benchmark-atlas.service` | 可选 systemd 服务（`DynamicUser` + `StateDirectory`，数据写入 `/var/lib/benchmark-atlas`） |
-| `/usr/share/doc/benchmark-atlas/` | `README.md`、`LICENSE`、`copyright` |
+| [Epoch Capabilities Index](https://epoch.ai/eci) | ECI 能力指数、95% 置信区间、权重开放情况 |
+| [Epoch Benchmarking Hub](https://epoch.ai/benchmarks) | GPQA Diamond、FrontierMath、HLE、SimpleBench、SWE-bench Verified、CursorBench、SciCode、MirrorCode、Terminal-Bench、OSWorld 2.0、DeepResearch Bench、GDPval |
+| [LiveBench 2.0](https://livebench.ai/) | 分项成绩、按发布方权重计算的综合分、整套测试费用 |
+| [ARC Prize](https://arcprize.org/leaderboard) | ARC-AGI-1、2 和 3 Standard 的模型成绩，排除人类参照组 |
+| [Vals AI](https://www.vals.ai/benchmarks) | Terminal-Bench 4.1、ProgramBench、金融指数、法律指数 |
+| [DesignArena](https://intelligence.ai/leaderboard/code/game-dev) | HTML 游戏开发盲测的 Elo、胜率与对战次数 |
+| [DualEntry](https://www.dualentry.com/benchmark) | 会计实操准确率、一致性、单题和整轮费用 |
+| [AI Coding Daily](https://aicodingdaily.com/leaderboard) | 编程任务得分、运行工具、推理强度、费用与耗时 |
 
-普通用户运行 `benchmark-atlas` 时，快照与日志保存在 `${XDG_DATA_HOME:-~/.local/share}/benchmark-atlas/`；systemd 服务模式保存在 `/var/lib/benchmark-atlas/`。可用 `ATLAS_PORT=9090 benchmark-atlas` 改端口。
+第九个来源是 [OpenCode 的 DeepSeek V4.1 Flash 用量页](https://opencode.ai/data/deepseek/deepseek-v4-1-flash)。随包快照包含 76 天的记录，单独画成趋势图，不计入能力排名。
 
-卸载：`sudo apt remove benchmark-atlas`（systemd 数据目录 `/var/lib/benchmark-atlas` 保留；彻底清理可再手动删除）。
+**数据有多新？** 程序运行时默认每 6 小时同步一次。启动时发现快照缺失或过期，也会触发同步。某个来源抓取失败时，保留它上次成功的数据，其他来源照常更新。「数据源 → 抓取日志」里能检查每个来源最近一次是否成功，也能单独刷新。抓取时间和发布方更新时间可能不同。
 
-> `.deb` 由仓库内 [scripts/build_deb.py](scripts/build_deb.py) 生成，不依赖 `dpkg-deb`；GitHub Actions 会在原生 `ubuntu-24.04` runner 上重新构建并执行安装冒烟测试。
->
-> 本地交叉构建 Linux 二进制（Windows 上）：安装 `x86_64-unknown-linux-musl` target 与 `zig` / `cargo-zigbuild` 后运行
-> `cargo zigbuild --release --target x86_64-unknown-linux-musl --manifest-path backend/Cargo.toml`，再执行
-> `python3 scripts/build_deb.py --binary backend/target/x86_64-unknown-linux-musl/release/benchmark-atlas`。
+**费用能直接比吗？** LiveBench 报的是整套评测的费用，Vals AI 报的是单题费用，AI Coding Daily 则按每次提示计费。切到「成本」或「耗时」时，图中条形的长度会变，名次不变。
 
----
+**模型档案里的均分为什么和总榜不同？** 档案对有成绩的榜取相对分的平均值，对比页雷达图取每类里的最高相对分。只有总览的 Atlas Analysis 使用你在设置里确认的综合公式。
 
-## 当前收录（随实时抓取变化）
+## 导出数据
 
-| 维度 | 数值 |
-| --- | --- |
-| 启用数据源 | **9 个**（8 个榜单来源 + 1 个真实用量来源） |
-| 追踪榜单 | **24 个**（6 条能力线） |
-| 规范化模型 | **630 个**（174 个开放权重模型） |
-| 成绩行数 | **2,375 行** + OpenCode 76 天用量序列 |
-| 自动同步 | 每 6 小时一次，支持全量 / 单源手动触发 |
+要引用一次排名，**把当时的数据、设置和计算结果一起存下来**。`/api/export` 只导出快照，不含个人公式。`store.json` 保留当前快照和最近 80 次同步的日志，不是 80 份历史榜单。
 
-最近一次基线抓取中，`DeepSeek V4.1 Flash 1214` 已出现在 **LiveBench 2.0**、**DualEntry 会计实操基准**、**AI Coding Daily**、**DesignArena** 四个来源中；`ARC-AGI-2`、ECI、Vals AI 等来源当时仍停在 `1017` 版，这与各来源自身更新节奏一致，Atlas 不做推测补全。
-
----
-
-## 架构总览
-
-```
-config/atlas.json   （唯一数据源注册表：来源 / 适配器 / 选录基准 / 模型规则 / 展示配置）
-        │
-        ▼
-Rust backend · Axum 0.8
-  ├─ 调度器：启动补抓 + 每 6h 定时 + 手动全量 / 单源
-  ├─ 9 个实时适配器 → reqwest 抓取 → 解析 → SourcePayload
-  ├─ 聚合层
-  │    ├─ 模型身份归一（别名、effort 去除、日期剥离、去重）
-  │    ├─ 排名 / 归一化 / 与上次快照的 delta
-  │    ├─ Epoch 开放权重 / 机构补全 + 机构别名归并
-  │    └─ 24 个榜单、630 个模型档案、6 条能力线
-  ├─ 原子快照：data/store.json（失败来源保留旧数据）
-  └─ REST API：/api/overview · /benchmarks · /models · /sources · /sync · /export
-        │
-        ▼
-React 19 + Vite 8 + Tailwind CSS v4 + shadcn/ui
-  ├─ Apple HIG 层级 + 新拟态材质 + Vercel 式排版与网格
-  ├─ 6 个视图：总览 / 榜单库 / 模型库 / 模型档案 / 模型对比 / 数据源
-  └─ 深浅色主题、⌘K 命令面板、移动端抽屉导航
-```
-
-后端默认监听 `8080`，同时托管 `frontend/dist` 中的单页应用；开发时 Vite 将 `/api` 代理到 `8080`。
-
----
-
-## 数据源（全部实时抓取）
-
-| 来源 | 适配器 | 抓取内容 | 同步到的榜单 / 信号 |
-| --- | --- | --- | --- |
-| **Epoch AI — ECI** | `epoch_eci` | `epoch.ai/data/eci_scores.csv` | Epoch Capabilities Index（含 95% CI、开放属性） |
-| **Epoch AI Benchmarking Hub** | `epoch_hub` | `epoch.ai/data/benchmark_data.zip` 内 12 份 CSV | GPQA Diamond、FrontierMath Tiers 1–3、HLE、SimpleBench、SWE-bench Verified、CursorBench、SciCode、MirrorCode、Terminal-Bench (Epoch)、OSWorld 2.0、DeepResearch Bench、GDPval |
-| **LiveBench 2.0** | `livebench` | `livebench.ai/data/20261106/{table,cost,llm_time}.csv` + `categories.json` | LiveBench 2.0 加权综合分（按官方权重计算，含 7 维得分与整套成本） |
-| **ARC Prize** | `arc_prize` | `arcprize.org/leaderboard` 服务端渲染表格 | ARC-AGI-1 / ARC-AGI-2 / ARC-AGI-3 · Standard（自动排除 Human Panel 基准行） |
-| **Vals AI** | `vals` | 4 个榜单页面 HTML 表格 | Terminal-Bench 4.1、ProgramBench、Vals Finance Index、Vals Legal Index（含单题成本、Token、耗时、Harness） |
-| **DualEntry** | `dualentry` | `dualentry.com/benchmark` 内嵌数据 | 会计实操基准（101 题、一致性、单题/整轮成本） |
-| **DesignArena → Intelligence.ai** | `designarena` | `intelligence.ai/leaderboard/code/game-dev` 页面数据 | HTML 游戏开发盲测（213 条、Elo 排序、胜率作主指标） |
-| **AI Coding Daily** | `aicodingdaily` | `aicodingdaily.com/leaderboard` HTML 表格 | LLM Coding Leaderboard（模型 × effort × Harness，75 行，含成本/耗时/子项分） |
-| **OpenCode Usage** | `opencode_usage` | `opencode.ai/data/deepseek/deepseek-v4-1-flash` 内嵌数据 | 真实用量：Token 份额、周留存、独立用户、76 天每日序列（不参与能力排名） |
-
-来源的接口地址、选录的 Epoch 子数据集、Vals 子榜、ARC 分榜、说明文案、标签、优先级和许可全部写在 [config/atlas.json](config/atlas.json) 中。**增删一个 Epoch 子数据集或 Vals 子榜只需改配置，不改 Rust 代码。**
-
----
-
-## 前端与设计系统
-
-### 风格：Apple HIG × 新拟态 × Vercel
-
-- **Apple HIG**：清晰的信息层级、大标题、克制的语义色、分组表面、分段控件、完整的焦点与按压反馈、`prefers-reduced-motion` 降级。
-- **新拟态**：整块冷灰画布 `#e9ecf1`，卡片与画布同色系，通过 `--elevation-2`（外投影 + 白色内高光 + 发丝描边）形成柔和凸起；控件底槽、输入框、索引选中项用 `--elevation-inset` 表现「按下」；深色主题改为低对比暗影 + 细微白色边缘光。
-- **Vercel**：近黑 `#0b0d12` 主按钮与 **Ink Panel**（焦点模型卡片）、等宽 eyebrow 标签、紧凑字距的大标题、发丝网格与细边框、Geist / Geist Mono 字体（本地打包，不依赖外网字体）。
-
-所有颜色、圆角、阴影、图表色板都在 [frontend/src/index.css](frontend/src/index.css) 的 CSS 变量中，浅色 / 深色 / 跟随系统三档外观由 `ThemeProvider` 管理并持久化。
-
-### 严格只使用 shadcn/ui
-
-- `frontend/src/components/ui/` 是手写的 shadcn（new-york 风格，Tailwind v4）组件：`button`、`card`、`badge`、`input`、`table`、`tabs`、`toggle-group`、`select`、`dropdown-menu`、`dialog`、`sheet`、`tooltip`、`scroll-area`、`progress`、`command`、`separator`、`skeleton`、`chart`。
-- **没有引入任何其他组件库**。依赖中除 React / React Router / 工具库外，只有 shadcn 自身的底座：Radix Primitives、`cmdk`（shadcn Command）、`recharts`（shadcn Chart）、`lucide-react`（shadcn 默认图标库）、`class-variance-authority`、`clsx`、`tailwind-merge`、`tw-animate-css`。
-- [frontend/components.json](frontend/components.json) 标明 shadcn 配置，方便后续直接 `npx shadcn add ...` 扩展。
-
-### 组件分层（页面不重复造组件）
-
-```
-components/
-  ui/           shadcn 原子组件（唯一 UI 库来源）
-  layout/       AppShell、Sidebar、Topbar、CommandPalette、BootScreen、Brand、ThemeToggle
-  charts/       RankingBars、UsageArea、ModelRadar、CompareBars（全部基于 shadcn Chart）
-  shared/       PageHeader、SectionHeading、StatCard、MetricBar、ModelAvatar、ModelCard、
-                LeaderboardTable、Sync 按钮、Badge 族、Empty/Error/Skeleton 状态
-  overview/     总览页的组合区块：CapabilityPulse、SpotlightPanel、CategoryBoard、UsagePulse、
-                RecentBoard、SourceRadar
-pages/          只负责取数、URL 状态与组合区块
-config/         导航 / 页面文案 / 图标映射 / 字段标签字典
-lib/            API 客户端、类型、格式化、benchmark→chart 适配、分类与主题
-```
-
-### 不硬编码数据
-
-- 前端没有任何写死的榜单、模型、分数、来源或分类：全部来自 `/api/meta`、`/api/overview`、`/api/benchmarks`、`/api/models`、`/api/sources`。
-- 总览页「能力前沿」的切换标签来自后端 `hero_benchmark_ids`；「焦点模型」来自服务端按配置解析的 `spotlight`；模型对比默认选中项来自 `compare_defaults`；导航计数来自 `/api/status` 的 `counts`。
-- 分类颜色与图标名、字段中文字典（成本口径、额外指标）是配置表，不是页面内的散落常量。
-- 饼图 / 柱状图 / 雷达图 / 面积图的指标选项由数据是否包含成本、耗时字段动态生成。
-
----
-
-## 配置驱动：`config/atlas.json`
-
-一个文件管理所有可变业务配置：
-
-| 配置块 | 作用 |
-| --- | --- |
-| `app` | 站点名、副标题、版本、署名说明 |
-| `refresh_minutes` | 自动全量抓取周期（默认 360 分钟；环境变量 `ATLAS_REFRESH_MINUTES` 可覆盖） |
-| `categories` | 6 条能力线的 id、名称、描述、主题色、图标名 |
-| `model_rules` | 模型身份归一规则：effort / 噪声词、厂商前缀、别名（`opus` → `claude opus`）、品牌大小写、连字符品牌、机构别名、实体 → 机构 / 默认开源属性 |
-| `overview` | 总览「能力前沿」默认榜单、焦点模型、模型对比默认组合 |
-| `sources[]` | 每个来源的 id、名称、发布方、描述、主页、抓取 URL、适配器、类别、kind（`benchmarks` / `usage`）、许可、标签、优先级、`settings`（Epoch 子数据集、Vals 子榜、ARC 分榜、LiveBench 版本等） |
-
-### 模型身份如何统一
-
-跨来源名称差异很大（`deepseek-v4.1-flash-1214`、`DeepSeek-V4.1-Flash (1214)`、`DeepSeek V4.1 Flash 1214 (Max)`、`gpt-6.3-astra_max`、`Opus 5.5 (High)`）。聚合层会：
-
-1. 小写化、去除 `provider/` 前缀、剥离 ISO / 8 位日期戳。
-2. 按配置剥离厂商前缀与品牌别名（`Opus 5.5 (High)` → `claude opus 5 5`）。
-3. 拆分字母与数字边界（`qwen3.8` 与 `Qwen 3.8` → `qwen 3 8`），移除 effort / 噪声词（`max`、`high`、`xhigh`、`unknown`、`_none`…），丢弃独立 `v`。
-4. 同榜内若多条记录归并到同一 `(model, effort, harness)`，保留最高分的一条，避免重复行与 delta 抖动。
-5. 展示名采用按来源优先级与「可读性」加权的投票结果；机构名经 `organization_aliases` 归并后，用模型级机构统一覆盖到每一行。
-6. 用 Epoch ECI 的 `Accessibility group` 与 Epoch/设计/AI Coding/DualEntry 的显式字段补全开放权重属性，实体规则仅作缺失时的兜底。
-
-新模型名称无法自动对齐时，只需在 `model_rules.prefix_aliases` / `organization_aliases` 中补一条配置，无需改代码。
-
----
-
-## 抓取、调度与可靠性
-
-- **启动即主动**：服务启动时若没有快照或快照已过期，立即在后台并行抓取全部启用来源；API 同时可用，首次建立基线期间前端展示带逐源进度的 Boot 界面。
-- **并发与超时**：9 个来源并发执行；单请求 60s 超时，来源级 180s 兜底；同一时刻只允许一个抓取任务（409 保护）。
-- **优雅降级**：任一来源失败时保留它上一份榜单 / 用量数据，只更新成功来源；同步日志标记 `partial` 并在对应来源卡片上显示错误。
-- **原子快照**：新快照先在内存中重建完整聚合视图，再写入临时文件并替换 `data/store.json`；不会写出半成品。
-- **调度**：后台循环每 20s 检查是否到期；全量同步后顺延 6 小时；单源手动同步成功后也会顺延下次全量周期。
-- **增量与变化**：再次同步时按 `(canonical model, effort, harness)` 与旧快照匹配，写入 `delta`、`rank_delta`、`is_new`；无变化时为 0 / 持平，不会产生虚假波动。
-- **日志与导出**：保留最近 80 次运行与逐源结果；`/api/export` 下载完整聚合快照 JSON；数据源页可展开任意一次日志查看 9 个来源各自的耗时、行数与错误。
-- **缓存策略**：静态 HTML、API 与哈希资源统一返回 `Cache-Control: no-cache`，重建前端后无需强制刷新即可拿到新版本。
-
----
-
-## 快速开始
-
-### 方式 A：Ubuntu 24.04 `.deb`
-
-见上方 **下载与安装**：`sudo apt install ./benchmark-atlas_1.0.0_amd64.deb && benchmark-atlas --open`。
-
-### 方式 B：Windows x64 免安装运行
-
-仓库自带 `bin/benchmark-atlas.exe`（Rust 1.96 release，仅依赖 Windows 系统 DLL）与已构建的 `frontend/dist`。
-
-```powershell
-# PowerShell
-.\scripts\start.ps1
-```
+以下命令用于单独启动的命令行后端。桌面应用使用随机端口，日常看榜不需要运行这些命令。
 
 ```bash
-# Git Bash / macOS / Linux（有预编译二进制时直接启动；否则回退到 cargo run）
-./scripts/start.sh
+curl -fsS http://127.0.0.1:8080/api/export -o atlas-snapshot.json
+curl -fsS http://127.0.0.1:8080/api/settings/analysis -o atlas-settings.json
+curl -fsS http://127.0.0.1:8080/api/overview -o atlas-overview.json
+curl -fsS http://127.0.0.1:8080/api/benchmarks/aicodingdaily-coding -o coding.json
 ```
 
-或直接双击 / 运行：
+<details>
+<summary>如何核对两条成绩是否属于同一个模型</summary>
 
-```powershell
-.\bin\benchmark-atlas.exe
-```
+在 `coding.json` 的 `rows` 中，`raw_id` 是来源里的写法，`model_id` 是 Atlas 用来跨榜匹配的名称。例如 `DeepSeek-V4.1-Flash-1214 (Max)` 归到 `deepseek 4 1 flash 1214`，`Max` 单独记在 `effort` 里。DesignArena 的 `grogu` 按别名规则归到 `Grok 4.6`。
 
-然后打开 **http://localhost:8080**。
+同一张榜上，`model_id`、`effort` 和 `harness` 三项都相同时，只保留最高分。与上次快照比较时也用这三个字段匹配。`delta` 是本次分数减去上次分数，`rank_delta` 为正表示名次上升。
 
-可选环境变量：
+模型归并依赖[名称规则](backend/src/util.rs)和[配置](config/atlas.json)，可能误合并或漏合并。发现问题时，请在 Issue 里附上来源网址、原始名称、模型版本和对应的成绩行。开放权重标记不等于允许商用或再分发，具体权限请查模型发布方的许可证。
 
-| 变量 | 默认值 | 说明 |
+</details>
+
+<details>
+<summary>HTTP API 一览</summary>
+
+| 方法 | 路径 | 用途 |
 | --- | --- | --- |
-| `ATLAS_PORT`（或 `PORT`） | `8080` | 后端监听端口 |
-| `ATLAS_CONFIG_DIR` | `config` | 配置目录（含 `atlas.json`） |
-| `ATLAS_DATA_DIR` | `data` | 快照与日志目录（`store.json`） |
-| `ATLAS_STATIC_DIR` | `frontend/dist` | 前端构建产物目录 |
-| `ATLAS_REFRESH_MINUTES` | 配置值 `360` | 覆盖自动刷新周期（分钟） |
-| `RUST_LOG` | `benchmark_atlas=info,tower_http=warn` | 日志级别 |
+| GET | `/api/health`、`/api/status` | 进程健康、数据是否就绪、同步进度与下次运行时间 |
+| GET | `/api/meta`、`/api/overview` | 站点配置、分类、总览数据；`analysis` 包含公式、逐项得分与排名 |
+| GET | `/api/benchmarks`、`/api/benchmarks/{id}` | 榜单摘要、单榜完整成绩 |
+| GET | `/api/models`、`/api/models/{id}` | 模型档案与逐榜最好成绩 |
+| GET | `/api/sources` | 来源状态和抓取日志 |
+| GET | `/api/export` | 当前快照，不含运行日志和个人设置 |
+| GET | `/api/settings/analysis` | 推荐配置、当前设置与可调榜单 |
+| PUT | `/api/settings/analysis` | 提交与 GET 返回值中 `current` 同结构的设置对象 |
+| POST | `/api/sync` | 触发全量同步 |
+| POST | `/api/sources/{id}/sync` | 触发单源同步，例如 `/api/sources/aicodingdaily/sync` |
 
-### 方式 C：从源码构建
+同步请求返回 `202` 表示已受理，完成情况查 `/api/status`。同一时间只运行一个同步任务，重复请求返回 `409`。单源同步结束后也会重新计算下一次全量同步的时间。
 
-前置：Rust stable（已在 Rust 1.96 上验证，MSVC 或 GNU 工具链均可）、Node.js 22+（已在 Node 22.19 / Vite 8 上验证）。
+[路由定义](backend/src/api.rs) · [返回字段](backend/src/models.rs)
+
+</details>
+
+## 从源码构建
+
+准备 Rust stable、Node.js 22.12+ 和 npm。在项目根目录运行：
 
 ```bash
-# 1) 构建前端
-cd frontend
-npm install
-npm run build
-
-# 2) 构建并运行后端（在项目根目录）
-cargo build --release --manifest-path backend/Cargo.toml
-./backend/target/release/benchmark-atlas        # Windows: benchmark-atlas.exe
+npm --prefix frontend ci
+npm --prefix frontend run build
+cargo test --locked --manifest-path backend/Cargo.toml
+cargo run --release --locked --manifest-path backend/Cargo.toml
 ```
 
-或使用一键脚本（会同时刷新 `bin/benchmark-atlas.exe`）：
+Rust 后端用 Axum 和 Tokio 提供 API，同时托管 `frontend/dist/`。开发前端时，保持后端运行，另开终端执行 `npm --prefix frontend run dev`。Vite 默认将 `/api` 转发到 `127.0.0.1:8080`。
 
-```bash
-./scripts/build.sh
+### Windows 桌面版
+
+先构建前端，安装 [Tauri 2 的 Windows 构建依赖](https://v2.tauri.app/start/prerequisites/)，然后运行：
+
+```powershell
+npm --prefix desktop ci
+npm --prefix desktop run build      # 生成 NSIS 安装包
+# 只需要可执行文件时，改用 npm --prefix desktop run build:exe
 ```
 
-> 如果你的环境需要指定工具链或 target 目录，可写 `ATLAS_CARGO`，例如：
-> `ATLAS_CARGO="$HOME/.cargo/bin/cargo +1.96.0-x86_64-pc-windows-gnu" CARGO_TARGET_DIR=C:/atlas-target ./scripts/build.sh`
+[Windows 桌面壳](desktop/src-tauri/src/main.rs)在编译时嵌入前端、配置和 `data/store.json`。使用 MinGW/GNU 工具链时，便携包需包含 `WebView2Loader.dll`。如果项目路径含中文且 `dlltool` 报错，可先在 PowerShell 设置 `$env:CARGO_TARGET_DIR = 'C:\atlas-desktop-target'`。
 
-### 前端开发模式
+### Ubuntu 24.04 amd64
 
-```bash
-# 终端 A：后端（8080）
-cargo run --manifest-path backend/Cargo.toml
-
-# 终端 B：Vite 开发服务器（5173，/api 自动代理到 8080）
-cd frontend && npm run dev
-```
-
-打开 http://127.0.0.1:5173。
-
-### 重新打包 Ubuntu `.deb`
-
-在 Ubuntu 24.04 上原生构建（推荐，GitHub Actions 也是同一流程）：
+构建好前端后，在项目根目录运行：
 
 ```bash
-# 1) 构建静态 Linux 后端
-cargo build --release --manifest-path backend/Cargo.toml
-
-# 2) 构建前端（若尚未构建）
-(cd frontend && npm ci && npm run build)
-
-# 3) 生成 .deb 与 .sha256
+cargo build --release --locked --manifest-path backend/Cargo.toml
 python3 scripts/build_deb.py --binary backend/target/release/benchmark-atlas
-
-# 4) 本机安装验证（可选）
-sudo apt install ./dist/benchmark-atlas_1.0.0_amd64.deb
-benchmark-atlas --help
-```
-
-### 运行测试
-
-```bash
-# 后端单元测试（模型归一、名称清洗等）
-cargo test --manifest-path backend/Cargo.toml
-
-# 前端类型检查 + 生产构建
-cd frontend && npm run build
-
-# 校验 Debian 包结构与校验和
 python3 scripts/verify_deb.py dist/benchmark-atlas_1.0.0_amd64.deb
 ```
 
----
+[打包脚本](scripts/build_deb.py)将 Rust 后端、[GTK 窗口](packaging/linux/desktop.py)和前端装到 `/opt/benchmark-atlas/`，同时打包启动器、菜单项、systemd 单元和初始快照。发布包使用 `x86_64-unknown-linux-musl` 目标，本机原生构建的校验值可能不同。
 
-## REST API
+<details>
+<summary>配置、环境变量与源码入口</summary>
 
-| 方法 | 路径 | 说明 |
+| 想改什么 | 从这里开始 |
+| --- | --- |
+| 调整数据版本、子榜和模型别名 | [config/atlas.json](config/atlas.json) 的 `sources[].settings` 和 `model_rules`。修改后重启服务，刷新相关来源。 |
+| 修改推荐权重、计分方式或榜单说明 | 同一文件里的 `analysis`。个人设置单独保存在数据目录的 `analysis-settings.json`。 |
+| 接入新网站或适配改版 | [抓取适配器](backend/src/adapters/)解析各站数据，[聚合层](backend/src/aggregate.rs)负责去重、排名和模型档案。 |
+| 修改刷新和存储方式 | [state.rs](backend/src/state.rs) 管理调度、逐源进度和快照写入。 |
+| 调整界面 | [React 组件](frontend/src/components/)使用 [shadcn/ui](frontend/src/components/ui/) 基础控件。Tailwind 主题、明暗配色和阴影在 [index.css](frontend/src/index.css)。 |
+| 了解打包过程 | [Ubuntu 和 Windows 构建流程](.github/workflows/ci.yml) |
+
+下表为从仓库根目录运行命令行后端时的默认值。桌面应用、Ubuntu 启动器和 systemd 服务会另外指定目录或端口。
+
+| 环境变量 | 默认值 | 用途 |
 | --- | --- | --- |
-| GET | `/api/health` | 健康检查、版本、运行时长 |
-| GET | `/api/meta` | 站点配置、分类、刷新周期、总览配置 |
-| GET | `/api/status` | `ready` / `syncing`、当前进度、下次运行时间、计数 |
-| GET | `/api/overview` | 总览：统计、分类、榜单摘要、焦点模型、用量、来源健康 |
-| GET | `/api/benchmarks` | 全部榜单摘要（含 Top 3 预览） |
-| GET | `/api/benchmarks/{id}` | 单个榜单完整信息与全部成绩行 |
-| GET | `/api/models` | 全部模型档案（含逐榜成绩，供模型库 / 对比使用） |
-| GET | `/api/models/{id}` | 单个模型档案（支持 canonical id 或兼容写法） |
-| GET | `/api/sources` | 数据源配置 + 运行状态 + 同步日志 |
-| POST | `/api/sync` | 触发全量抓取；已有任务时返回 409 |
-| POST | `/api/sources/{id}/sync` | 触发单个来源抓取；已有任务时返回 409 |
-| GET | `/api/export` | 下载完整 `Snapshot` JSON（`atlas-snapshot.json`） |
+| `ATLAS_PORT` | `8080` | 监听端口，未设置时也可用 `PORT` |
+| `ATLAS_CONFIG_DIR` | `config` | `atlas.json` 所在目录 |
+| `ATLAS_DATA_DIR` | `data` | 快照、设置和同步日志目录 |
+| `ATLAS_STATIC_DIR` | `frontend/dist` | 网页构建目录 |
+| `ATLAS_REFRESH_MINUTES` | `360` | 覆盖配置中的 `refresh_minutes` |
+| `RUST_LOG` | `benchmark_atlas=info,tower_http=warn` | 日志级别 |
 
-`ScoreRow` 的统一字段包括：`rank`、`model_id`、`model_name`、`organization`、`score`、`normalized`（相对榜首 0–100）、`delta`、`rank_delta`、`is_new`、`cost_usd`、`cost_unit`、`tokens`、`duration_seconds`、`harness`、`effort`、`release_date`、`is_open`、`extra`（来源特有指标：CI、Elo、一致性、子项分等）。
+</details>
 
-成本单位在 `cost_unit` 中显式区分：`per_task`、`per_test`、`per_prompt`、`per_generation`、`full_suite`、`total`，前端全部通过同一字典渲染为中文口径，避免把「单题成本」和「整套成本」混为一谈。
+## 许可与署名
 
----
+代码采用 [MIT 许可](LICENSE)。这份许可不涵盖第三方榜单数据和商标。
 
-## 目录结构
-
-```
-.
-├── bin/benchmark-atlas.exe     # 预编译 release 后端（Windows x64，便捷启动）
-├── dist/                       # Ubuntu 24.04 .deb 安装包与 SHA-256
-├── config/atlas.json           # 全部数据源、适配器参数、模型规则与展示配置
-├── data/store.json             # 本地原子快照（初始基线，随运行更新）
-├── docs/screenshots/           # README 截图
-├── packaging/linux/            # .deb 使用的启动器、systemd unit、copyright
-├── scripts/                    # start.sh / start.ps1 / build.sh / build_deb.py / verify_deb.py
-├── .github/workflows/          # Ubuntu 24.04 原生打包、安装冒烟测试与 Release 附件
-├── backend/
-│   ├── Cargo.toml
-│   └── src/
-│       ├── main.rs             # 启动、静态托管、调度与路由装配
-│       ├── api.rs              # Axum 处理器
-│       ├── state.rs            # 状态、持久化、并发抓取、日志与调度
-│       ├── aggregate.rs        # 归一、去重、排名、delta、模型档案、总览投影
-│       ├── config.rs           # 配置结构
-│       ├── models.rs           # 领域模型与 API 载荷
-│       ├── util.rs             # HTTP、数字/时间解析、模型身份与名称清洗
-│       └── adapters/           # 9 个来源适配器 + 注册表
-└── frontend/
-    ├── components.json         # shadcn 配置（new-york / Tailwind v4 / lucide）
-    ├── src/components/ui/      # shadcn 原子组件（唯一 UI 库）
-    ├── src/components/{layout,charts,shared,overview}/
-    ├── src/pages/              # 6 个视图
-    ├── src/lib/                # API、类型、格式化、主题、分类、图表适配
-    ├── src/config/             # 导航、页面文案、图标、字段标签字典
-    └── src/hooks/              # useApiData（快照版本驱动自动刷新）、useTheme
-```
-
----
-
-## 设计取舍与已知边界
-
-- **能力指数不混算**：ECI（IRT 标尺）、百分制、总分、Elo 的量纲不同，Atlas 不在后端把它们加成一个「万能总分」。跨榜比较只在模型详情 / 对比页使用**各榜以榜首为 100 的相对强度**，并在界面上明确标注。
-- **官方名次优先**：DesignArena 按 Elo 排位，主分数是胜率；因此保留其官方名次顺序，不按胜率重排（排名图也按官方名次排列，只把条形长度映射到所选指标）。
-- **成本 / 耗时口径**：不同来源的 `cost_unit` 不同，切换成本或耗时视图时名次仍沿用官方排名，界面会提示这一点。
-- **未知不编造**：来源没有提供的字段（例如 1214 的发布日期、部分模型的开放属性）保持为空 / 未知，不用推测填充。
-- **实时页面的脆弱性**：适配器依赖各站点的公开 HTML / CSV / JSON 结构；来源改版时会返回明确的错误并保留上一份快照，修复适配器即可恢复。所有解析失败都会记录在「数据源 → 抓取日志」中，不会被静默吞掉。
-- **本地工具定位**：默认无鉴权、监听所有网卡，适合个人或内网本地运行；如需暴露到公网，请自行加反向代理与访问控制。
-- **预编译二进制**：`bin/benchmark-atlas.exe` 使用 Rust 1.96 GNU 工具链构建，静态链接 Rust 标准库，仅依赖 Windows 10/11 自带系统 DLL；`dist/benchmark-atlas_1.0.0_amd64.deb` 内的 Linux 后端使用 `x86_64-unknown-linux-musl` 静态构建，不依赖 glibc 或 OpenSSL，适用于 Ubuntu 24.04 及更新版本的 x86-64 系统。两者均使用 `rustls + webpki-roots`，不依赖系统 TLS 库。
-
----
-
-## 数据署名与许可
-
-- **Epoch AI**（ECI、Benchmarking Hub 数据集）：Creative Commons Attribution 4.0（CC BY 4.0）。引用：*Epoch AI, “Capabilities & benchmarking”, https://epoch.ai/benchmarks*。
-- 其余来源（LiveBench、ARC Prize、Vals AI、DualEntry、DesignArena / Intelligence.ai、AI Coding Daily、OpenCode 公开数据页）均为各发布方公开页面；Atlas 仅做抓取、归一与展示，**原始数据与榜单商标归各发布方所有**，不声称任何官方关联或背书。
+Epoch AI 的 [Epoch Capabilities Index](https://epoch.ai/eci) 和 [Capabilities & benchmarking](https://epoch.ai/benchmarks) 数据采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。Atlas 对数据做了名称归并、去重和分数换算。其他数据与商标归各发布方所有，引用或再分发时请遵守相应来源的条款。

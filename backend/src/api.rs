@@ -118,6 +118,23 @@ async fn sync_source(
     }
 }
 
+async fn get_analysis_settings(
+    State(state): State<Arc<AppState>>,
+) -> Json<crate::models::AnalysisSettingsPayload> {
+    Json(state.analysis_settings_payload().await)
+}
+
+async fn put_analysis_settings(
+    State(state): State<Arc<AppState>>,
+    Json(settings): Json<crate::config::AnalysisSettings>,
+) -> Result<Json<crate::models::AnalysisSettingsPayload>, ApiError> {
+    state
+        .save_analysis_settings(settings)
+        .await
+        .map(Json)
+        .map_err(|err| api_error(StatusCode::BAD_REQUEST, err))
+}
+
 async fn export(State(state): State<Arc<AppState>>) -> Result<Response, ApiError> {
     let snapshot = state.export_snapshot().await.ok_or_else(not_ready)?;
     let body = serde_json::to_vec_pretty(&snapshot)
@@ -147,5 +164,9 @@ pub fn routes() -> Router<Arc<AppState>> {
         .route("/sources", get(sources))
         .route("/sync", post(sync_all))
         .route("/sources/{id}/sync", post(sync_source))
+        .route(
+            "/settings/analysis",
+            get(get_analysis_settings).put(put_analysis_settings),
+        )
         .route("/export", get(export))
 }

@@ -10,11 +10,11 @@ use tracing::{error, info, warn};
 
 use crate::adapters::run_source;
 use crate::aggregate;
-use crate::config::{AppConfig, SourceConfig};
+use crate::config::{AnalysisSettings, AppConfig, SourceConfig};
 use crate::models::{
-    BenchmarksPayload, MetaPayload, ModelsPayload, OverviewPayload, PersistedStore,
-    ProgressState, Snapshot, SourcePayload, SourceRunResult, SourcesPayload,
-    StatusCounts, StatusPayload, SyncRun,
+    AnalysisSettingsBenchmark, AnalysisSettingsPayload, BenchmarksPayload, MetaPayload,
+    ModelsPayload, OverviewPayload, PersistedStore, ProgressState, Snapshot, SourcePayload,
+    SourceRunResult, SourcesPayload, StatusCounts, StatusPayload, SyncRun,
 };
 use crate::util::DEFAULT_USER_AGENT;
 
@@ -22,6 +22,7 @@ pub struct AppState {
     pub config: Arc<AppConfig>,
     pub http: reqwest::Client,
     pub store: RwLock<PersistedStore>,
+    pub analysis_settings: RwLock<Option<AnalysisSettings>>,
     pub progress: RwLock<ProgressState>,
     pub next_run_at: RwLock<DateTime<Utc>>,
     sync_guard: Arc<Mutex<()>>,
@@ -43,6 +44,7 @@ impl AppState {
             warn!("读取本地快照失败，将重新抓取：{err:#}");
             PersistedStore::default()
         });
+        let analysis_settings = load_analysis_settings(&data_dir, &config);
         let now = Utc::now();
         let next_run_at = match store.snapshot.as_ref() {
             Some(snapshot) => {
@@ -54,6 +56,7 @@ impl AppState {
             config: Arc::new(config),
             http,
             store: RwLock::new(store),
+            analysis_settings: RwLock::new(analysis_settings),
             progress: RwLock::new(ProgressState::default()),
             next_run_at: RwLock::new(next_run_at),
             sync_guard: Arc::new(Mutex::new(())),
@@ -64,6 +67,10 @@ impl AppState {
 
     fn store_path(&self) -> PathBuf {
         self.data_dir.join("store.json")
+    }
+
+    fn analysis_settings_path(&self) -> PathBuf {
+        self.data_dir.join("analysis-settings.json")
     }
 
     async fn persist(&self, store: &PersistedStore) -> Result<()> {
@@ -126,6 +133,7 @@ impl AppState {
     }
 
     pub async fn overview(&self) -> Option<OverviewPayload> {
+        let settings = self.effective_analysis_settings().await;
         let store = self.store.read().await;
         let snapshot = store.snapshot.as_ref()?;
         let progress = self.progress.read().await.clone();
@@ -133,12 +141,114 @@ impl AppState {
         Some(aggregate::overview_payload(
             &self.config,
             snapshot,
+            &settings,
             &store.source_runtime,
             &store.runs,
             next_run_at,
             progress.active,
             &progress.current_source_ids,
         ))
+    }
+
+    pub async fn effective_analysis_settings(&self) -> AnalysisSettings {
+        if let Some(settings) = self.analysis_settings.read().await.clone() {
+            return settings;
+        }
+        self.config.analysis.default_settings()
+    }
+
+    pub async fn analysis_settings_payload(&self) -> AnalysisSettingsPayload {
+        let defaults = self.config.analysis.default_settings();
+        let current = self.effective_analysis_settings().await;
+        let configured = self.analysis_settings.read().await.is_some();
+        let store = self.store.read().await;
+        let snapshot = store.snapshot.as_ref();
+        let benchmarks = self
+            .config
+            .analysis
+            .benchmarks
+            .iter()
+            .map(|entry| {
+                let data = snapshot.and_then(|snap| snap.benchmark(&entry.benchmark_id));
+                let b = data.map(|d| &d.benchmark);
+                let category_id = b.map(|meta| meta.category.as_str()).unwrap_or_default();
+                let category = self.config.categories.iter().find(|c| c.id == category_id);
+                let covered_models = snapshot
+                    .map(|snap| {
+                        snap.models
+                            .iter()
+                            .filter(|m| {
+                                m.scores
+                                    .iter()
+                                    .any(|s| s.benchmark_id == entry.benchmark_id)
+                            })
+                            .count()
+                    })
+                    .unwrap_or(0);
+                let default_pct = defaults
+                    .weights
+                    .get(&entry.benchmark_id)
+                    .copied()
+                    .unwrap_or(entry.weight);
+                let current_pct = current
+                    .weights
+                    .get(&entry.benchmark_id)
+                    .copied()
+                    .unwrap_or(entry.weight);
+                AnalysisSettingsBenchmark {
+                    id: entry.benchmark_id.clone(),
+                    name: b
+                        .map(|meta| meta.name.clone())
+                        .unwrap_or_else(|| entry.benchmark_id.clone()),
+                    short_name: b
+                        .map(|meta| meta.short_name.clone())
+                        .unwrap_or_else(|| entry.benchmark_id.clone()),
+                    category: category_id.to_string(),
+                    category_name: category
+                        .map(|c| c.name.clone())
+                        .unwrap_or_else(|| category_id.to_string()),
+                    category_icon: category.map(|c| c.icon.clone()).unwrap_or_default(),
+                    color: category
+                        .map(|c| c.color.clone())
+                        .unwrap_or_else(|| "var(--chart-1)".to_string()),
+                    description: b.map(|meta| meta.description.clone()).unwrap_or_default(),
+                    focus: entry.focus.clone(),
+                    rationale: entry.rationale.clone(),
+                    unit: b.map(|meta| meta.unit.clone()).unwrap_or_default(),
+                    score_label: b.map(|meta| meta.score_label.clone()).unwrap_or_default(),
+                    covered_models,
+                    default_weight_pct: (default_pct * 10.0).round() / 10.0,
+                    current_weight_pct: (current_pct * 10.0).round() / 10.0,
+                }
+            })
+            .collect();
+        AnalysisSettingsPayload {
+            configured,
+            defaults,
+            current,
+            benchmarks,
+        }
+    }
+
+    pub async fn save_analysis_settings(
+        &self,
+        mut settings: AnalysisSettings,
+    ) -> std::result::Result<AnalysisSettingsPayload, String> {
+        settings.normalize(&self.config.analysis)?;
+        let path = self.analysis_settings_path();
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|err| format!("创建配置目录失败：{err}"))?;
+        }
+        let raw = serde_json::to_string_pretty(&settings)
+            .map_err(|err| format!("序列化设置失败：{err}"))?;
+        let tmp = path.with_extension("json.tmp");
+        std::fs::write(&tmp, raw).map_err(|err| format!("写入临时设置失败：{err}"))?;
+        if std::fs::rename(&tmp, &path).is_err() {
+            std::fs::copy(&tmp, &path).map_err(|err| format!("保存设置失败：{err}"))?;
+            let _ = std::fs::remove_file(&tmp);
+        }
+        *self.analysis_settings.write().await = Some(settings);
+        Ok(self.analysis_settings_payload().await)
     }
 
     pub async fn benchmarks(&self) -> Option<BenchmarksPayload> {
@@ -567,6 +677,24 @@ async fn run_sync_task(
         progress.current_source_ids.clear();
         progress.results = summaries;
         progress.message = Some(message);
+    }
+}
+
+fn load_analysis_settings(data_dir: &std::path::Path, config: &AppConfig) -> Option<AnalysisSettings> {
+    let path = data_dir.join("analysis-settings.json");
+    let raw = std::fs::read_to_string(&path).ok()?;
+    match serde_json::from_str::<AnalysisSettings>(&raw) {
+        Ok(mut settings) => match settings.normalize(&config.analysis) {
+            Ok(()) => Some(settings),
+            Err(err) => {
+                warn!(path = %path.display(), "综合指数设置无效，将使用推荐配置：{err}");
+                None
+            }
+        },
+        Err(err) => {
+            warn!(path = %path.display(), "读取综合指数设置失败，将使用推荐配置：{err}");
+            None
+        }
     }
 }
 

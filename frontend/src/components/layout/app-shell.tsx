@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
 import { X } from 'lucide-react'
+import { AnalysisSetupDialog } from '@/components/layout/analysis-setup-dialog'
 import { CommandPalette } from '@/components/layout/command-palette'
 import { SidebarContent } from '@/components/layout/sidebar'
 import { Topbar } from '@/components/layout/topbar'
@@ -70,6 +71,7 @@ export function AppShell() {
       </div>
 
       <CommandPalette open={commandOpen} onOpenChange={setCommandOpen} />
+      <AnalysisSetupDialog />
 
       {actionError && (
         <div className="fixed right-4 bottom-4 z-[60] flex max-w-sm items-start gap-3 rounded-2xl border border-destructive/25 bg-popover/95 px-4 py-3 text-[12.5px] leading-relaxed text-foreground shadow-float backdrop-blur-xl sm:right-6 sm:bottom-6">

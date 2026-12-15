@@ -16,6 +16,8 @@ pub struct AppConfig {
     pub model_rules: ModelRules,
     #[serde(default)]
     pub overview: OverviewConfig,
+    #[serde(default)]
+    pub analysis: AnalysisConfig,
     pub sources: Vec<SourceConfig>,
 }
 
@@ -83,6 +85,175 @@ pub struct OverviewConfig {
     pub compare_defaults: Vec<String>,
     #[serde(default)]
     pub hero_benchmark_ids: Vec<String>,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum AnalysisScoring {
+    Relative,
+    Percentile,
+}
+
+impl Default for AnalysisScoring {
+    fn default() -> Self {
+        Self::Percentile
+    }
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum MissingStrategy {
+    /// Exclude missing benchmarks from the denominator (current default).
+    Renormalize,
+    /// Treat missing benchmarks as zero across the full weight.
+    Zero,
+    /// Impute a user-provided conservative score across the full weight.
+    Fixed,
+    /// Only models with a result on every selected benchmark qualify.
+    Exclude,
+}
+
+impl Default for MissingStrategy {
+    fn default() -> Self {
+        Self::Renormalize
+    }
+}
+
+fn default_missing_score() -> f64 {
+    40.0
+}
+
+/// User-editable composite formula settings. Persisted separately from the
+/// curated defaults in `config/atlas.json` so upgrades do not wipe preferences.
+#[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
+pub struct AnalysisSettings {
+    #[serde(default)]
+    pub weights: BTreeMap<String, f64>,
+    #[serde(default)]
+    pub scoring: AnalysisScoring,
+    #[serde(default)]
+    pub missing_strategy: MissingStrategy,
+    #[serde(default = "default_missing_score")]
+    pub missing_score: f64,
+    #[serde(default)]
+    pub min_benchmarks: usize,
+    #[serde(default)]
+    pub min_weight_pct: f64,
+}
+
+impl AnalysisSettings {
+    /// Validate against the configured benchmark set and normalize weights to 100%.
+    pub fn normalize(&mut self, cfg: &AnalysisConfig) -> Result<(), String> {
+        let known: std::collections::BTreeSet<&str> =
+            cfg.benchmarks.iter().map(|b| b.benchmark_id.as_str()).collect();
+        for key in self.weights.keys() {
+            if !known.contains(key.as_str()) {
+                return Err(format!("未知的精选榜单：{key}"));
+            }
+        }
+        let mut cleaned: BTreeMap<String, f64> = BTreeMap::new();
+        let mut total = 0.0;
+        for entry in &cfg.benchmarks {
+            let weight = self.weights.get(&entry.benchmark_id).copied().unwrap_or(0.0);
+            if !weight.is_finite() || weight < 0.0 {
+                return Err(format!("榜单 `{}` 的权重必须是非负数字", entry.benchmark_id));
+            }
+            cleaned.insert(entry.benchmark_id.clone(), weight);
+            total += weight;
+        }
+        if total <= 0.0 {
+            return Err("至少需要给一个精选榜单设置大于 0 的权重".to_string());
+        }
+        let positive = cleaned.values().filter(|w| **w > 0.0).count();
+        for weight in cleaned.values_mut() {
+            *weight = (*weight / total * 100.0 * 100.0).round() / 100.0;
+        }
+        let rounded_sum: f64 = cleaned.values().sum();
+        let diff = ((100.0 - rounded_sum) * 100.0).round() / 100.0;
+        if diff.abs() > 1e-9 {
+            if let Some(key) = cleaned
+                .iter()
+                .filter(|(_, weight)| **weight > 0.0)
+                .max_by(|a, b| a.1.partial_cmp(b.1).unwrap_or(std::cmp::Ordering::Equal))
+                .map(|(key, _)| key.clone())
+            {
+                if let Some(weight) = cleaned.get_mut(&key) {
+                    *weight = ((*weight + diff) * 100.0).round() / 100.0;
+                }
+            }
+        }
+        self.weights = cleaned;
+        self.min_benchmarks = self.min_benchmarks.clamp(1, positive.max(1));
+        if !self.min_weight_pct.is_finite() {
+            return Err("最低权重覆盖率必须是数字".to_string());
+        }
+        self.min_weight_pct = self.min_weight_pct.clamp(0.0, 100.0);
+        if !self.missing_score.is_finite() {
+            return Err("缺失项分数必须是数字".to_string());
+        }
+        self.missing_score = self.missing_score.clamp(0.0, 100.0);
+        Ok(())
+    }
+}
+
+/// Curated benchmark set and weights for the overview composite index.
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+pub struct AnalysisConfig {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub tagline: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub formula: String,
+    #[serde(default)]
+    pub relative_score: String,
+    #[serde(default)]
+    pub min_benchmarks: usize,
+    #[serde(default)]
+    pub min_weight_pct: f64,
+    #[serde(default)]
+    pub default_scoring: AnalysisScoring,
+    #[serde(default)]
+    pub default_missing_strategy: MissingStrategy,
+    #[serde(default = "default_missing_score")]
+    pub default_missing_score: f64,
+    #[serde(default)]
+    pub notes: Vec<String>,
+    #[serde(default)]
+    pub benchmarks: Vec<AnalysisBenchmarkConfig>,
+}
+
+impl AnalysisConfig {
+    /// System-recommended formula settings derived from `config/atlas.json`.
+    pub fn default_settings(&self) -> AnalysisSettings {
+        let weights = self
+            .benchmarks
+            .iter()
+            .map(|b| (b.benchmark_id.clone(), b.weight))
+            .collect();
+        let mut settings = AnalysisSettings {
+            weights,
+            scoring: self.default_scoring,
+            missing_strategy: self.default_missing_strategy,
+            missing_score: self.default_missing_score,
+            min_benchmarks: self.min_benchmarks,
+            min_weight_pct: self.min_weight_pct,
+        };
+        let _ = settings.normalize(self);
+        settings
+    }
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+pub struct AnalysisBenchmarkConfig {
+    pub benchmark_id: String,
+    pub weight: f64,
+    #[serde(default)]
+    pub focus: String,
+    #[serde(default)]
+    pub rationale: String,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]

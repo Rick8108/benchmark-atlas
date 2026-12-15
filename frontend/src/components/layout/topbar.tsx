@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { Menu, Search } from 'lucide-react'
+import { getCurrentWindow } from '@tauri-apps/api/window'
+import { Copy, Menu, Minus, Search, Square, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SyncAllButton } from '@/components/shared/sync-button'
 import { ThemeMenu } from '@/components/layout/theme-toggle'
@@ -7,6 +9,80 @@ import { PAGE_COPY } from '@/config/navigation'
 import { useApp } from '@/lib/app-context'
 import { timeAgo } from '@/lib/format'
 import { cn } from '@/lib/utils'
+
+function hasDesktopShell(): boolean {
+  return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
+}
+
+function DesktopWindowControls() {
+  const desktopShell = hasDesktopShell()
+  const [maximized, setMaximized] = useState(false)
+
+  useEffect(() => {
+    if (!desktopShell) return
+    const win = getCurrentWindow()
+    let disposed = false
+    let unlisten: (() => void) | undefined
+    const sync = () => {
+      win
+        .isMaximized()
+        .then((value) => {
+          if (!disposed) setMaximized(value)
+        })
+        .catch(() => {})
+    }
+    sync()
+    win
+      .onResized(sync)
+      .then((stop) => {
+        if (disposed) stop()
+        else unlisten = stop
+      })
+      .catch(() => {})
+    return () => {
+      disposed = true
+      unlisten?.()
+    }
+  }, [desktopShell])
+
+  if (!desktopShell) return null
+  const win = getCurrentWindow()
+
+  return (
+    <div className="ml-1 flex items-center gap-0.5 border-l border-border/60 pl-2">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-8 rounded-lg text-muted-foreground"
+        onClick={() => void win.minimize()}
+        aria-label="最小化窗口"
+        title="最小化"
+      >
+        <Minus className="size-3.5" />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-8 rounded-lg text-muted-foreground"
+        onClick={() => void win.toggleMaximize()}
+        aria-label={maximized ? '还原窗口' : '最大化窗口'}
+        title={maximized ? '还原' : '最大化'}
+      >
+        {maximized ? <Copy className="size-3.5" /> : <Square className="size-3" />}
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-8 rounded-lg text-muted-foreground hover:bg-destructive/12 hover:text-destructive"
+        onClick={() => void win.close()}
+        aria-label="关闭窗口"
+        title="关闭"
+      >
+        <X className="size-4" />
+      </Button>
+    </div>
+  )
+}
 
 export function Topbar({
   onOpenMenu,
@@ -17,6 +93,7 @@ export function Topbar({
 }) {
   const { status, syncing, meta } = useApp()
   const location = useLocation()
+  const desktopShell = hasDesktopShell()
 
   let copy = PAGE_COPY[location.pathname]
   if (!copy && location.pathname.startsWith('/models/')) {
@@ -34,8 +111,11 @@ export function Topbar({
     : `在线 ${online}/${total}`
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border/55 bg-background/70 px-4 backdrop-blur-2xl sm:px-6 lg:px-8 xl:px-10">
-      <div className="flex min-w-0 items-center gap-2.5">
+    <header
+      data-tauri-drag-region
+      className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border/55 bg-background/70 px-4 backdrop-blur-2xl sm:px-6 lg:px-8 xl:px-10"
+    >
+      <div data-tauri-drag-region className="flex min-w-0 items-center gap-2.5">
         <Button
           variant="ghost"
           size="icon"
@@ -45,9 +125,18 @@ export function Topbar({
         >
           <Menu />
         </Button>
-        <div className="min-w-0">
-          <p className="eyebrow hidden text-[9.5px] sm:block">Atlas / {copy.eyebrow}</p>
-          <p className="truncate text-[14px] font-semibold tracking-[-0.02em] sm:mt-0.5 sm:text-[13px] sm:font-medium sm:text-muted-foreground">
+        <div
+          data-tauri-drag-region
+          className="min-w-0"
+          onDoubleClick={desktopShell ? () => void getCurrentWindow().toggleMaximize() : undefined}
+        >
+          <p data-tauri-drag-region className="eyebrow hidden text-[9.5px] sm:block">
+            Atlas / {copy.eyebrow}
+          </p>
+          <p
+            data-tauri-drag-region
+            className="truncate text-[14px] font-semibold tracking-[-0.02em] sm:mt-0.5 sm:text-[13px] sm:font-medium sm:text-muted-foreground"
+          >
             {copy.title}
           </p>
         </div>
@@ -83,6 +172,7 @@ export function Topbar({
           className="h-9 rounded-full px-3.5"
         />
         <ThemeMenu className="lg:hidden" />
+        <DesktopWindowControls />
       </div>
     </header>
   )

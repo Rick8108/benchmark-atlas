@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react'
+import { InfoHint } from '@/components/shared/info-hint'
 import { cn } from '@/lib/utils'
 
 interface SectionHeadingProps {
   eyebrow?: string
   title: ReactNode
-  description?: ReactNode
+  info?: ReactNode
   action?: ReactNode
   className?: string
   tone?: 'default' | 'ink'
@@ -13,7 +14,7 @@ interface SectionHeadingProps {
 export function SectionHeading({
   eyebrow,
   title,
-  description,
+  info,
   action,
   className,
   tone = 'default',
@@ -25,24 +26,17 @@ export function SectionHeading({
         {eyebrow && (
           <p className={cn('eyebrow', ink && 'text-white/45')}>{eyebrow}</p>
         )}
-        <h2
-          className={cn(
-            'mt-1.5 text-[19px] leading-tight font-semibold tracking-[-0.03em] sm:text-[21px]',
-            ink ? 'text-white' : 'text-foreground',
-          )}
-        >
-          {title}
-        </h2>
-        {description && (
-          <p
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <h2
             className={cn(
-              'mt-1.5 max-w-2xl text-[13px] leading-relaxed',
-              ink ? 'text-white/55' : 'text-muted-foreground',
+              'text-[19px] leading-tight font-semibold tracking-[-0.03em] sm:text-[21px]',
+              ink ? 'text-white' : 'text-foreground',
             )}
           >
-            {description}
-          </p>
-        )}
+            {title}
+          </h2>
+          {info && <InfoHint tone={tone}>{info}</InfoHint>}
+        </div>
       </div>
       {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
     </div>

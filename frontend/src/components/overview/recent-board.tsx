@@ -16,7 +16,6 @@ export function RecentBoard({ recent }: { recent: BenchmarkSummary[] }) {
       <SectionHeading
         eyebrow="Latest Updates"
         title="最近更新的榜单"
-        description="按来源发布时间与抓取新鲜度排序，点击即进入对应完整榜单。"
         action={
           <Button variant="ghost" size="sm" asChild>
             <Link to="/leaderboards">

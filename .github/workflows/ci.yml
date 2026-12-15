@@ -51,9 +51,15 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y ./dist/benchmark-atlas_1.0.0_amd64.deb
           test -x /usr/bin/benchmark-atlas
-          test -x /usr/lib/benchmark-atlas/benchmark-atlas
-          test -f /usr/lib/benchmark-atlas/frontend/dist/index.html
+          test -x /usr/bin/atlas-desktop
+          test -x /opt/benchmark-atlas/benchmark-atlas
+          test -f /opt/benchmark-atlas/desktop.py
+          test -f /opt/benchmark-atlas/frontend/dist/index.html
+          test -f /usr/share/applications/atlas.desktop
+          test -f /usr/share/icons/hicolor/256x256/apps/atlas.png
           test -f /etc/benchmark-atlas/atlas.json
+          grep -q 'Exec=/usr/bin/atlas-desktop' /usr/share/applications/atlas.desktop
+          python3 -m py_compile /opt/benchmark-atlas/desktop.py
           benchmark-atlas --help | head -12
 
           DATA_DIR="$RUNNER_TEMP/atlas-data"
@@ -98,8 +104,8 @@ jobs:
             dist/benchmark-atlas_1.0.0_amd64.deb.sha256
           if-no-files-found: error
 
-  windows-exe:
-    name: Windows x64 · test and build exe
+  windows-x64-desktop:
+    name: Windows x64 · test, build backend and Tauri desktop exe
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -108,13 +114,17 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            desktop/package-lock.json
 
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: backend -> target
+          workspaces: |
+            backend -> target
+            desktop/src-tauri -> target
 
       - name: Build frontend
         working-directory: frontend
@@ -125,14 +135,19 @@ jobs:
           cargo test --manifest-path backend/Cargo.toml
           cargo build --release --manifest-path backend/Cargo.toml
 
-      - name: Smoke-test the Windows binary
+      - name: Build Tauri desktop app
+        run: |
+          npm --prefix desktop ci --no-audit --no-fund
+          npm --prefix desktop run build:exe
+
+      - name: Smoke-test the Windows backend binary
         shell: pwsh
         run: |
           $dataDir = Join-Path $env:RUNNER_TEMP "atlas-data"
           $log = Join-Path $env:RUNNER_TEMP "atlas.log"
           $env:ATLAS_PORT = "18080"
           $env:ATLAS_DATA_DIR = $dataDir
-          $proc = Start-Process -FilePath "backend\target\release\benchmark-atlas.exe" -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+          $proc = Start-Process -FilePath "backend/target/release/benchmark-atlas.exe" -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
           try {
             $ok = $false
             for ($i = 0; $i -lt 30; $i++) {
@@ -144,14 +159,32 @@ jobs:
             if (-not $ok) { Get-Content $log -ErrorAction SilentlyContinue; throw "backend did not become healthy" }
             $status = Invoke-RestMethod -Uri "http://127.0.0.1:18080/api/status"
             Write-Host "ready=$($status.ready) counts=$($status.counts | ConvertTo-Json -Compress)"
+            $overview = Invoke-RestMethod -Uri "http://127.0.0.1:18080/api/overview" -TimeoutSec 10
+            Write-Host "analysis models=$($overview.analysis.qualified_models)"
+            if ($overview.analysis.qualified_models -lt 1) { throw "Atlas Analysis leaderboard is empty" }
             Invoke-WebRequest -Uri "http://127.0.0.1:18080/" -UseBasicParsing | Out-Null
           } finally {
             Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
           }
 
-      - name: Upload exe artifact
+      - name: Assemble portable desktop package
+        shell: pwsh
+        run: |
+          $folder = "dist/Atlas-win64-portable"
+          if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $folder | Out-Null
+          Copy-Item "desktop/src-tauri/target/release/atlas-desktop.exe" "$folder/Atlas.exe"
+          $dll = Get-ChildItem "desktop/src-tauri/target/release" -Filter WebView2Loader.dll -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($dll) { Copy-Item $dll.FullName "$folder/WebView2Loader.dll" }
+          Copy-Item README.md, LICENSE $folder
+          Compress-Archive -Path "$folder/*" -DestinationPath "dist/Atlas-win64-portable.zip" -Force
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Upload desktop artifact
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-atlas-windows-x64
-          path: backend/target/release/benchmark-atlas.exe
+          path: |
+            dist/Atlas-win64-portable.zip
+            backend/target/release/benchmark-atlas.exe
           if-no-files-found: error

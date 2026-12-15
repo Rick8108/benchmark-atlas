@@ -4,6 +4,7 @@ import { ArrowUpRight, GitCompareArrows, Plus, X } from 'lucide-react'
 import { CompareBars, type CompareSeries } from '@/components/charts/compare-bars'
 import { ModelRadar, type RadarSeries } from '@/components/charts/model-radar'
 import { OpenBadge } from '@/components/shared/badges'
+import { InfoHint } from '@/components/shared/info-hint'
 import { MetricBar } from '@/components/shared/metric-bar'
 import { ModelAvatar } from '@/components/shared/model-avatar'
 import { PageHeader } from '@/components/shared/page-header'
@@ -95,7 +96,7 @@ export function ComparePage() {
   if (error && !data) {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
+        <PageHeader eyebrow={copy.eyebrow} title={copy.title} />
         <ErrorState message={error} onRetry={reload} />
       </div>
     )
@@ -208,7 +209,6 @@ export function ComparePage() {
       <PageHeader
         eyebrow={copy.eyebrow}
         title={copy.title}
-        description={copy.description}
         actions={
           <Badge variant="soft" size="lg" className="h-9 px-3.5">
             <GitCompareArrows />
@@ -307,24 +307,21 @@ export function ComparePage() {
               <SectionHeading
                 eyebrow="Shape of Capability"
                 title="能力轮廓"
-                description="按能力线取该模型表现最好的一项，以各榜榜首为 100 归一；未收录的类别记为 0。"
+                info="按能力线取该模型表现最好的一项，以各榜榜首为 100 归一；未收录的类别记为 0。能力线得分 = 该类别中最高「相对强度」，覆盖不同的模型之间，缺口也代表尚未被收录的领域。"
               />
               <div className="surface-inset mt-5 rounded-[22px] p-3 sm:p-4">
                 <ModelRadar axes={radarAxes} series={radarSeries} height={330} />
               </div>
-              <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-                能力线得分 = 该类别中最高「相对强度」。覆盖不同的模型之间，缺口也代表尚未被收录的领域。
-              </p>
             </section>
 
             <section className="surface-raised col-span-12 rounded-[28px] p-5 sm:p-6 xl:col-span-7">
               <SectionHeading
                 eyebrow="Head to Head"
                 title="重点榜单对比"
-                description={
+                info={
                   selected.length > 1
-                    ? '按所选模型共同覆盖最多的榜单排序，最多展示 6 个；数值为以各榜榜首为 100 的相对强度。'
-                    : '单个模型的相对强度分布（最多 6 个榜单）；添加更多模型即可横向对照。'
+                    ? '按所选模型共同覆盖最多的榜单排序，最多展示 6 个；数值为以各榜榜首为 100 的相对强度。相对强度消除了不同榜单的量纲差异（ECI、百分制、总分），适合看「离榜首有多远」，不等同于原始分数。'
+                    : '单个模型的相对强度分布（最多 6 个榜单）；添加更多模型即可横向对照。数值为以各榜榜首为 100 的相对强度，不等同于原始分数。'
                 }
               />
               <div className="surface-inset mt-5 rounded-[22px] p-3 sm:p-4">
@@ -334,9 +331,6 @@ export function ComparePage() {
                   <EmptyState title="暂无可对比数据" className="border-0 bg-transparent shadow-none" />
                 )}
               </div>
-              <p className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-                提示：相对强度消除了不同榜单的量纲差异（ECI、百分制、总分），适合看「离榜首有多远」，不等同于原始分数。
-              </p>
             </section>
           </div>
 
@@ -344,15 +338,15 @@ export function ComparePage() {
             <div className="flex flex-col gap-2 p-5 pb-4 sm:flex-row sm:items-center sm:justify-between sm:p-6 sm:pb-4">
               <div>
                 <p className="eyebrow">Score Matrix</p>
-                <h3 className="mt-1.5 text-[19px] font-semibold tracking-[-0.03em]">
-                  逐项对比
-                  <span className="tnum ml-2 font-mono text-[11px] font-normal text-muted-foreground">
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <h3 className="text-[19px] font-semibold tracking-[-0.03em]">逐项对比</h3>
+                  <InfoHint>
+                    原始分数与名次并列展示；高亮列表示该项在所选模型中相对强度最高。未收录的榜单显示为「—」。
+                  </InfoHint>
+                  <span className="tnum font-mono text-[11px] font-normal text-muted-foreground">
                     {columns.length} 个榜单
                   </span>
-                </h3>
-                <p className="mt-1 text-[12px] text-muted-foreground">
-                  原始分数与名次并列展示；高亮列表示该项在所选模型中相对强度最高。未收录的榜单显示为「—」。
-                </p>
+                </div>
               </div>
               {selected.length < MAX_MODELS && (
                 <Button variant="secondary" size="sm" onClick={() => setPickerOpen(true)} className="shrink-0 self-start sm:self-auto">
@@ -478,11 +472,8 @@ export function ComparePage() {
                 </Table>
               </div>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 px-5 py-3.5 text-[11px] text-muted-foreground sm:px-6">
-              <span>逐项对比按能力线与榜单优先级排列。</span>
-              <span>
-                当前对比：{selected.map((model) => model.name).join(' vs ')}
-              </span>
+            <div className="flex justify-end border-t border-border/60 px-5 py-3.5 text-[11px] text-muted-foreground sm:px-6">
+              <span>当前对比：{selected.map((model) => model.name).join(' vs ')}</span>
             </div>
           </section>
         </>

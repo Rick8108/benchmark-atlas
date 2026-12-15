@@ -9,6 +9,7 @@ import {
   GitCompareArrows,
   LayoutDashboard,
   Palette,
+  Settings,
   Trophy,
   Workflow,
   type LucideIcon,
@@ -26,6 +27,7 @@ export const ICONS: Record<string, LucideIcon> = {
   Workflow,
   Palette,
   Briefcase,
+  Settings,
   Circle,
 }
 

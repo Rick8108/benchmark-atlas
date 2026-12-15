@@ -7,6 +7,7 @@ import { ModelDetailPage } from '@/pages/model-detail'
 import { ModelsPage } from '@/pages/models'
 import { NotFoundPage } from '@/pages/not-found'
 import { OverviewPage } from '@/pages/overview'
+import { SettingsPage } from '@/pages/settings'
 import { SourcesPage } from '@/pages/sources'
 import { useApp } from '@/lib/app-context'
 
@@ -25,6 +26,7 @@ export default function App() {
         <Route path="models/:modelId" element={<ModelDetailPage />} />
         <Route path="compare" element={<ComparePage />} />
         <Route path="sources" element={<SourcesPage />} />
+        <Route path="settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

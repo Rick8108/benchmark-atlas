@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Activity, ArrowUpRight, Cpu, Database, Trophy } from 'lucide-react'
+import { AtlasAnalysis } from '@/components/overview/atlas-analysis'
+import { BenchmarkGuide } from '@/components/overview/benchmark-guide'
 import { CapabilityPulse } from '@/components/overview/capability-pulse'
 import { CategoryBoard } from '@/components/overview/category-board'
 import { RecentBoard } from '@/components/overview/recent-board'
@@ -56,7 +58,7 @@ export function OverviewPage() {
   if (error && !overview) {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
+        <PageHeader eyebrow={copy.eyebrow} title={copy.title} />
         <ErrorState message={error} onRetry={reload} />
       </div>
     )
@@ -71,7 +73,6 @@ export function OverviewPage() {
       <PageHeader
         eyebrow={copy.eyebrow}
         title={copy.title}
-        description={copy.description}
         actions={
           <>
             <Button variant="outline" size="pill" asChild>
@@ -135,6 +136,9 @@ export function OverviewPage() {
       </div>
 
       <div className="grid grid-cols-12 gap-5">
+        <AtlasAnalysis analysis={overview.analysis} />
+        <BenchmarkGuide analysis={overview.analysis} />
+
         <CapabilityPulse
           benchmarkIds={overview.hero_benchmark_ids}
           summaries={overview.benchmarks}

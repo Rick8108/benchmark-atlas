@@ -14,7 +14,6 @@ export function CategoryBoard({ categories }: { categories: CategorySummary[] })
       <SectionHeading
         eyebrow="Capability Map"
         title="能力版图"
-        description="按用途划分的六条能力线，以及每条线当前的代表性领跑者。"
         action={
           <Button variant="ghost" size="sm" asChild>
             <Link to="/leaderboards">
@@ -53,8 +52,6 @@ export function CategoryBoard({ categories }: { categories: CategorySummary[] })
                 </div>
                 <ArrowUpRight className="size-4 text-muted-foreground/45 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
               </div>
-
-              <p className="line-clamp-1 text-[11.5px] text-muted-foreground">{category.description}</p>
 
               {leader ? (
                 <div className="mt-auto rounded-[14px] bg-card/65 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]">

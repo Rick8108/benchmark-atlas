@@ -11,10 +11,10 @@ StateDirectory=benchmark-atlas
 StateDirectoryMode=0750
 Environment=ATLAS_CONFIG_DIR=/etc/benchmark-atlas
 Environment=ATLAS_DATA_DIR=/var/lib/benchmark-atlas
-Environment=ATLAS_STATIC_DIR=/usr/lib/benchmark-atlas/frontend/dist
+Environment=ATLAS_STATIC_DIR=/opt/benchmark-atlas/frontend/dist
 Environment=ATLAS_PORT=8080
 Environment=RUST_LOG=benchmark_atlas=info,tower_http=warn
-ExecStart=/usr/lib/benchmark-atlas/benchmark-atlas
+ExecStart=/opt/benchmark-atlas/benchmark-atlas
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=yes

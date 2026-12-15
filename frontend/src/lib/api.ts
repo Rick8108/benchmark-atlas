@@ -1,4 +1,6 @@
 import type {
+  AnalysisSettings,
+  AnalysisSettingsPayload,
   BenchmarkData,
   BenchmarksPayload,
   MetaPayload,
@@ -65,6 +67,12 @@ export const api = {
   getModels: () => request<ModelsPayload>('/models'),
   getModel: (id: string) => request<ModelProfile>(`/models/${encodeURIComponent(id)}`),
   getSources: () => request<SourcesPayload>('/sources'),
+  getAnalysisSettings: () => request<AnalysisSettingsPayload>('/settings/analysis'),
+  saveAnalysisSettings: (settings: AnalysisSettings) =>
+    request<AnalysisSettingsPayload>('/settings/analysis', {
+      method: 'PUT',
+      body: JSON.stringify(settings),
+    }),
   syncAll: () => request<SyncActionResponse>('/sync', { method: 'POST' }),
   syncSource: (id: string) =>
     request<SyncActionResponse>(`/sources/${encodeURIComponent(id)}/sync`, { method: 'POST' }),

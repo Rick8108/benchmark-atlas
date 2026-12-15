@@ -89,7 +89,7 @@ export function ModelsPage() {
   if (error && !data) {
     return (
       <div className="space-y-6">
-        <PageHeader eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
+        <PageHeader eyebrow={copy.eyebrow} title={copy.title} />
         <ErrorState message={error} onRetry={reload} />
       </div>
     )
@@ -104,7 +104,6 @@ export function ModelsPage() {
       <PageHeader
         eyebrow={copy.eyebrow}
         title={copy.title}
-        description={copy.description}
         actions={
           selected.size > 0 ? (
             <>

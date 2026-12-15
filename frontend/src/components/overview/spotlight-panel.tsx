@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUpRight, GitCompareArrows, Lock, Unlock } from 'lucide-react'
+import { InfoHint } from '@/components/shared/info-hint'
 import { ModelAvatar } from '@/components/shared/model-avatar'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -48,9 +49,12 @@ export function SpotlightPanel({ models }: { models: ModelProfile[] }) {
         <div className="relative min-w-0">
           <p className="eyebrow text-white/45">Model Spotlight</p>
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-[20px] leading-tight font-semibold tracking-[-0.03em] text-white sm:text-[21px]">
-              焦点模型
-            </h2>
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-[20px] leading-tight font-semibold tracking-[-0.03em] text-white sm:text-[21px]">
+                焦点模型
+              </h2>
+              <InfoHint tone="ink">跨榜单对齐后的模型档案，优先展示近期最受关注的新版本。</InfoHint>
+            </div>
             <Select value={selected.id} onValueChange={setSelectedId}>
               <SelectTrigger
                 size="sm"
@@ -67,10 +71,6 @@ export function SpotlightPanel({ models }: { models: ModelProfile[] }) {
               </SelectContent>
             </Select>
           </div>
-          <p className="mt-2 max-w-md text-[12.5px] leading-relaxed text-white/55">
-            跨榜单对齐后的模型档案 · 优先展示近期最受关注的新版本。
-          </p>
-
           <div className="mt-6 flex items-start gap-3.5">
             <ModelAvatar name={selected.name} seed={selected.id} size="lg" tone="ink" />
             <div className="min-w-0 flex-1">
@@ -100,35 +100,38 @@ export function SpotlightPanel({ models }: { models: ModelProfile[] }) {
 
           <div className="mt-6 grid grid-cols-3 divide-x divide-white/10 rounded-[18px] border border-white/10 bg-white/[0.045] py-3.5 backdrop-blur-sm">
             <div className="px-3">
-              <p className="font-mono text-[9.5px] tracking-[0.14em] text-white/45 uppercase">相对强度</p>
-              <p className="tnum mt-1.5 text-[24px] leading-none font-semibold tracking-[-0.04em] text-white">
+              <p className="flex items-center gap-1 font-mono text-[9.5px] tracking-[0.14em] text-white/45 uppercase">
+                相对强度
+                <InfoHint tone="ink" size="sm">以各榜榜首为 100 归一后的平均相对分。</InfoHint>
+              </p>
+              <p className="tnum mt-2 text-[24px] leading-none font-semibold tracking-[-0.04em] text-white">
                 {selected.normalized_index.toFixed(1)}
               </p>
-              <p className="mt-1.5 text-[10.5px] text-white/40">以各榜榜首为 100</p>
             </div>
             <div className="px-3">
-              <p className="font-mono text-[9.5px] tracking-[0.14em] text-white/45 uppercase">覆盖榜单</p>
-              <p className="tnum mt-1.5 text-[24px] leading-none font-semibold tracking-[-0.04em] text-white">
+              <p className="flex items-center gap-1 font-mono text-[9.5px] tracking-[0.14em] text-white/45 uppercase">
+                覆盖榜单
+                <InfoHint tone="ink" size="sm">来自 {selected.sources.length} 个来源的榜单覆盖数。</InfoHint>
+              </p>
+              <p className="tnum mt-2 text-[24px] leading-none font-semibold tracking-[-0.04em] text-white">
                 {selected.coverage}
               </p>
-              <p className="mt-1.5 text-[10.5px] text-white/40">来自 {selected.sources.length} 个来源</p>
             </div>
             <div className="px-3">
-              <p className="font-mono text-[9.5px] tracking-[0.14em] text-white/45 uppercase">最佳名次</p>
-              <p className="tnum mt-1.5 text-[24px] leading-none font-semibold tracking-[-0.04em] text-white">
+              <p className="flex items-center gap-1 font-mono text-[9.5px] tracking-[0.14em] text-white/45 uppercase">
+                最佳名次
+                <InfoHint tone="ink" size="sm">在任一收录榜单中的最高排名。</InfoHint>
+              </p>
+              <p className="tnum mt-2 text-[24px] leading-none font-semibold tracking-[-0.04em] text-white">
                 #{selected.best_rank}
               </p>
-              <p className="mt-1.5 text-[10.5px] text-white/40">任一收录榜单</p>
             </div>
           </div>
         </div>
 
         {/* Right column on xl, lower block on 2xl */}
         <div className="relative min-w-0 2xl:mt-5">
-          <div className="flex items-center justify-between">
-            <p className="font-mono text-[9.5px] tracking-[0.14em] text-white/45 uppercase">跨榜成绩 · Top 5</p>
-            <span className="tnum text-[10.5px] text-white/35">相对强度排序</span>
-          </div>
+          <p className="font-mono text-[9.5px] tracking-[0.14em] text-white/45 uppercase">跨榜成绩 · Top 5</p>
           <div className="mt-2 space-y-0.5">
             {visibleScores.map((score) => (
               <Link
@@ -149,11 +152,6 @@ export function SpotlightPanel({ models }: { models: ModelProfile[] }) {
               </Link>
             ))}
           </div>
-          {topScores.length > visibleScores.length && (
-            <p className="mt-2 text-[10.5px] text-white/40">
-              另有 {topScores.length - visibleScores.length} 项成绩，可在模型档案中查看。
-            </p>
-          )}
         </div>
       </div>
 

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Atlas
+Name[zh_CN]=Atlas 模型能力观测站
+Comment=Benchmark observatory for open and closed AI models
+Comment[zh_CN]=把全球公开模型评测榜单收进桌面的本地观测站
+Exec=/usr/bin/atlas-desktop
+Icon=atlas
+Terminal=false
+Categories=Development;Science;Utility;
+StartupNotify=true

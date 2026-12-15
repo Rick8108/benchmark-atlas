@@ -1,0 +1,3 @@
+#!/bin/sh
+# Open the Atlas desktop application window.
+exec /usr/bin/python3 /opt/benchmark-atlas/desktop.py "$@"

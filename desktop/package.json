@@ -1,0 +1,13 @@
+{
+  "name": "benchmark-atlas-desktop",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Native desktop shell for Benchmark Atlas",
+  "scripts": {
+    "build": "tauri build",
+    "build:exe": "tauri build --no-bundle"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  }
+}

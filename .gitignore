@@ -1,6 +1,9 @@
 # dependencies
 frontend/node_modules/
 backend/target/
+desktop/node_modules/
+desktop/src-tauri/target/
+desktop/src-tauri/gen/
 
 # local scratch
 .scratch/
@@ -9,6 +12,12 @@ backend/target/
 # transient snapshot files (store.json is intentionally kept as the initial baseline)
 data/*.tmp
 data/store.json.tmp
+data/analysis-settings.json
+
+# Unpacked copies of the Windows portable build are already in the ZIP.
+/dist/Atlas.exe
+/dist/WebView2Loader.dll
+/dist/Atlas-*-source.zip
 
 # editor / OS
 .DS_Store
