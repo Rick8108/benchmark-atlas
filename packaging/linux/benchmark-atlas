@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Atlas launcher installed by the benchmark-atlas .deb package.
+set -euo pipefail
+
+APP_DIR="/usr/lib/benchmark-atlas"
+SHARE_DIR="/usr/share/benchmark-atlas"
+
+if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
+  cat <<'EOF'
+Atlas — 模型能力观测站
+
+用法:
+  benchmark-atlas              启动本地服务（默认 http://127.0.0.1:8080）
+  benchmark-atlas --open       启动并尝试用默认浏览器打开
+  benchmark-atlas --help       显示本帮助
+
+环境变量:
+  ATLAS_PORT        监听端口（默认 8080）
+  ATLAS_DATA_DIR    快照与日志目录（默认 ~/.local/share/benchmark-atlas）
+  ATLAS_CONFIG_DIR  配置目录（默认 /etc/benchmark-atlas）
+
+后台服务（systemd）:
+  sudo systemctl enable --now benchmark-atlas
+EOF
+  exit 0
+fi
+
+OPEN_BROWSER=0
+if [ "${1:-}" = "--open" ]; then
+  OPEN_BROWSER=1
+  shift
+fi
+
+CONFIG_DIR="${ATLAS_CONFIG_DIR:-/etc/benchmark-atlas}"
+DATA_DIR="${ATLAS_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/benchmark-atlas}"
+STATIC_DIR="${ATLAS_STATIC_DIR:-$APP_DIR/frontend/dist}"
+PORT="${ATLAS_PORT:-${PORT:-8080}}"
+
+mkdir -p "$DATA_DIR"
+if [ ! -f "$DATA_DIR/store.json" ] && [ -f "$SHARE_DIR/seed/store.json" ]; then
+  cp "$SHARE_DIR/seed/store.json" "$DATA_DIR/store.json"
+fi
+
+export ATLAS_CONFIG_DIR="$CONFIG_DIR"
+export ATLAS_DATA_DIR="$DATA_DIR"
+export ATLAS_STATIC_DIR="$STATIC_DIR"
+export ATLAS_PORT="$PORT"
+export RUST_LOG="${RUST_LOG:-benchmark_atlas=info,tower_http=warn}"
+
+echo "Atlas 正在启动：http://127.0.0.1:${PORT}  （Ctrl+C 停止）"
+echo "数据目录：${DATA_DIR}"
+
+if [ "$OPEN_BROWSER" = "1" ]; then
+  (
+    sleep 1.2
+    if command -v xdg-open >/dev/null 2>&1; then
+      xdg-open "http://127.0.0.1:${PORT}" >/dev/null 2>&1 || true
+    fi
+  ) &
+fi
+
+exec "$APP_DIR/benchmark-atlas" "$@"

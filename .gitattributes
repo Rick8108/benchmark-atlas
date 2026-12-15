@@ -1,0 +1,19 @@
+# Normalize line endings to LF for all text sources so Linux scripts and CI stay healthy.
+* text=auto eol=lf
+
+# Binary artifacts
+*.exe binary
+*.deb binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.ico binary
+*.gz binary
+*.zip binary
+
+# Windows PowerShell scripts
+*.ps1 text eol=crlf
+
+# Debian packaging scripts must stay LF
+scripts/*.sh text eol=lf
+packaging/linux/* text eol=lf

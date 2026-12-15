@@ -1,0 +1,17 @@
+# dependencies
+frontend/node_modules/
+backend/target/
+
+# local scratch
+.scratch/
+*.log
+
+# transient snapshot files (store.json is intentionally kept as the initial baseline)
+data/*.tmp
+data/store.json.tmp
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

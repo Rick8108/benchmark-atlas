@@ -1,0 +1,960 @@
+{
+  "app": {
+    "name": "Benchmark Atlas",
+    "short_name": "Atlas",
+    "tagline": "模型能力观测站",
+    "description": "主动抓取全球公开模型评测榜单，统一模型身份、汇总分数与成本，并用一块安静、克制的画布呈现能力全景。",
+    "version": "1.0.0",
+    "attribution": "全部数据来自各公开榜单与数据页，版权归原发布方所有。"
+  },
+  "refresh_minutes": 360,
+  "request_timeout_seconds": 60,
+  "categories": [
+    {
+      "id": "composite",
+      "name": "综合能力",
+      "description": "跨任务、跨领域的综合能力指数与长程交付总分。",
+      "color": "#2563eb",
+      "icon": "Gauge"
+    },
+    {
+      "id": "reasoning",
+      "name": "推理与泛化",
+      "description": "抽象推理、专家级知识与抗污染的逻辑泛化测试。",
+      "color": "#7c3aed",
+      "icon": "BrainCircuit"
+    },
+    {
+      "id": "coding",
+      "name": "编程与工程",
+      "description": "真实仓库修复、多文件交付与工程 Agent 实战。",
+      "color": "#0d9488",
+      "icon": "Code2"
+    },
+    {
+      "id": "agents",
+      "name": "Agent 与工具",
+      "description": "命令行、桌面环境与长程研究任务中的自主执行能力。",
+      "color": "#d97706",
+      "icon": "Workflow"
+    },
+    {
+      "id": "design",
+      "name": "前端与设计",
+      "description": "真实可交互页面与 HTML 游戏的盲测审美与一次成型率。",
+      "color": "#e11d48",
+      "icon": "Palette"
+    },
+    {
+      "id": "vertical",
+      "name": "行业垂直",
+      "description": "会计、金融、法律等高专业度场景的实操考卷。",
+      "color": "#0891b2",
+      "icon": "Briefcase"
+    }
+  ],
+  "model_rules": {
+    "effort_tokens": [
+      "high",
+      "medium",
+      "low",
+      "max",
+      "maximum",
+      "xhigh",
+      "minimal",
+      "extra",
+      "thinking"
+    ],
+    "noise_tokens": [
+      "unknown",
+      "none",
+      "self",
+      "hosted",
+      "it"
+    ],
+    "prefix_noise": [
+      "z ai",
+      "zhipu ai",
+      "moonshot ai",
+      "moonshot",
+      "anthropic",
+      "openai",
+      "google deepmind",
+      "google",
+      "spacexai",
+      "xai",
+      "x ai",
+      "meta ai",
+      "meta",
+      "alibaba",
+      "nvidia",
+      "microsoft",
+      "amazon",
+      "thinking machines"
+    ],
+    "prefix_aliases": {
+      "opus": "claude opus",
+      "fable": "claude fable",
+      "sonnet": "claude sonnet",
+      "haiku": "claude haiku"
+    },
+    "drop_tokens": [
+      "v"
+    ],
+    "brand_casing": {
+      "gpt": "GPT",
+      "claude": "Claude",
+      "deepseek": "DeepSeek",
+      "gemini": "Gemini",
+      "gemma": "Gemma",
+      "glm": "GLM",
+      "qwen": "Qwen",
+      "kimi": "Kimi",
+      "grok": "Grok",
+      "opus": "Opus",
+      "fable": "Fable",
+      "sonnet": "Sonnet",
+      "haiku": "Haiku",
+      "flash": "Flash",
+      "pro": "Pro",
+      "max": "Max",
+      "mini": "Mini",
+      "lite": "Lite",
+      "nano": "Nano",
+      "air": "Air",
+      "ultra": "Ultra",
+      "plus": "Plus",
+      "turbo": "Turbo",
+      "astra": "Astra",
+      "sol": "Sol",
+      "terra": "Terra",
+      "luna": "Luna",
+      "neon": "Neon",
+      "argon": "Argon",
+      "carbon": "Carbon",
+      "hydrogen": "Hydrogen",
+      "thinking": "Thinking",
+      "preview": "Preview",
+      "vision": "Vision",
+      "coder": "Coder",
+      "code": "Code",
+      "math": "Math",
+      "instruct": "Instruct",
+      "chat": "Chat",
+      "omni": "Omni",
+      "spark": "Spark",
+      "ember": "Ember",
+      "wonder": "Wonder",
+      "inkling": "Inkling",
+      "muse": "Muse",
+      "mistral": "Mistral",
+      "ministral": "Ministral",
+      "large": "Large",
+      "small": "Small",
+      "tiny": "Tiny",
+      "phi": "Phi",
+      "llama": "Llama",
+      "ergo": "Ergo",
+      "mimo": "MiMo",
+      "minimax": "MiniMax",
+      "seed": "Seed",
+      "step": "Step",
+      "doubao": "Doubao",
+      "ernie": "Ernie",
+      "hunyuan": "Hunyuan",
+      "nemotron": "Nemotron",
+      "nova": "Nova",
+      "command": "Command",
+      "a": "A",
+      "b": "B"
+    },
+    "entity_rules": [
+      {
+        "prefix": "claude",
+        "organization": "Anthropic",
+        "open": false
+      },
+      {
+        "prefix": "gpt",
+        "organization": "OpenAI",
+        "open": false
+      },
+      {
+        "prefix": "gemini",
+        "organization": "Google DeepMind",
+        "open": false
+      },
+      {
+        "prefix": "gemma",
+        "organization": "Google DeepMind"
+      },
+      {
+        "prefix": "grok",
+        "organization": "xAI",
+        "open": false
+      },
+      {
+        "prefix": "deepseek",
+        "organization": "DeepSeek"
+      },
+      {
+        "prefix": "glm",
+        "organization": "Z.ai"
+      },
+      {
+        "prefix": "kimi",
+        "organization": "Moonshot AI"
+      },
+      {
+        "prefix": "qwen",
+        "organization": "Alibaba"
+      },
+      {
+        "prefix": "muse",
+        "organization": "Meta AI",
+        "open": false
+      },
+      {
+        "prefix": "wonder",
+        "organization": "Meta AI",
+        "open": false
+      },
+      {
+        "prefix": "inkling",
+        "organization": "Thinking Machines",
+        "open": false
+      },
+      {
+        "prefix": "ergo",
+        "organization": "Amazon"
+      },
+      {
+        "prefix": "mistral",
+        "organization": "Mistral AI"
+      },
+      {
+        "prefix": "ministral",
+        "organization": "Mistral AI"
+      },
+      {
+        "prefix": "minimax",
+        "organization": "MiniMax"
+      },
+      {
+        "prefix": "mimo",
+        "organization": "Xiaomi"
+      },
+      {
+        "prefix": "llama",
+        "organization": "Meta AI"
+      },
+      {
+        "prefix": "phi",
+        "organization": "Microsoft"
+      },
+      {
+        "prefix": "nemotron",
+        "organization": "NVIDIA"
+      },
+      {
+        "prefix": "seed",
+        "organization": "ByteDance"
+      },
+      {
+        "prefix": "doubao",
+        "organization": "ByteDance"
+      },
+      {
+        "prefix": "step",
+        "organization": "StepFun"
+      },
+      {
+        "prefix": "ernie",
+        "organization": "Baidu"
+      },
+      {
+        "prefix": "hunyuan",
+        "organization": "Tencent"
+      },
+      {
+        "prefix": "yi",
+        "organization": "01.AI"
+      }
+    ],
+    "hyphen_brand_tokens": [
+      "GPT",
+      "GLM"
+    ],
+    "organization_aliases": {
+      "Zhipu AI": "Z.ai",
+      "Zhipu": "Z.ai",
+      "Z.ai (Zhipu AI)": "Z.ai",
+      "Z ai": "Z.ai",
+      "Moonshot": "Moonshot AI",
+      "Moonshot AI": "Moonshot AI",
+      "Kimi": "Moonshot AI",
+      "Google": "Google DeepMind",
+      "Google DeepMind, Google": "Google DeepMind",
+      "Google DeepMind": "Google DeepMind",
+      "Meta": "Meta AI",
+      "Meta AI": "Meta AI",
+      "SpaceXAI": "xAI",
+      "xAI": "xAI",
+      "Mistral": "Mistral AI",
+      "Mistral AI": "Mistral AI",
+      "MiniMax": "MiniMax",
+      "Xiaomi": "Xiaomi",
+      "NVIDIA": "NVIDIA",
+      "Nvidia": "NVIDIA",
+      "Thinking Machines": "Thinking Machines",
+      "Amazon": "Amazon",
+      "Microsoft": "Microsoft",
+      "Anthropic": "Anthropic",
+      "OpenAI": "OpenAI",
+      "DeepSeek": "DeepSeek",
+      "Alibaba": "Alibaba",
+      "Qwen": "Alibaba",
+      "ByteDance": "ByteDance",
+      "Tencent": "Tencent",
+      "Baidu": "Baidu",
+      "01.AI": "01.AI"
+    }
+  },
+  "overview": {
+    "spotlight_model_ids": [
+      "deepseek 4 1 flash 1214",
+      "claude fable 5 2",
+      "gemini 4 neon",
+      "gpt 6 3 astra"
+    ],
+    "compare_defaults": [
+      "deepseek 4 1 flash 1214",
+      "claude fable 5 2",
+      "gemini 4 neon"
+    ],
+    "hero_benchmark_ids": [
+      "epoch-eci",
+      "livebench-2",
+      "arc-agi-2",
+      "dualentry-accounting",
+      "aicodingdaily-coding"
+    ]
+  },
+  "sources": [
+    {
+      "id": "epoch_eci",
+      "name": "Epoch Capabilities Index",
+      "short_name": "ECI",
+      "publisher": "Epoch AI",
+      "description": "用项目反应理论（IRT）把几十个独立基准拟合到同一把能力标尺上的综合指数，附 95% 置信区间与模型开放属性。",
+      "homepage": "https://epoch.ai/eci",
+      "url": "https://epoch.ai/data/eci_scores.csv",
+      "adapter": "epoch_eci",
+      "category": "composite",
+      "kind": "benchmarks",
+      "license": "CC BY 4.0",
+      "tags": [
+        "综合指数",
+        "IRT",
+        "置信区间"
+      ],
+      "enabled": true,
+      "priority": 10,
+      "settings": {
+        "notes": [
+          "Epoch AI 使用项目反应理论（IRT）将多项公开基准拟合成统一能力标尺。",
+          "每行附带 95% 置信区间（ci_low / ci_high 保存在附加指标中）。"
+        ]
+      }
+    },
+    {
+      "id": "epoch_hub",
+      "name": "Epoch AI Benchmarking Hub",
+      "short_name": "Epoch Hub",
+      "publisher": "Epoch AI",
+      "description": "Epoch AI 公开能力评测数据包，包含其自跑的 Inspect 评测与从官方榜单收集的外部基准成绩。",
+      "homepage": "https://epoch.ai/benchmarks",
+      "url": "https://epoch.ai/data/benchmark_data.zip",
+      "adapter": "epoch_hub",
+      "category": "composite",
+      "kind": "benchmarks",
+      "license": "CC BY 4.0",
+      "tags": [
+        "开放数据",
+        "Inspect",
+        "多榜单"
+      ],
+      "enabled": true,
+      "priority": 7,
+      "settings": {
+        "notes": [
+          "由统一脚本解析 Epoch AI 官方数据包（benchmark_data.zip），分数按元数据中的比例换算为百分制。"
+        ],
+        "specs": [
+          {
+            "id": "gpqa-diamond",
+            "name": "GPQA Diamond",
+            "short_name": "GPQA",
+            "file": "gpqa_diamond.csv",
+            "category": "reasoning",
+            "description": "专家级、防搜索引擎检索的物理/化学/生物研究生水平问答，Epoch 使用 Inspect 框架实测。",
+            "score_label": "准确率",
+            "unit": "%",
+            "featured": true,
+            "tags": [
+              "专家问答",
+              "科学推理",
+              "Epoch 实测"
+            ],
+            "homepage": "https://epoch.ai/benchmarks"
+          },
+          {
+            "id": "frontiermath",
+            "name": "FrontierMath · Tiers 1–3",
+            "short_name": "FrontierMath",
+            "file": "frontiermath_tiers_1_3_v2.csv",
+            "category": "reasoning",
+            "description": "研究级原创数学题集（第二版 Tiers 1–3），题目未公开，需要多步严格推导。",
+            "score_label": "通过率",
+            "unit": "%",
+            "featured": true,
+            "tags": [
+              "研究级数学",
+              "私有题集",
+              "Epoch 实测"
+            ],
+            "homepage": "https://epoch.ai/frontiermath"
+          },
+          {
+            "id": "hle",
+            "name": "Humanity's Last Exam",
+            "short_name": "HLE",
+            "file": "hle_external.csv",
+            "category": "reasoning",
+            "description": "跨学科专家级闭卷学术问题集合，强调深度知识与推理，题目尽量不可被搜索直接命中。",
+            "score_label": "准确率",
+            "unit": "%",
+            "featured": false,
+            "score_column": "Accuracy",
+            "tags": [
+              "专家级知识",
+              "多学科"
+            ],
+            "homepage": "https://epoch.ai/benchmarks"
+          },
+          {
+            "id": "simplebench",
+            "name": "SimpleBench",
+            "short_name": "SimpleBench",
+            "file": "simplebench_external.csv",
+            "category": "reasoning",
+            "description": "看似简单的常识、空间与物理直觉陷阱题，题库保密，专测模型是否真正理解日常世界。",
+            "score_label": "平均得分",
+            "unit": "%",
+            "featured": false,
+            "tags": [
+              "常识推理",
+              "直觉陷阱",
+              "未泄漏题库"
+            ],
+            "homepage": "https://simple-bench.com/"
+          },
+          {
+            "id": "swe-bench-verified",
+            "name": "SWE-bench Verified",
+            "short_name": "SWE-bench",
+            "file": "swe_bench_verified.csv",
+            "category": "coding",
+            "description": "Epoch AI 亲自运行的人工筛选版 SWE-bench，衡量模型在真实开源仓库中修复 GitHub Issue 的能力。",
+            "score_label": "解决率",
+            "unit": "%",
+            "featured": true,
+            "tags": [
+              "真实仓库",
+              "Issue 修复",
+              "Epoch 实测"
+            ],
+            "homepage": "https://epoch.ai/benchmarks",
+            "score_column": "Best score (across scorers)"
+          },
+          {
+            "id": "cursorbench",
+            "name": "CursorBench",
+            "short_name": "CursorBench",
+            "file": "cursorbench_external.csv",
+            "category": "coding",
+            "description": "来自 Cursor 的真实 IDE 编程任务评测，覆盖多文件修改与代码库理解，并公开单任务成本与 Token。",
+            "score_label": "得分",
+            "unit": "%",
+            "featured": true,
+            "tags": [
+              "IDE 编程",
+              "多文件修改",
+              "成本透明"
+            ],
+            "homepage": "https://epoch.ai/benchmarks",
+            "score_column": "Score"
+          },
+          {
+            "id": "scicode",
+            "name": "SciCode",
+            "short_name": "SciCode",
+            "file": "scicode_external.csv",
+            "category": "coding",
+            "description": "由科学家撰写的研究级科学计算编程题，要求模型把论文思路转化为可运行代码。",
+            "score_label": "通过率",
+            "unit": "%",
+            "featured": false,
+            "tags": [
+              "科学计算",
+              "研究级编程"
+            ],
+            "homepage": "https://epoch.ai/benchmarks",
+            "score_column": "Score"
+          },
+          {
+            "id": "mirrorcode",
+            "name": "MirrorCode",
+            "short_name": "MirrorCode",
+            "file": "mirrorcode.csv",
+            "category": "reasoning",
+            "description": "Epoch AI 自建的代码推理评测：要求模型理解并在另一套语义下重写或推演给定程序行为。",
+            "score_label": "通过率",
+            "unit": "%",
+            "featured": false,
+            "tags": [
+              "代码推理",
+              "Epoch 实测"
+            ],
+            "homepage": "https://epoch.ai/benchmarks"
+          },
+          {
+            "id": "terminal-bench-epoch",
+            "name": "Terminal-Bench (Epoch)",
+            "short_name": "Terminal-Bench",
+            "file": "terminalbench_external.csv",
+            "category": "agents",
+            "description": "在真实 Docker 终端环境中完成配置、编译、排错等任务的 Agent 评测；同一模型在不同 Harness 下分行记录。",
+            "score_label": "成功率",
+            "unit": "%",
+            "featured": false,
+            "tags": [
+              "命令行 Agent",
+              "多 Harness"
+            ],
+            "notes": [
+              "同一模型在不同 Agent / Harness 下的成绩分别保留。"
+            ],
+            "homepage": "https://epoch.ai/benchmarks"
+          },
+          {
+            "id": "osworld-2",
+            "name": "OSWorld 2.0",
+            "short_name": "OSWorld 2",
+            "file": "osworld_2_external.csv",
+            "category": "agents",
+            "description": "桌面级电脑操作（CUA）评测：模型通过键鼠与工具在真实操作系统中完成多步任务。",
+            "score_label": "任务成功率",
+            "unit": "%",
+            "featured": true,
+            "tags": [
+              "桌面操作",
+              "CUA",
+              "多步任务"
+            ],
+            "homepage": "https://epoch.ai/benchmarks"
+          },
+          {
+            "id": "deepresearch-bench",
+            "name": "DeepResearch Bench",
+            "short_name": "DeepResearch",
+            "file": "deepresearchbench_external.csv",
+            "category": "agents",
+            "description": "面向深度研究场景的长程报告生成评测，同时考察检索、综合与写作质量。",
+            "score_label": "平均得分",
+            "unit": "%",
+            "featured": false,
+            "tags": [
+              "深度研究",
+              "长程报告"
+            ],
+            "homepage": "https://epoch.ai/benchmarks"
+          },
+          {
+            "id": "gdpval",
+            "name": "GDPval",
+            "short_name": "GDPval",
+            "file": "gdpval_external.csv",
+            "category": "vertical",
+            "description": "由行业专家设计的真实职业交付任务，衡量模型产出相对人类专家的胜率。",
+            "score_label": "胜率",
+            "unit": "%",
+            "featured": false,
+            "tags": [
+              "真实职业任务",
+              "经济价值"
+            ],
+            "homepage": "https://epoch.ai/benchmarks"
+          }
+        ]
+      }
+    },
+    {
+      "id": "livebench",
+      "name": "LiveBench 2.0",
+      "short_name": "LiveBench",
+      "publisher": "Abacus.AI · LiveBench",
+      "description": "动态更新题库的现代综合基准：覆盖长程 Agent、推理、编程、浏览器、数据分析、研究与设计，并公开每套评测成本。",
+      "homepage": "https://livebench.ai/",
+      "url": "https://livebench.ai",
+      "adapter": "livebench",
+      "category": "composite",
+      "kind": "benchmarks",
+      "license": "Public leaderboard",
+      "tags": [
+        "动态评测",
+        "长程任务",
+        "成本透明"
+      ],
+      "enabled": true,
+      "priority": 9,
+      "settings": {
+        "release": "20261106",
+        "notes": [
+          "数据来自 LiveBench 官方 data/20261106 目录（table.csv / categories.json / cost.csv / llm_time.csv）。",
+          "综合分由后端按官方权重计算：Long Agentic ×2、Coding ×1.5、Design ×1.5，其余维度 ×1；成本的 cost_usd 为完整跑完所有套件的总花费。"
+        ]
+      }
+    },
+    {
+      "id": "arc_prize",
+      "name": "ARC Prize Official Leaderboard",
+      "short_name": "ARC Prize",
+      "publisher": "ARC Prize Foundation",
+      "description": "官方 ARC-AGI 系列榜单：抽象与规则泛化测试，强调样本效率与抗污染，半私有验证集由官方统一验证。",
+      "homepage": "https://arcprize.org/leaderboard",
+      "url": "https://arcprize.org/leaderboard",
+      "adapter": "arc_prize",
+      "category": "reasoning",
+      "kind": "benchmarks",
+      "license": "Public leaderboard",
+      "tags": [
+        "抽象推理",
+        "官方验证",
+        "抗污染"
+      ],
+      "enabled": true,
+      "priority": 10,
+      "settings": {
+        "notes": [
+          "数据直接解析自 ARC Prize 官方榜单页面；cost_usd 为该模型完成整套评测的总花费（美元）。"
+        ],
+        "variants": [
+          {
+            "key": "arc1",
+            "id": "arc-agi-1",
+            "name": "ARC-AGI-1",
+            "short_name": "ARC-AGI-1",
+            "description": "经典的抽象网格推理测试，通过少量示例推断隐藏变换规则。",
+            "category": "reasoning",
+            "score_label": "通过率",
+            "unit": "%",
+            "featured": false,
+            "tags": [
+              "抽象推理",
+              "官方验证"
+            ],
+            "notes": [
+              "经典 ARC-AGI 公开验证集成绩。"
+            ]
+          },
+          {
+            "key": "arc2",
+            "id": "arc-agi-2",
+            "name": "ARC-AGI-2",
+            "short_name": "ARC-AGI-2",
+            "description": "ARC-AGI 的困难升级版，需要组合多条抽象规则；官方半私有验证集与算力成本封顶使其难以靠背题刷分。",
+            "category": "reasoning",
+            "score_label": "通过率",
+            "unit": "%",
+            "featured": true,
+            "tags": [
+              "抽象推理",
+              "泛化",
+              "半私有验证集"
+            ],
+            "notes": [
+              "半私有验证集成绩，官方页面公布。"
+            ],
+            "homepage": "https://arcprize.org/arc-agi/2"
+          },
+          {
+            "key": "arc3",
+            "id": "arc-agi-3",
+            "name": "ARC-AGI-3 · Standard",
+            "short_name": "ARC-AGI-3",
+            "description": "交互式推理基准：模型需要在没有说明书的游戏环境中主动探索规则并完成任务。",
+            "category": "reasoning",
+            "score_label": "标准模式得分",
+            "unit": "%",
+            "featured": false,
+            "tags": [
+              "交互推理",
+              "探索学习",
+              "官方验证"
+            ],
+            "notes": [
+              "Standard 模式成绩；Provider adapter 结果不混入本行。"
+            ]
+          }
+        ],
+        "exclude_organizations": [
+          "Human"
+        ]
+      }
+    },
+    {
+      "id": "vals_ai",
+      "name": "Vals AI Leaderboards",
+      "short_name": "Vals AI",
+      "publisher": "Vals AI",
+      "description": "独立评测机构 Vals AI 运营的行业与工程榜单，使用统一 Harness 实测模型并公开单题成本、Token 与耗时。",
+      "homepage": "https://www.vals.ai/benchmarks",
+      "url": "https://www.vals.ai/benchmarks",
+      "adapter": "vals",
+      "category": "composite",
+      "kind": "benchmarks",
+      "license": "Public leaderboard",
+      "tags": [
+        "独立评测",
+        "行业垂直",
+        "成本透明"
+      ],
+      "enabled": true,
+      "priority": 8,
+      "settings": {
+        "notes": [
+          "从 Vals AI 各榜单页面解析；cost_usd 为单题测试成本，duration_seconds 为单题平均耗时。"
+        ],
+        "benchmarks": [
+          {
+            "slug": "terminal-bench-4-1",
+            "id": "vals-terminal-bench-4-1",
+            "name": "Terminal-Bench 4.1",
+            "short_name": "Terminal-Bench 4.1",
+            "description": "纯命令行 Docker 环境中的工程任务评测（Vals 4.1 版），覆盖配置、编译、排错与多步操作。",
+            "category": "agents",
+            "score_label": "通过率",
+            "unit": "%",
+            "featured": true,
+            "tags": [
+              "命令行 Agent",
+              "Docker",
+              "独立 Harness"
+            ],
+            "homepage": "https://www.vals.ai/benchmarks/terminal-bench-4-1",
+            "notes": [
+              "当前页面成绩使用 Mini-SWE-agent Harness。"
+            ]
+          },
+          {
+            "slug": "programbench",
+            "id": "vals-programbench",
+            "name": "ProgramBench",
+            "short_name": "ProgramBench",
+            "description": "面向真实软件工程的长程编程评测，任务难度高、单次运行成本大，区分「接近完成」与「完全解决」。",
+            "category": "coding",
+            "score_label": "通过率",
+            "unit": "%",
+            "featured": false,
+            "tags": [
+              "真实工程",
+              "长程编程",
+              "高难度"
+            ],
+            "homepage": "https://www.vals.ai/benchmarks/programbench"
+          },
+          {
+            "slug": "finance_index",
+            "id": "vals-finance-index",
+            "name": "Vals Finance Index",
+            "short_name": "Finance Index",
+            "description": "按行业权重加总的金融能力指数，覆盖金融 Agent、会计税务与财务分析等子基准。",
+            "category": "vertical",
+            "score_label": "准确率",
+            "unit": "%",
+            "featured": true,
+            "tags": [
+              "金融",
+              "行业指数"
+            ],
+            "homepage": "https://www.vals.ai/benchmarks/finance_index"
+          },
+          {
+            "slug": "legal_index",
+            "id": "vals-legal-index",
+            "name": "Vals Legal Index",
+            "short_name": "Legal Index",
+            "description": "按法律业务权重加总的专业法律能力指数，综合 Legal Research Bench 与 HLAB 等子评测。",
+            "category": "vertical",
+            "score_label": "准确率",
+            "unit": "%",
+            "featured": false,
+            "tags": [
+              "法律",
+              "行业指数"
+            ],
+            "homepage": "https://www.vals.ai/benchmarks/legal_index"
+          }
+        ]
+      }
+    },
+    {
+      "id": "designarena",
+      "name": "DesignArena · HTML Game Dev",
+      "short_name": "DesignArena",
+      "publisher": "Intelligence.ai",
+      "description": "HTML 游戏开发盲测：真实用户对模型生成的单文件浏览器游戏进行两两盲选，以 Elo 排位、以对战胜率计分。",
+      "homepage": "https://intelligence.ai/leaderboard/code/game-dev",
+      "url": "https://intelligence.ai/leaderboard/code/game-dev",
+      "adapter": "designarena",
+      "category": "design",
+      "kind": "benchmarks",
+      "license": "Public leaderboard",
+      "tags": [
+        "前端",
+        "HTML 游戏",
+        "盲测对战"
+      ],
+      "enabled": true,
+      "priority": 8,
+      "settings": {
+        "benchmark_id": "designarena-game-dev",
+        "name": "DesignArena · HTML 游戏开发",
+        "short_name": "DesignArena",
+        "category": "design",
+        "score_label": "盲测胜率",
+        "unit": "%",
+        "featured": true,
+        "tags": [
+          "前端",
+          "HTML 游戏",
+          "盲测对战"
+        ],
+        "arena_category": "gamedev",
+        "notes": [
+          "DesignArena 已并入 Intelligence.ai；数据解析自 Game Dev (HTML, Non-Agentic) 榜单的完整模型列表。"
+        ],
+        "provider_labels": {
+          "anthropic": "Anthropic",
+          "openai": "OpenAI",
+          "google": "Google DeepMind",
+          "deepseek": "DeepSeek",
+          "xai": "xAI",
+          "zai": "Z.ai",
+          "z-ai": "Z.ai",
+          "moonshotai": "Moonshot AI",
+          "alibaba": "Alibaba",
+          "meta": "Meta AI",
+          "mistral": "Mistral AI",
+          "minimax": "MiniMax",
+          "amazon": "Amazon",
+          "thinkingmachines": "Thinking Machines",
+          "nvidia": "NVIDIA",
+          "microsoft": "Microsoft",
+          "cohere": "Cohere",
+          "ai21": "AI21 Labs"
+        }
+      }
+    },
+    {
+      "id": "dualentry",
+      "name": "DualEntry 会计实操基准",
+      "short_name": "DualEntry",
+      "publisher": "DualEntry",
+      "description": "101 道真实财务账务场景，在测试账套中完成分类、分录、对账、报表与月结，确定性规则判分。",
+      "homepage": "https://www.dualentry.com/benchmark",
+      "url": "https://www.dualentry.com/benchmark",
+      "adapter": "dualentry",
+      "category": "vertical",
+      "kind": "benchmarks",
+      "license": "Public leaderboard",
+      "tags": [
+        "会计",
+        "财务实操",
+        "确定性判分"
+      ],
+      "enabled": true,
+      "priority": 9,
+      "settings": {
+        "description": "101 道真实财务账务场景，覆盖交易分类、日记账、应收应付、银行对账、财报、月结与会计知识；每道题按固定规则判分。",
+        "tags": [
+          "会计",
+          "财务实操",
+          "确定性判分",
+          "成本透明"
+        ],
+        "notes": [
+          "实时解析 DualEntry 官网榜单数据；同一准确率并列排名，consistency 与整轮成本保存在附加指标中。"
+        ]
+      }
+    },
+    {
+      "id": "aicodingdaily",
+      "name": "AI Coding Daily · LLM Coding Leaderboard",
+      "short_name": "AI Coding Daily",
+      "publisher": "AI Coding Daily",
+      "description": "独立开发者用真实多项目 Prompt 实测模型的编码交付总分、单 Prompt 成本、耗时与所用 Harness。",
+      "homepage": "https://aicodingdaily.com/leaderboard",
+      "url": "https://aicodingdaily.com/leaderboard",
+      "adapter": "aicodingdaily",
+      "category": "coding",
+      "kind": "benchmarks",
+      "license": "Public leaderboard",
+      "tags": [
+        "真实编码",
+        "多 Harness",
+        "成本透明"
+      ],
+      "enabled": true,
+      "priority": 9,
+      "settings": {
+        "description": "100 分制真实编码交付榜：覆盖 Laravel / React-TS / Python 代码质量、Bug 发现、迭代速度、边界用例与一致性惩罚，每行对应模型 × 推理强度 × Harness。",
+        "tags": [
+          "真实编码",
+          "多 Harness",
+          "成本透明",
+          "MCP"
+        ],
+        "notes": [
+          "官方页面标注的数值与名次直接保留；同一模型在不同 Harness 下可能多次上榜。"
+        ]
+      }
+    },
+    {
+      "id": "opencode_usage",
+      "name": "OpenCode 用量观测",
+      "short_name": "OpenCode",
+      "publisher": "OpenCode",
+      "description": "OpenCode 公开数据页的开发者真实用量：Token 规模、份额、留存、用户数与每日趋势，不参与能力跑分，只作为生态信号。",
+      "homepage": "https://opencode.ai/data/deepseek/deepseek-v4-1-flash",
+      "url": "https://opencode.ai/data/deepseek/deepseek-v4-1-flash",
+      "adapter": "opencode_usage",
+      "category": "composite",
+      "kind": "usage",
+      "license": "Public data page",
+      "tags": [
+        "真实用量",
+        "开发者生态",
+        "留存"
+      ],
+      "enabled": true,
+      "priority": 8,
+      "settings": {
+        "title": "OpenCode 真实用量",
+        "subtitle": "DeepSeek V4.1 Flash · 全站用量与留存（公开数据页）",
+        "model_name": "DeepSeek V4.1 Flash"
+      }
+    }
+  ]
+}

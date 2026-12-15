@@ -1,0 +1,157 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ubuntu-24-04-deb:
+    name: Ubuntu 24.04 · test, build .deb, install smoke test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend -> target
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund && npm run build
+
+      - name: Test and build backend
+        run: |
+          cargo test --manifest-path backend/Cargo.toml
+          cargo build --release --manifest-path backend/Cargo.toml
+
+      - name: Build .deb
+        run: |
+          python3 scripts/build_deb.py --binary backend/target/release/benchmark-atlas
+          python3 scripts/verify_deb.py dist/benchmark-atlas_1.0.0_amd64.deb
+          dpkg-deb --info dist/benchmark-atlas_1.0.0_amd64.deb
+          dpkg-deb --contents dist/benchmark-atlas_1.0.0_amd64.deb | head -40
+
+      - name: Install .deb and smoke-test the service
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y ./dist/benchmark-atlas_1.0.0_amd64.deb
+          test -x /usr/bin/benchmark-atlas
+          test -x /usr/lib/benchmark-atlas/benchmark-atlas
+          test -f /usr/lib/benchmark-atlas/frontend/dist/index.html
+          test -f /etc/benchmark-atlas/atlas.json
+          benchmark-atlas --help | head -12
+
+          DATA_DIR="$RUNNER_TEMP/atlas-data"
+          LOG="$RUNNER_TEMP/atlas.log"
+          ATLAS_PORT=18080 ATLAS_DATA_DIR="$DATA_DIR" benchmark-atlas >"$LOG" 2>&1 &
+          PID=$!
+          cleanup() { kill "$PID" >/dev/null 2>&1 || true; }
+          trap cleanup EXIT
+
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:18080/api/health >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          echo "--- /api/health ---"
+          curl -fsS http://127.0.0.1:18080/api/health
+          echo
+          echo "--- /api/status ---"
+          curl -fsS http://127.0.0.1:18080/api/status
+          echo
+          echo "--- index ---"
+          curl -fsS http://127.0.0.1:18080/ | grep -q 'Atlas'
+          echo "index.html OK"
+
+          test -f "$DATA_DIR/store.json"
+          python3 - "$DATA_DIR/store.json" <<'PY'
+          import json, sys
+          store = json.load(open(sys.argv[1], encoding="utf-8"))
+          snap = store["snapshot"]
+          print("seed snapshot:", snap["stats"], "generated_at", snap["generated_at"])
+          assert snap["stats"]["benchmarks"] >= 20
+          assert snap["stats"]["models"] >= 500
+          PY
+          echo "smoke test passed"
+          cat "$LOG" | tail -20
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-atlas-ubuntu2404-amd64
+          path: |
+            dist/benchmark-atlas_1.0.0_amd64.deb
+            dist/benchmark-atlas_1.0.0_amd64.deb.sha256
+          if-no-files-found: error
+
+  windows-exe:
+    name: Windows x64 · test and build exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend -> target
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund && npm run build
+
+      - name: Test and build backend
+        run: |
+          cargo test --manifest-path backend/Cargo.toml
+          cargo build --release --manifest-path backend/Cargo.toml
+
+      - name: Smoke-test the Windows binary
+        shell: pwsh
+        run: |
+          $dataDir = Join-Path $env:RUNNER_TEMP "atlas-data"
+          $log = Join-Path $env:RUNNER_TEMP "atlas.log"
+          $env:ATLAS_PORT = "18080"
+          $env:ATLAS_DATA_DIR = $dataDir
+          $proc = Start-Process -FilePath "backend\target\release\benchmark-atlas.exe" -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+          try {
+            $ok = $false
+            for ($i = 0; $i -lt 30; $i++) {
+              try {
+                $health = Invoke-RestMethod -Uri "http://127.0.0.1:18080/api/health" -TimeoutSec 2
+                if ($health.status -eq "ok") { $ok = $true; break }
+              } catch { Start-Sleep -Seconds 1 }
+            }
+            if (-not $ok) { Get-Content $log -ErrorAction SilentlyContinue; throw "backend did not become healthy" }
+            $status = Invoke-RestMethod -Uri "http://127.0.0.1:18080/api/status"
+            Write-Host "ready=$($status.ready) counts=$($status.counts | ConvertTo-Json -Compress)"
+            Invoke-WebRequest -Uri "http://127.0.0.1:18080/" -UseBasicParsing | Out-Null
+          } finally {
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Upload exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-atlas-windows-x64
+          path: backend/target/release/benchmark-atlas.exe
+          if-no-files-found: error
