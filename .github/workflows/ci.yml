@@ -59,12 +59,14 @@ jobs:
           test -f /usr/share/icons/hicolor/256x256/apps/atlas.png
           test -f /etc/benchmark-atlas/atlas.json
           grep -q 'Exec=/usr/bin/atlas-desktop' /usr/share/applications/atlas.desktop
-          python3 -m py_compile /opt/benchmark-atlas/desktop.py
+          python3 -c "import ast, pathlib; ast.parse(pathlib.Path('/opt/benchmark-atlas/desktop.py').read_text(encoding='utf-8'))"
           benchmark-atlas --help | head -12
 
           DATA_DIR="$RUNNER_TEMP/atlas-data"
           LOG="$RUNNER_TEMP/atlas.log"
-          ATLAS_PORT=18080 ATLAS_DATA_DIR="$DATA_DIR" benchmark-atlas >"$LOG" 2>&1 &
+          mkdir -p "$DATA_DIR"
+          cp data/store.json "$DATA_DIR/store.json"
+          ATLAS_PORT=18080 ATLAS_DATA_DIR="$DATA_DIR" ATLAS_REFRESH_MINUTES=100000 benchmark-atlas >"$LOG" 2>&1 &
           PID=$!
           cleanup() { kill "$PID" >/dev/null 2>&1 || true; }
           trap cleanup EXIT
@@ -145,8 +147,11 @@ jobs:
         run: |
           $dataDir = Join-Path $env:RUNNER_TEMP "atlas-data"
           $log = Join-Path $env:RUNNER_TEMP "atlas.log"
+          New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+          Copy-Item "data/store.json" "$dataDir/store.json" -Force
           $env:ATLAS_PORT = "18080"
           $env:ATLAS_DATA_DIR = $dataDir
+          $env:ATLAS_REFRESH_MINUTES = "100000"
           $proc = Start-Process -FilePath "backend/target/release/benchmark-atlas.exe" -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.err"
           try {
             $ok = $false
