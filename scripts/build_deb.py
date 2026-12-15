@@ -19,7 +19,7 @@ import os
 import tarfile
 from pathlib import Path
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 PACKAGE = "benchmark-atlas"
 MAINTAINER = "Rick8108 <rick8108@outlook.com>"
 HOMEPAGE = "https://github.com/Rick8108/benchmark-atlas"
@@ -212,6 +212,11 @@ def build_deb(
     put("usr/share/doc/benchmark-atlas/copyright", (ROOT / "packaging/linux/copyright").read_bytes(), 0o644)
     put("usr/share/doc/benchmark-atlas/README.md", (ROOT / "README.md").read_bytes(), 0o644)
     put("usr/share/doc/benchmark-atlas/LICENSE", (ROOT / "LICENSE").read_bytes(), 0o644)
+    put(
+        "usr/share/doc/benchmark-atlas/THIRD_PARTY_NOTICES.md",
+        (ROOT / "THIRD_PARTY_NOTICES.md").read_bytes(),
+        0o644,
+    )
 
     # Frontend dist.
     for path in sorted(dist_dir.rglob("*")):

@@ -18,7 +18,7 @@ export function AnalysisSetupDialog() {
       <DialogContent
         role="alertdialog"
         showCloseButton={false}
-        className="max-h-[90vh] overflow-y-auto sm:max-w-[720px]"
+        className="max-h-[90vh] overflow-y-auto sm:max-w-[820px]"
         onEscapeKeyDown={(event) => event.preventDefault()}
         onPointerDownOutside={(event) => event.preventDefault()}
         onInteractOutside={(event) => event.preventDefault()}

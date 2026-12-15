@@ -92,11 +92,13 @@ pub struct OverviewConfig {
 pub enum AnalysisScoring {
     Relative,
     Percentile,
+    /// Median/MAD robust standard score (50 = panel median, 15 = one robust sigma).
+    Robust,
 }
 
 impl Default for AnalysisScoring {
     fn default() -> Self {
-        Self::Percentile
+        Self::Robust
     }
 }
 
@@ -111,6 +113,8 @@ pub enum MissingStrategy {
     Fixed,
     /// Only models with a result on every selected benchmark qualify.
     Exclude,
+    /// Empirical-Bayes shrinkage toward the benchmark median with a sparse-coverage penalty.
+    Bayes,
 }
 
 impl Default for MissingStrategy {
@@ -121,6 +125,22 @@ impl Default for MissingStrategy {
 
 fn default_missing_score() -> f64 {
     40.0
+}
+
+fn default_bayes_prior_weight() -> f64 {
+    30.0
+}
+
+fn default_bayes_conf_threshold() -> f64 {
+    65.0
+}
+
+fn default_bayes_penalty_max() -> f64 {
+    18.0
+}
+
+fn default_dominance_tiebreak() -> bool {
+    true
 }
 
 /// User-editable composite formula settings. Persisted separately from the
@@ -135,6 +155,16 @@ pub struct AnalysisSettings {
     pub missing_strategy: MissingStrategy,
     #[serde(default = "default_missing_score")]
     pub missing_score: f64,
+    #[serde(default = "default_bayes_prior_weight")]
+    pub bayes_prior_weight: f64,
+    #[serde(default = "default_bayes_conf_threshold")]
+    pub bayes_conf_threshold: f64,
+    #[serde(default = "default_bayes_penalty_max")]
+    pub bayes_penalty_max: f64,
+    #[serde(default)]
+    pub tie_tolerance: f64,
+    #[serde(default = "default_dominance_tiebreak")]
+    pub dominance_tiebreak: bool,
     #[serde(default)]
     pub min_benchmarks: usize,
     #[serde(default)]
@@ -192,6 +222,22 @@ impl AnalysisSettings {
             return Err("缺失项分数必须是数字".to_string());
         }
         self.missing_score = self.missing_score.clamp(0.0, 100.0);
+        if !self.bayes_prior_weight.is_finite() {
+            return Err("先验权重必须是数字".to_string());
+        }
+        self.bayes_prior_weight = self.bayes_prior_weight.clamp(0.0, 100.0);
+        if !self.bayes_conf_threshold.is_finite() {
+            return Err("置信阈值必须是数字".to_string());
+        }
+        self.bayes_conf_threshold = self.bayes_conf_threshold.clamp(1.0, 100.0);
+        if !self.bayes_penalty_max.is_finite() {
+            return Err("低覆盖惩罚上限必须是数字".to_string());
+        }
+        self.bayes_penalty_max = self.bayes_penalty_max.clamp(0.0, 100.0);
+        if !self.tie_tolerance.is_finite() {
+            return Err("同档容差必须是数字".to_string());
+        }
+        self.tie_tolerance = self.tie_tolerance.clamp(0.0, 10.0);
         Ok(())
     }
 }
@@ -219,6 +265,16 @@ pub struct AnalysisConfig {
     pub default_missing_strategy: MissingStrategy,
     #[serde(default = "default_missing_score")]
     pub default_missing_score: f64,
+    #[serde(default = "default_bayes_prior_weight")]
+    pub default_bayes_prior_weight: f64,
+    #[serde(default = "default_bayes_conf_threshold")]
+    pub default_bayes_conf_threshold: f64,
+    #[serde(default = "default_bayes_penalty_max")]
+    pub default_bayes_penalty_max: f64,
+    #[serde(default)]
+    pub default_tie_tolerance: f64,
+    #[serde(default = "default_dominance_tiebreak")]
+    pub default_dominance_tiebreak: bool,
     #[serde(default)]
     pub notes: Vec<String>,
     #[serde(default)]
@@ -238,6 +294,11 @@ impl AnalysisConfig {
             scoring: self.default_scoring,
             missing_strategy: self.default_missing_strategy,
             missing_score: self.default_missing_score,
+            bayes_prior_weight: self.default_bayes_prior_weight,
+            bayes_conf_threshold: self.default_bayes_conf_threshold,
+            bayes_penalty_max: self.default_bayes_penalty_max,
+            tie_tolerance: self.default_tie_tolerance,
+            dominance_tiebreak: self.default_dominance_tiebreak,
             min_benchmarks: self.min_benchmarks,
             min_weight_pct: self.min_weight_pct,
         };

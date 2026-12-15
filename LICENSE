@@ -22,6 +22,8 @@ SOFTWARE.
 
 ---
 
+Portions of the ranking logic adapt MIT-licensed code; see
+THIRD_PARTY_NOTICES.md for the original copyright notices and license texts.
 Third-party benchmark data and trademarks remain the property of their
 respective publishers (Epoch AI, LiveBench, ARC Prize, Vals AI, DualEntry,
 Intelligence.ai / DesignArena, AI Coding Daily, OpenCode and others).

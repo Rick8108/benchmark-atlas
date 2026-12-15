@@ -531,6 +531,10 @@ pub struct AnalysisComponent {
 #[derive(Clone, Debug, Serialize, Default)]
 pub struct AnalysisEntry {
     pub rank: u32,
+    /// 1-based tolerance band (or exact-score group when `tie_tolerance == 0`).
+    pub tier: u32,
+    pub tier_size: usize,
+    pub pair_balance: Option<f64>,
     pub model_id: String,
     pub model_name: String,
     pub organization: Option<String>,
@@ -541,6 +545,14 @@ pub struct AnalysisEntry {
     pub total_benchmarks: usize,
     pub coverage_weight_pct: f64,
     pub is_complete: bool,
+    /// Empirical-Bayes diagnostics (only populated for the `bayes` strategy).
+    pub observed_mean: Option<f64>,
+    pub confidence_pct: Option<f64>,
+    pub prior_mean: Option<f64>,
+    pub prior_weight: Option<f64>,
+    pub prior_term: Option<f64>,
+    pub sparse_penalty: Option<f64>,
+    pub is_estimated: bool,
     pub components: Vec<AnalysisComponent>,
 }
 
@@ -554,6 +566,11 @@ pub struct AnalysisPayload {
     pub scoring: AnalysisScoring,
     pub missing_strategy: MissingStrategy,
     pub missing_score: f64,
+    pub bayes_prior_weight: f64,
+    pub bayes_conf_threshold: f64,
+    pub bayes_penalty_max: f64,
+    pub tie_tolerance: f64,
+    pub dominance_tiebreak: bool,
     pub notes: Vec<String>,
     pub min_benchmarks: usize,
     pub min_weight_pct: f64,

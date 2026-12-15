@@ -8,30 +8,31 @@
 
 要是我另做一张总榜，替所有人决定数学占多少、编程占多少、没参加的测试算几分，你还是得先相信我。于是 Atlas 把这些选择放到了第一次启动的窗口里。你可以直接用推荐配比，也可以改完再看排名。每一项都能回到原榜核对。
 
-[Windows 安装版](dist/Atlas_1.0.0_x64-setup.exe) · [Windows 便携版](dist/Atlas-1.0.0-win64-portable.zip) · [Ubuntu 24.04](dist/benchmark-atlas_1.0.0_amd64.deb) · [安装说明](#安装) · [评测来源](#评测来源) · [从源码构建](#从源码构建) · [MIT](LICENSE)
+[Windows 安装版](dist/Atlas_1.1.0_x64-setup.exe) · [Windows 便携版](dist/Atlas-1.1.0-win64-portable.zip) · [Ubuntu 24.04](dist/benchmark-atlas_1.1.0_amd64.deb) · [安装说明](#安装) · [评测来源](#评测来源) · [从源码构建](#从源码构建) · [MIT](LICENSE)
 
 ![Atlas 总览：综合排名、各榜成绩与覆盖情况](docs/screenshots/overview-light.png)
 
-## 一项成绩都没变，为什么从第 16 掉到了第 22？
+## 一份快照，五种排名
 
 在随包的 [2026 年 12 月 15 日快照（UTC）](data/store.json)里，DeepSeek V4.1 Flash 1214 有四项成绩：LiveBench 2.0、AI Coding Daily、Terminal-Bench 4.1 和 DesignArena。它们合计占推荐权重的 65%。另外三项，GPQA Diamond、FrontierMath 和 ARC-AGI-2，还没有这个版本的记录。
 
-保持同一份快照、同一套权重、同一种计分方式，只改「缺失成绩处理」，两个版本的先后顺序就会变：
+保持同一份快照、同一套权重、同一种计分方式，只改「缺失成绩处理」，分数和先后顺序就会变：
 
-| 缺失成绩处理 | Flash 1214（4/7 项） | Flash 1017（7/7 项） |
-| --- | ---: | ---: |
-| 按已覆盖权重折算（推荐） | 71.3 分 · 第 16 | 60.9 分 · 第 19 |
-| 缺失记 0 分 | 46.3 分 · 第 22 | 60.9 分 · 第 15 |
-| 缺失按固定分计入，这里用 40 分 | 60.3 分 · 第 18 | 60.9 分 · 第 17 |
-| 仅完整覆盖模型入榜 | 不入榜 | 60.9 分 · 第 9 |
+| 缺失成绩处理 | Flash 1214（4/7 项） | Flash 1017（7/7 项） | 入榜模型 |
+| --- | ---: | ---: | ---: |
+| 经验贝叶斯收缩（推荐） | 54.9 分 · 第 16 | 52.4 分 · 第 20 | 31 |
+| 按已覆盖权重折算 | 57.2 分 · 第 16 | 53.2 分 · 第 20 | 31 |
+| 缺失按固定分计入，这里用 40 分 | 51.2 分 · 第 19 | 53.2 分 · 第 17 | 31 |
+| 缺失记 0 分 | 37.2 分 · 第 26 | 53.2 分 · 第 14 | 31 |
+| 仅完整覆盖模型入榜 | 不入榜 | 53.2 分 · 第 10 | 11 |
 
-`1214` 的四项成绩按推荐权重加起来，给总分贡献了约 46.3 分。只看测过的部分，就用未舍入的加权和除以 65%；缺项记零，就保留这 46.3 分；每项补 40 分，缺掉的 35% 权重就再贡献 14 分。
+推荐设置下的经验贝叶斯收缩，没有给 `1214` 的三项缺失随便补一个分数。它把模型测过的部分按权重算出一个观测均值，再按先验权重 30 向各榜中位基线拉一部分：覆盖越少，拉得越多；覆盖率低于 65% 时还会按缺口平方扣分。`1017` 七项齐全，所以分数保持观测均值。
 
-`1017` 七项都测过，**分数一次都没变，名次却变了四次**。最后一行只剩 11 个模型参加排名，前三行有 31 个。所以我看总榜时，先看两个模型共同参加了哪些测试，再看相差几分。
+所以我看总榜时，先看两个模型共同参加了哪些测试，再看相差几分。
 
 ## Atlas Analysis 怎么算
 
-第一次打开 Atlas，点「保存并开始」即可采用推荐设置。以后在「设置 → 综合指数公式」里修改，保存后总览会立即重算，不用重新抓取数据。想回到默认值，点「恢复推荐配置」，再点「保存设置」。
+第一次打开 Atlas，点「保存并开始」即可采用推荐设置。以后在「设置 → 综合指数公式」里修改，保存后总览会立即重算，不用重新抓取数据。想回到默认值，点「恢复推荐配置」，再点「保存设置」。权重旁的「全部等权」可以把七项榜单一键设为相同权重。
 
 ![综合指数设置：计分方式、缺失成绩、七项权重和入榜门槛](docs/screenshots/settings.png)
 
@@ -45,17 +46,44 @@
 | Vals Terminal-Bench 4.1 | 在终端里调用工具，完成配置、编译和排错 | 15% |
 | DesignArena · HTML 游戏开发 | 让用户盲选两个 HTML 游戏，比较实现和交互体验 | 15% |
 
-**先算单榜。** 同一模型在一张榜有多种配置时，取原始分最高的一条。默认用「名次百分位」：按每个模型的最佳原始分重新排名，再算 `100 ×（模型数 − 名次）÷（模型数 − 1）`。同分并列，只有一个模型时记 100 分。这里数的是模型，不是原榜的成绩行。例如 DesignArena 原榜按 Elo 排序，Atlas 的综合指数用的是盲测胜率。
+**先算单榜。** 同一模型在一张榜有多种配置时，取原始分最高的一条。默认用「稳健标准分」：
 
-百分位告诉你排在什么位置，不保留原始分差。如果你更关心离最高分有多远，可以切到「相对榜首分」：`100 × 模型原始分 ÷ 该榜最高分`。
+1. 把该榜全体有成绩的模型按高低方向排好，取中位数作为中心。
+2. 用中位数绝对偏差衡量离散程度：`尺度 = 1.4826 × MAD`。如果 MAD 为 0，依次回退到 `IQR ÷ 1.349` 和总体标准差；仍然为 0（所有人同分）时统一记 50 分。
+3. `z = clip((分数 − 中位数) ÷ 尺度, −3, 3)`，单榜得分 = `clip(50 + 15 × z, 0, 100)`。50 分是榜内中位，高出或低出 15 分约等于一个稳健标准差。
 
-**再算总榜。** 默认至少覆盖 4 张榜，且覆盖权重不低于 65%，两项都满足才入榜。推荐公式是 `Σ（单榜得分 × 权重）÷ 已覆盖权重`。这样不会把没测过当成答错，但如果缺的恰好是弱项，综合分就可能偏高。只想比较测过同一套题的模型，可以选「仅完整覆盖模型入榜」。
+这样高分不会被一两个离群值拉平，也不会被榜首的绝对量纲绑架。例如 DesignArena 原榜按 Elo 排序，Atlas 的稳健标准分用的是盲测胜率。想换口径时，也可以切到「名次百分位」或「相对榜首分」。
 
-七项权重和两道门槛都能改。权重填 `0` 就不计那一项，保存时其余权重按比例换算到合计 100%。总览里可以筛选「开放权重」和「完整覆盖」。往下滚动，还能看到每张榜测了什么、为什么推荐这个权重。ECI 等已经汇总过多项测试的指数留在榜单库，不再加进总分。
+**再算总榜。** 默认至少覆盖 4 张榜，且覆盖权重不低于 65%，两项都满足才入榜。每张榜只取模型的最佳原始分成一条成绩，同分并列。推荐公式是：
 
-[推荐配置](config/atlas.json) · [计算代码与测试](backend/src/analysis.rs) · [设置界面](frontend/src/components/settings/analysis-settings-editor.tsx)
+`Σ（单榜得分 × 权重）÷ 已覆盖权重`（按已覆盖权重折算）
 
-## 真要选模型，得看你用的是哪一行
+或选「经验贝叶斯收缩」时：
+
+`（Σ（单榜得分 × 权重）+ 30 × 中位基线）÷（已覆盖权重 + 30）− 低覆盖惩罚`
+
+其中低覆盖惩罚 = `18 × max(0, (65% − 权重覆盖率) ÷ 65%)²`。覆盖率高于 65% 时惩罚为 0，但仍会按先验权重向中位基线收缩。总览的分数悬停提示会列出观测均值、先验均值、置信度和实际惩罚，缺分处理始终留有痕迹。
+
+其他缺分处理也保留：`按已覆盖权重折算`（不补分、不计入分母）、`缺失记 0 分`、`缺失按固定分计入`（默认 40 分）、`仅完整覆盖模型入榜`。七项权重都能改；权重填 `0` 就不计那一项，保存时其余权重按比例换算到合计 100%。
+
+**同档与共榜支配。** 推荐设置把综合分相差不到 1.5 分的模型视为同档。同档内先看共同榜单：如果 A 在双方共同参加的每一项榜单上都严格高于 B，A 就排在 B 前面；其余再按综合分、覆盖、共同榜单净胜和名称排序。同档容差设为 0 时关闭这套规则，精确分数相同才并列。把「同档内排序」设成「综合分与覆盖优先」时，只按综合分和覆盖排序。因为同档内重排，个别低 1 分以内的模型可能排到前面，表格的悬浮提示会说明所属同档；想看严格按分数排序，把容差设为 0 即可。
+
+总览里可以筛选「开放权重」和「完整覆盖」。往下滚动，还能看到每张榜测了什么、为什么推荐这个权重。「模型对比」页新增的「共榜胜负」只统计两个模型都参加过的榜单，逐项数胜负；没有共同榜单就不会硬比。
+
+在随包快照的默认设置（稳健标准分 + 经验贝叶斯缺分 + 1.5 分同档容差）下，31 个模型达到门槛（11 个完整覆盖，10 个开放权重）。GPT-6.3 Astra 以 66.4 居首（6/7 项，权重 88%）；Claude Fable 5.2 以 65.7 位列第二且 7 项完整覆盖；GPT-6.2 Astra 65.2 排第三（7/7）；GPT-6 Astra 64.2 排第四（5/7，权重 65%）。开放权重模型里，Kimi K3.1 Pro 排第 12（57.9，6/7）；DeepSeek V4.1 Flash 1214 排第 16（54.9，4/7）；DeepSeek V4.1 Flash 1017 排第 20（52.4，7/7）；Grok 4.6 排第 21（51.7，6/7）；GPT-6 Luna 排第 26（51.1，6/7）。这些数字会随同步和用户设置变化，以总览页实时数据为准。
+
+### 评分逻辑的出处
+
+Atlas 自己的 MIT 代码里，有三块评分机制是在开源项目基础上改写而来的：
+
+| 机制 | 来源项目 | 许可证 |
+| --- | --- | --- |
+| 中位数 / MAD 稳健标准分、±3 截断、1.5 分同档容差、共榜支配分层、成对净胜、全部等权 | [781316853/llm-benchmark](https://github.com/781316853/llm-benchmark) | MIT |
+| 经验贝叶斯收缩、先验权重 30、置信阈值 65%、稀疏惩罚 18、覆盖率门槛思路 | [sungurerdim/aicodermap](https://github.com/sungurerdim/aicodermap) | MIT |
+
+两项目的 MIT 版权声明与完整许可文本见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。`verseles/showdown` 是 AGPL-3.0，没有搬用其代码；`teron131/model-atlas`、`MR820/llm-rank`、`TedoHarisC/AIModelWindowsWidget`、`JSturdivant/ai-leaderboard` 复核时未发现许可证文件，也没有复制其代码。方法与实现均为独立适配到 Atlas 的数据结构和 UI，不是直接拷贝整个项目。
+
+### 真要选模型，得看你用的是哪一行
 
 比如我想知道一个开放权重模型能不能替掉手上的闭源模型。平常我用 OpenCode，推理强度开 High。那我该拿哪条成绩来比？
 
@@ -84,8 +112,8 @@ Windows 和 Ubuntu 的安装包都带有界面、Rust 后端和初始快照。�
 
 ### Windows 10 / 11 x64
 
-- **[安装版](dist/Atlas_1.0.0_x64-setup.exe)**：双击安装，从开始菜单打开 Atlas。无边框窗口可拖动顶栏移动，右上角可以最小化、最大化或关闭。
-- **[便携版](dist/Atlas-1.0.0-win64-portable.zip)**：先完整解压，再双击 `Atlas.exe`。请把 `WebView2Loader.dll` 留在同一目录，单独复制 EXE 会导致启动失败。
+- **[安装版](dist/Atlas_1.1.0_x64-setup.exe)**：双击安装，从开始菜单打开 Atlas。无边框窗口可拖动顶栏移动，右上角可以最小化、最大化或关闭。
+- **[便携版](dist/Atlas-1.1.0-win64-portable.zip)**：先完整解压，再双击 `Atlas.exe`。请把 `WebView2Loader.dll` 留在同一目录，单独复制 EXE 会导致启动失败。
 
 如果系统缺少 WebView2 Runtime，请安装微软的 [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。它和便携包里的 DLL 是两回事。
 
@@ -93,11 +121,11 @@ Windows 和 Ubuntu 的安装包都带有界面、Rust 后端和初始快照。�
 
 ### Ubuntu 24.04 amd64
 
-下载 [DEB 安装包](dist/benchmark-atlas_1.0.0_amd64.deb) 和 [SHA-256 校验文件](dist/benchmark-atlas_1.0.0_amd64.deb.sha256)，在下载目录运行：
+下载 [DEB 安装包](dist/benchmark-atlas_1.1.0_amd64.deb) 和 [SHA-256 校验文件](dist/benchmark-atlas_1.1.0_amd64.deb.sha256)，在下载目录运行：
 
 ```bash
-sha256sum -c benchmark-atlas_1.0.0_amd64.deb.sha256
-sudo apt install ./benchmark-atlas_1.0.0_amd64.deb
+sha256sum -c benchmark-atlas_1.1.0_amd64.deb.sha256
+sudo apt install ./benchmark-atlas_1.1.0_amd64.deb
 ```
 
 在应用菜单打开 **Atlas**，或运行 `atlas-desktop`。APT 会安装 GTK 3、WebKit2GTK 4.1 和 Python 绑定。快照、个人设置和 `desktop-backend.log` 默认放在 `~/.local/share/benchmark-atlas/`。卸载用 `sudo apt remove benchmark-atlas`。
@@ -123,7 +151,7 @@ Ubuntu 的桌面应用与当前用户运行的命令行服务共用数据目录�
 
 ## 评测来源
 
-Atlas 不自己跑评测。v1.0.0 随包快照收录了 **24 张榜单、628 个模型、2,378 条成绩**，其中 174 个模型标为开放权重。同步后，数量和排名都会变化。
+Atlas 不自己跑评测。v1.1.0 随包快照收录了 **24 张榜单、628 个模型、2,378 条成绩**，其中 174 个模型标为开放权重。同步后，数量和排名都会变化。
 
 | 来源 | 收录内容 |
 | --- | --- |
@@ -174,7 +202,7 @@ curl -fsS http://127.0.0.1:8080/api/benchmarks/aicodingdaily-coding -o coding.js
 | 方法 | 路径 | 用途 |
 | --- | --- | --- |
 | GET | `/api/health`、`/api/status` | 进程健康、数据是否就绪、同步进度与下次运行时间 |
-| GET | `/api/meta`、`/api/overview` | 站点配置、分类、总览数据；`analysis` 包含公式、逐项得分与排名 |
+| GET | `/api/meta`、`/api/overview` | 站点配置、分类、总览数据；`analysis` 包含公式、逐项得分、同档与贝叶斯诊断字段 |
 | GET | `/api/benchmarks`、`/api/benchmarks/{id}` | 榜单摘要、单榜完整成绩 |
 | GET | `/api/models`、`/api/models/{id}` | 模型档案与逐榜最好成绩 |
 | GET | `/api/sources` | 来源状态和抓取日志 |
@@ -183,6 +211,8 @@ curl -fsS http://127.0.0.1:8080/api/benchmarks/aicodingdaily-coding -o coding.js
 | PUT | `/api/settings/analysis` | 提交与 GET 返回值中 `current` 同结构的设置对象 |
 | POST | `/api/sync` | 触发全量同步 |
 | POST | `/api/sources/{id}/sync` | 触发单源同步，例如 `/api/sources/aicodingdaily/sync` |
+
+`PUT /api/settings/analysis` 的可调字段包括 `weights`、`scoring`（`robust` / `percentile` / `relative`）、`missing_strategy`（`bayes` / `renormalize` / `zero` / `fixed` / `exclude`）、`missing_score`、`bayes_prior_weight`、`bayes_conf_threshold`、`bayes_penalty_max`、`tie_tolerance`、`dominance_tiebreak`、`min_benchmarks` 和 `min_weight_pct`。非法权重或越界参数返回 `400`。
 
 同步请求返回 `202` 表示已受理，完成情况查 `/api/status`。同一时间只运行一个同步任务，重复请求返回 `409`。单源同步结束后也会重新计算下一次全量同步的时间。
 
@@ -222,10 +252,10 @@ npm --prefix desktop run build      # 生成 NSIS 安装包
 ```bash
 cargo build --release --locked --manifest-path backend/Cargo.toml
 python3 scripts/build_deb.py --binary backend/target/release/benchmark-atlas
-python3 scripts/verify_deb.py dist/benchmark-atlas_1.0.0_amd64.deb
+python3 scripts/verify_deb.py dist/benchmark-atlas_1.1.0_amd64.deb
 ```
 
-[打包脚本](scripts/build_deb.py)将 Rust 后端、[GTK 窗口](packaging/linux/desktop.py)和前端装到 `/opt/benchmark-atlas/`，同时打包启动器、菜单项、systemd 单元和初始快照。发布包使用 `x86_64-unknown-linux-musl` 目标，本机原生构建的校验值可能不同。
+[打包脚本](scripts/build_deb.py)将 Rust 后端、[GTK 窗口](packaging/linux/desktop.py)和前端装到 `/opt/benchmark-atlas/`，同时打包启动器、菜单项、systemd 单元、初始快照和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。发布包使用 `x86_64-unknown-linux-musl` 目标，本机原生构建的校验值可能不同。
 
 <details>
 <summary>配置、环境变量与源码入口</summary>
@@ -233,7 +263,8 @@ python3 scripts/verify_deb.py dist/benchmark-atlas_1.0.0_amd64.deb
 | 想改什么 | 从这里开始 |
 | --- | --- |
 | 调整数据版本、子榜和模型别名 | [config/atlas.json](config/atlas.json) 的 `sources[].settings` 和 `model_rules`。修改后重启服务，刷新相关来源。 |
-| 修改推荐权重、计分方式或榜单说明 | 同一文件里的 `analysis`。个人设置单独保存在数据目录的 `analysis-settings.json`。 |
+| 修改推荐权重、计分方式、贝叶斯参数或同档容差 | 同一文件里的 `analysis`（`default_scoring`、`default_missing_strategy`、`default_bayes_*`、`default_tie_tolerance`、`default_dominance_tiebreak`）。个人设置单独保存在数据目录的 `analysis-settings.json`。 |
+| 调算法与单元测试 | [backend/src/analysis.rs](backend/src/analysis.rs)。稳健标准分、贝叶斯缺分、共榜支配和同档排序都在这里。 |
 | 接入新网站或适配改版 | [抓取适配器](backend/src/adapters/)解析各站数据，[聚合层](backend/src/aggregate.rs)负责去重、排名和模型档案。 |
 | 修改刷新和存储方式 | [state.rs](backend/src/state.rs) 管理调度、逐源进度和快照写入。 |
 | 调整界面 | [React 组件](frontend/src/components/)使用 [shadcn/ui](frontend/src/components/ui/) 基础控件。Tailwind 主题、明暗配色和阴影在 [index.css](frontend/src/index.css)。 |
@@ -254,6 +285,6 @@ python3 scripts/verify_deb.py dist/benchmark-atlas_1.0.0_amd64.deb
 
 ## 许可与署名
 
-代码采用 [MIT 许可](LICENSE)。这份许可不涵盖第三方榜单数据和商标。
+Atlas 自身的代码采用 [MIT 许可](LICENSE)。从中改写评分逻辑的 MIT 项目版权声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。这份许可不涵盖第三方榜单数据和商标。
 
 Epoch AI 的 [Epoch Capabilities Index](https://epoch.ai/eci) 和 [Capabilities & benchmarking](https://epoch.ai/benchmarks) 数据采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。Atlas 对数据做了名称归并、去重和分数换算。其他数据与商标归各发布方所有，引用或再分发时请遵守相应来源的条款。

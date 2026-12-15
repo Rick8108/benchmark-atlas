@@ -157,6 +157,25 @@ export function ComparePage() {
     }, 0),
   )
 
+  const headToHeads = selected.flatMap((model, modelIndex) =>
+    selected.slice(modelIndex + 1).map((other) => {
+      const otherScores = new Map(other.scores.map((score) => [score.benchmark_id, score]))
+      let winsA = 0
+      let winsB = 0
+      let ties = 0
+      let shared = 0
+      for (const score of model.scores) {
+        const counterpart = otherScores.get(score.benchmark_id)
+        if (!counterpart) continue
+        shared += 1
+        if (score.normalized > counterpart.normalized + 1e-9) winsA += 1
+        else if (counterpart.normalized > score.normalized + 1e-9) winsB += 1
+        else ties += 1
+      }
+      return { model, other, shared, winsA, winsB, ties }
+    }),
+  )
+
   const startIndex = (id: string) => ids.indexOf(id)
 
   // Radar: best normalized score per category.
@@ -302,6 +321,93 @@ export function ComparePage() {
         />
       ) : (
         <>
+          {selected.length > 1 && (
+            <section className="surface-raised rounded-[28px] p-5 sm:p-6">
+              <SectionHeading
+                eyebrow="Shared Benchmarks"
+                title="共榜胜负"
+                info="只统计两个模型都参加过的榜单，按各榜相对强度逐项比较；没有共同参与的榜单不进入统计。共榜全胜只说明在这些共同项目上占优，不等于综合能力全面更强。"
+              />
+              <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {headToHeads.map(({ model, other, shared, winsA, winsB, ties }) => {
+                  const colorA = colors.get(model.id) ?? 'var(--chart-1)'
+                  const colorB = colors.get(other.id) ?? 'var(--chart-2)'
+                  return (
+                    <article
+                      key={`${model.id}-${other.id}`}
+                      className="surface-inset flex min-w-0 flex-col rounded-[20px] p-4"
+                    >
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 text-[12px]">
+                        <Link
+                          to={`/models/${encodeURIComponent(model.id)}`}
+                          className="max-w-[46%] truncate font-semibold tracking-[-0.015em] decoration-foreground/25 underline-offset-4 hover:underline"
+                          title={model.name}
+                        >
+                          <span
+                            className="mr-1.5 inline-block size-2 rounded-full align-middle"
+                            style={{ backgroundColor: colorA }}
+                          />
+                          {model.name}
+                        </Link>
+                        <span className="text-[10.5px] text-muted-foreground">vs</span>
+                        <Link
+                          to={`/models/${encodeURIComponent(other.id)}`}
+                          className="max-w-[46%] truncate font-semibold tracking-[-0.015em] decoration-foreground/25 underline-offset-4 hover:underline"
+                          title={other.name}
+                        >
+                          <span
+                            className="mr-1.5 inline-block size-2 rounded-full align-middle"
+                            style={{ backgroundColor: colorB }}
+                          />
+                          {other.name}
+                        </Link>
+                      </div>
+
+                      {shared === 0 ? (
+                        <p className="mt-3 text-[11.5px] leading-relaxed text-muted-foreground">
+                          没有共同参加的榜单，无法直接对照。
+                        </p>
+                      ) : (
+                        <>
+                          <p className="mt-2.5 text-[11px] text-muted-foreground">
+                            共同参加 <span className="tnum font-semibold text-foreground">{shared}</span> 项榜单
+                          </p>
+                          <div className="mt-3 grid grid-cols-3 gap-2 rounded-[14px] bg-card/65 px-3 py-2.5 text-center">
+                            <div>
+                              <p className="tnum text-[17px] leading-tight font-semibold text-foreground">
+                                {winsA}
+                              </p>
+                              <p className="mt-0.5 text-[10px] text-muted-foreground">前者胜</p>
+                            </div>
+                            <div>
+                              <p className="tnum text-[17px] leading-tight font-semibold text-foreground">
+                                {ties}
+                              </p>
+                              <p className="mt-0.5 text-[10px] text-muted-foreground">持平</p>
+                            </div>
+                            <div>
+                              <p className="tnum text-[17px] leading-tight font-semibold text-foreground">
+                                {winsB}
+                              </p>
+                              <p className="mt-0.5 text-[10px] text-muted-foreground">后者胜</p>
+                            </div>
+                          </div>
+                          {(winsA === shared || winsB === shared) && (
+                            <div className="mt-3 flex">
+                              <Badge variant="accent" size="sm">
+                                {winsA === shared ? model.name : other.name} 共榜全胜
+                              </Badge>
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </article>
+                  )
+                })}
+              </div>
+            </section>
+          )}
+
           <div className="grid grid-cols-12 gap-5">
             <section className="surface-raised col-span-12 rounded-[28px] p-5 sm:p-6 xl:col-span-5">
               <SectionHeading

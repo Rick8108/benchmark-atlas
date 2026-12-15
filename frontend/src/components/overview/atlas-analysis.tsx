@@ -257,7 +257,10 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                     总排行榜
                   </h3>
                   <InfoHint>
-                    按综合指数降序排列。表内是各榜的原始成绩，缺失项显示为「—」，不补分也不按 0 分计；覆盖不达标的模型不进入总榜。点击模型可查看完整档案，窄屏可左右滑动表格查看全部列。
+                    {analysis.tie_tolerance > 0
+                      ? `按综合指数降序排列。综合分相差不到 ${trimDecimal(analysis.tie_tolerance, 1)} 分的模型归为同档，同档内按${analysis.dominance_tiebreak ? '共同榜单优势、综合分与覆盖' : '综合分与覆盖'}排序。`
+                      : '按综合指数降序排列，同分并列。'}
+                    表内是各榜的原始成绩，缺失项显示为「—」；覆盖不达标的模型不进入总榜。点击模型可查看完整档案，窄屏可左右滑动表格查看全部列。
                   </InfoHint>
                   <span className="tnum font-mono text-[11px] font-normal text-muted-foreground">
                     {formatInt(analysis.qualified_models)} 个模型
@@ -367,6 +370,11 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                           <TableCell className="sticky left-0 z-10 bg-card/95 pr-2 backdrop-blur">
                             <div className="flex items-center gap-2.5">
                               <span
+                                title={
+                                  entry.tier_size > 1
+                                    ? `第 ${entry.rank} 位 · 与同档 ${entry.tier_size} 个模型一起比较（${analysis.tie_tolerance > 0 && analysis.dominance_tiebreak ? '优先看共同榜单优势' : '按综合分与覆盖排序'}）`
+                                    : undefined
+                                }
                                 className={cn(
                                   'tnum inline-flex h-7 min-w-8 shrink-0 items-center justify-center rounded-[9px] px-1.5 font-mono text-[11px] font-medium',
                                   entry.rank <= 3
@@ -399,7 +407,14 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                           </TableCell>
                           <TableCell>
                             <div className="flex items-center gap-2">
-                              <span className="tnum min-w-[38px] text-[14px] font-semibold tracking-[-0.02em]">
+                              <span
+                                title={
+                                  entry.observed_mean != null
+                                    ? `观测均值 ${entry.observed_mean.toFixed(1)} · 先验均值 ${entry.prior_mean?.toFixed(1) ?? '—'} · 稀疏惩罚 ${entry.sparse_penalty?.toFixed(1) ?? '—'}${entry.is_estimated ? '（缺失项已按先验收缩）' : ''}`
+                                    : `单榜得分按当前计分方式换算；综合分 ${entry.score.toFixed(1)}`
+                                }
+                                className="tnum min-w-[38px] text-[14px] font-semibold tracking-[-0.02em]"
+                              >
                                 {entry.score.toFixed(1)}
                               </span>
                               <MetricBar value={entry.score} color="var(--chart-1)" className="w-[34px]" />
@@ -413,7 +428,14 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                             >
                               {entry.coverage}/{entry.total_benchmarks}
                             </Badge>
-                            <p className="tnum mt-1 text-[10px] text-muted-foreground">
+                            <p
+                              className="tnum mt-1 text-[10px] text-muted-foreground"
+                              title={
+                                entry.confidence_pct != null
+                                  ? `置信度 ${entry.confidence_pct.toFixed(1)}% · 先验权重 ${entry.prior_weight?.toFixed(1) ?? '—'}`
+                                  : undefined
+                              }
+                            >
                               权重 {Math.round(entry.coverage_weight_pct)}%
                             </p>
                           </TableCell>

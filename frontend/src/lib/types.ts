@@ -333,6 +333,9 @@ export interface AnalysisComponent {
 
 export interface AnalysisEntry {
   rank: number
+  tier: number
+  tier_size: number
+  pair_balance: number | null
   model_id: string
   model_name: string
   organization: string | null
@@ -343,17 +346,29 @@ export interface AnalysisEntry {
   total_benchmarks: number
   coverage_weight_pct: number
   is_complete: boolean
+  observed_mean: number | null
+  confidence_pct: number | null
+  prior_mean: number | null
+  prior_weight: number | null
+  prior_term: number | null
+  sparse_penalty: number | null
+  is_estimated: boolean
   components: AnalysisComponent[]
 }
 
-export type AnalysisScoring = 'relative' | 'percentile'
-export type MissingStrategy = 'renormalize' | 'zero' | 'fixed' | 'exclude'
+export type AnalysisScoring = 'relative' | 'percentile' | 'robust'
+export type MissingStrategy = 'renormalize' | 'zero' | 'fixed' | 'exclude' | 'bayes'
 
 export interface AnalysisSettings {
   weights: Record<string, number>
   scoring: AnalysisScoring
   missing_strategy: MissingStrategy
   missing_score: number
+  bayes_prior_weight: number
+  bayes_conf_threshold: number
+  bayes_penalty_max: number
+  tie_tolerance: number
+  dominance_tiebreak: boolean
   min_benchmarks: number
   min_weight_pct: number
 }
@@ -392,6 +407,11 @@ export interface AnalysisPayload {
   scoring: AnalysisScoring
   missing_strategy: MissingStrategy
   missing_score: number
+  bayes_prior_weight: number
+  bayes_conf_threshold: number
+  bayes_penalty_max: number
+  tie_tolerance: number
+  dominance_tiebreak: boolean
   notes: string[]
   min_benchmarks: number
   min_weight_pct: number

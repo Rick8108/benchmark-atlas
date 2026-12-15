@@ -41,15 +41,15 @@ jobs:
       - name: Build .deb
         run: |
           python3 scripts/build_deb.py --binary backend/target/release/benchmark-atlas
-          python3 scripts/verify_deb.py dist/benchmark-atlas_1.0.0_amd64.deb
-          dpkg-deb --info dist/benchmark-atlas_1.0.0_amd64.deb
-          dpkg-deb --contents dist/benchmark-atlas_1.0.0_amd64.deb | head -40
+          python3 scripts/verify_deb.py dist/benchmark-atlas_1.1.0_amd64.deb
+          dpkg-deb --info dist/benchmark-atlas_1.1.0_amd64.deb
+          dpkg-deb --contents dist/benchmark-atlas_1.1.0_amd64.deb | head -40
 
       - name: Install .deb and smoke-test the service
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y ./dist/benchmark-atlas_1.0.0_amd64.deb
+          sudo apt-get install -y ./dist/benchmark-atlas_1.1.0_amd64.deb
           test -x /usr/bin/benchmark-atlas
           test -x /usr/bin/atlas-desktop
           test -x /opt/benchmark-atlas/benchmark-atlas
@@ -100,8 +100,8 @@ jobs:
         with:
           name: benchmark-atlas-ubuntu2404-amd64
           path: |
-            dist/benchmark-atlas_1.0.0_amd64.deb
-            dist/benchmark-atlas_1.0.0_amd64.deb.sha256
+            dist/benchmark-atlas_1.1.0_amd64.deb
+            dist/benchmark-atlas_1.1.0_amd64.deb.sha256
           if-no-files-found: error
 
   windows-x64-desktop:
@@ -176,7 +176,7 @@ jobs:
           Copy-Item "desktop/src-tauri/target/release/atlas-desktop.exe" "$folder/Atlas.exe"
           $dll = Get-ChildItem "desktop/src-tauri/target/release" -Filter WebView2Loader.dll -ErrorAction SilentlyContinue | Select-Object -First 1
           if ($dll) { Copy-Item $dll.FullName "$folder/WebView2Loader.dll" }
-          Copy-Item README.md, LICENSE $folder
+          Copy-Item README.md, LICENSE, THIRD_PARTY_NOTICES.md $folder
           Compress-Archive -Path "$folder/*" -DestinationPath "dist/Atlas-win64-portable.zip" -Force
           Get-ChildItem dist | Format-Table Name, Length
 

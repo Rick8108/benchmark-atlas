@@ -26,7 +26,11 @@ License: MIT
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  SOFTWARE.
 
-Comment: Benchmark data fetched at runtime remains the property of its
- respective publishers (Epoch AI, LiveBench, ARC Prize, Vals AI, DualEntry,
- Intelligence.ai / DesignArena, AI Coding Daily, OpenCode and others).
- Epoch AI data is published under CC BY 4.0. See README.md for details.
+Comment: backend/src/analysis.rs adapts MIT-licensed ranking logic from
+ 781316853/llm-benchmark (Copyright (c) 2025-2026 781316853) and
+ sungurerdim/aicodermap (Copyright (c) 2026 Sungur Zahid Erdim). Full notices
+ are in /usr/share/doc/benchmark-atlas/THIRD_PARTY_NOTICES.md.
+ Benchmark data fetched at runtime remains the property of its respective
+ publishers (Epoch AI, LiveBench, ARC Prize, Vals AI, DualEntry, Intelligence.ai
+ / DesignArena, AI Coding Daily, OpenCode and others). Epoch AI data is
+ published under CC BY 4.0. See README.md for details.
