@@ -20,7 +20,7 @@
 
 要是我另做一张总榜，替所有人决定数学占多少、编程占多少、没参加的测试算几分，你还是得先相信我。于是 Atlas 把这些选择放到了第一次启动的窗口里。你可以直接用推荐配比，也可以改完再看排名。每一项都能回到原榜核对。
 
-[Windows 安装版](dist/Atlas_1.2.0_x64-setup.exe) · [Windows 便携版](dist/Atlas-1.2.0-win64-portable.zip) · [Ubuntu 24.04](dist/benchmark-atlas_1.2.0_amd64.deb) · [安装说明](#安装) · [评测来源](#评测来源) · [从源码构建](#从源码构建) · [MIT](LICENSE)
+[Windows 安装版](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/Atlas_1.2.0_x64-setup.exe) · [Windows 便携版](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/Atlas-1.2.0-win64-portable.zip) · [Ubuntu 24.04](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/benchmark-atlas_1.2.0_amd64.deb) · [安装说明](#安装) · [评测来源](#评测来源) · [从源码构建](#从源码构建) · [MIT](LICENSE)
 
 ![Atlas 总览：综合排名、各榜成绩与覆盖情况](docs/screenshots/overview-light.png)
 
@@ -93,7 +93,7 @@ Atlas 自己的 MIT 代码里，有三块评分机制是在开源项目基础上
 | 中位数 / MAD 稳健标准分、±3 截断、1.5 分同档容差、共榜支配分层、成对净胜、全部等权 | [781316853/llm-benchmark](https://github.com/781316853/llm-benchmark) | MIT |
 | 经验贝叶斯收缩、先验权重 30、置信阈值 65%、稀疏惩罚 18、覆盖率门槛思路 | [sungurerdim/aicodermap](https://github.com/sungurerdim/aicodermap) | MIT |
 
-两项目的 MIT 版权声明与完整许可文本见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。`verseles/showdown` 是 AGPL-3.0，没有搬用其代码；`teron131/model-atlas`、`MR820/llm-rank`、`TedoHarisC/AIModelWindowsWidget`、`JSturdivant/ai-leaderboard` 复核时未发现许可证文件，也没有复制其代码。方法与实现均为独立适配到 Atlas 的数据结构和 UI，不是直接拷贝整个项目。
+两项目的 MIT 版权声明与完整许可文本见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。方法与实现均为独立适配到 Atlas 的数据结构和 UI，不是直接拷贝整个项目。
 
 ### 真要选模型，得看你用的是哪一行
 
@@ -133,8 +133,8 @@ Windows 和 Ubuntu 的安装包都带有界面、Rust 后端和初始快照。�
 
 ### Windows 10 / 11 x64
 
-- **[安装版](dist/Atlas_1.2.0_x64-setup.exe)**：双击安装，从开始菜单打开 Atlas。无边框窗口可拖动顶栏移动，右上角可以最小化、最大化或关闭。
-- **[便携版](dist/Atlas-1.2.0-win64-portable.zip)**：先完整解压，再双击 `Atlas.exe`。请把 `WebView2Loader.dll` 留在同一目录，单独复制 EXE 会导致启动失败。
+- **[安装版](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/Atlas_1.2.0_x64-setup.exe)**：双击安装，从开始菜单打开 Atlas。无边框窗口可拖动顶栏移动，右上角可以最小化、最大化或关闭。
+- **[便携版](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/Atlas-1.2.0-win64-portable.zip)**：先完整解压，再双击 `Atlas.exe`。请把 `WebView2Loader.dll` 留在同一目录，单独复制 EXE 会导致启动失败。
 
 如果系统缺少 WebView2 Runtime，请安装微软的 [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。它和便携包里的 DLL 是两回事。
 
@@ -142,7 +142,7 @@ Windows 和 Ubuntu 的安装包都带有界面、Rust 后端和初始快照。�
 
 ### Ubuntu 24.04 amd64
 
-下载 [DEB 安装包](dist/benchmark-atlas_1.2.0_amd64.deb) 和 [SHA-256 校验文件](dist/benchmark-atlas_1.2.0_amd64.deb.sha256)，在下载目录运行：
+下载 [DEB 安装包](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/benchmark-atlas_1.2.0_amd64.deb) 和 [SHA-256 校验文件](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/benchmark-atlas_1.2.0_amd64.deb.sha256)，在下载目录运行：
 
 ```bash
 sha256sum -c benchmark-atlas_1.2.0_amd64.deb.sha256
@@ -156,7 +156,7 @@ sudo apt install ./benchmark-atlas_1.2.0_amd64.deb
 <details>
 <summary>可选：单独运行网页服务或 API</summary>
 
-Windows 在仓库根目录运行 `bin\benchmark-atlas.exe`。这个文件只启动后端，需要仓库中的 `config/atlas.json` 和 `frontend/dist/`，与便携包里的 `Atlas.exe` 不同。
+Windows 在仓库根目录先按[从源码构建](#从源码构建)生成 `frontend/dist/`，再运行 `cargo run --release --locked --manifest-path backend/Cargo.toml`。这个后端只提供网页服务与 API，需要仓库中的 `config/atlas.json`，与便携包里的 `Atlas.exe` 不同。
 
 Ubuntu 安装 DEB 后可以选用以下任一方式：
 

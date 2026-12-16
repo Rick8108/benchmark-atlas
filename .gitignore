@@ -14,10 +14,10 @@ data/*.tmp
 data/store.json.tmp
 data/analysis-settings.json
 
-# Unpacked copies of the Windows portable build are already in the ZIP.
-/dist/Atlas.exe
-/dist/WebView2Loader.dll
-/dist/Atlas-*-source.zip
+# build outputs (release binaries live in GitHub Releases, not in git)
+/dist/
+/bin/
+/frontend/dist/
 
 # editor / OS
 .DS_Store

@@ -73,18 +73,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Project reviewed but not incorporated
-
-The following projects were reviewed for design and methodology only. No source
-code from them is included in Benchmark Atlas:
-
-- `verseles/showdown` — AGPL-3.0; not copied because its license is not
-  compatible with distributing Atlas under MIT.
-- `maxencefrenette/all-the-benchmarks` — MIT; its equal-weight min–max
-  methodology was reviewed, but no code was copied.
-- `teron131/model-atlas`, `MR820/llm-rank`, `TedoHarisC/AIModelWindowsWidget`,
-  `JSturdivant/ai-leaderboard` — no license file was found in their repositories
-  when reviewed on 2026-12-16, so no code was copied.
+## Data and trademarks
 
 Benchmark scores, names, and trademarks remain the property of their original
 publishers; see the “许可与署名” section in [README.md](README.md).

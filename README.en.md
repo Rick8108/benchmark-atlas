@@ -20,7 +20,7 @@ But benchmarks still matter.
 
 If I just published another leaderboard and decided for everyone how much math counts, how much coding counts, and what an untaken test is worth, you would have to trust me instead. So Atlas puts those choices in a first-run dialog. Take the recommended weights, or change them and watch the ranking update. Every number traces back to the original leaderboard.
 
-[Windows installer](dist/Atlas_1.2.0_x64-setup.exe) · [Windows portable](dist/Atlas-1.2.0-win64-portable.zip) · [Ubuntu 24.04](dist/benchmark-atlas_1.2.0_amd64.deb) · [Install guide](#install) · [Sources](#evaluation-sources) · [Build from source](#build-from-source) · [MIT](LICENSE)
+[Windows installer](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/Atlas_1.2.0_x64-setup.exe) · [Windows portable](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/Atlas-1.2.0-win64-portable.zip) · [Ubuntu 24.04](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/benchmark-atlas_1.2.0_amd64.deb) · [Install guide](#install) · [Sources](#evaluation-sources) · [Build from source](#build-from-source) · [MIT](LICENSE)
 
 ![Atlas overview: composite ranking, benchmark results and coverage](docs/screenshots/en/overview-light.png)
 
@@ -93,7 +93,7 @@ Three parts of Atlas's own MIT-licensed code adapt scoring mechanics from open-s
 | Median / MAD robust standard score, ±3 clipping, 1.5-point tie tolerance, shared-benchmark dominance layers, pairwise net wins, equal weights | [781316853/llm-benchmark](https://github.com/781316853/llm-benchmark) | MIT |
 | Empirical-Bayes shrinkage, prior weight 30, 65% confidence threshold, sparse penalty 18, coverage-threshold idea | [sungurerdim/aicodermap](https://github.com/sungurerdim/aicodermap) | MIT |
 
-The MIT copyright notices and full license texts for both projects are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). `verseles/showdown` is AGPL-3.0 and none of its code was used; no license file was found for `teron131/model-atlas`, `MR820/llm-rank`, `TedoHarisC/AIModelWindowsWidget` or `JSturdivant/ai-leaderboard` on review, and none of their code was copied either. The methods and implementation are independently adapted to Atlas's data model and UI, not copied wholesale from another project.
+The MIT copyright notices and full license texts for both projects are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The methods and implementation are independently adapted to Atlas's data model and UI, not copied wholesale from another project.
 
 ### Picking a model means picking the right row
 
@@ -133,8 +133,8 @@ The Windows and Ubuntu packages bundle the UI, the Rust backend and the initial 
 
 ### Windows 10 / 11 x64
 
-- **[Installer](dist/Atlas_1.2.0_x64-setup.exe)**: double-click to install, then open Atlas from the Start menu. The frameless window moves by dragging the top bar; minimize, maximize and close are at the top right.
-- **[Portable](dist/Atlas-1.2.0-win64-portable.zip)**: extract the whole archive, then double-click `Atlas.exe`. Keep `WebView2Loader.dll` in the same folder; copying the EXE alone will fail to start.
+- **[Installer](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/Atlas_1.2.0_x64-setup.exe)**: double-click to install, then open Atlas from the Start menu. The frameless window moves by dragging the top bar; minimize, maximize and close are at the top right.
+- **[Portable](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/Atlas-1.2.0-win64-portable.zip)**: extract the whole archive, then double-click `Atlas.exe`. Keep `WebView2Loader.dll` in the same folder; copying the EXE alone will fail to start.
 
 If the system lacks the WebView2 Runtime, install Microsoft's [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). It is separate from the DLL shipped in the portable ZIP.
 
@@ -142,7 +142,7 @@ Both builds keep the snapshot `store.json` and personal settings `analysis-setti
 
 ### Ubuntu 24.04 amd64
 
-Download the [DEB package](dist/benchmark-atlas_1.2.0_amd64.deb) and the [SHA-256 checksum](dist/benchmark-atlas_1.2.0_amd64.deb.sha256), then run in the download directory:
+Download the [DEB package](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/benchmark-atlas_1.2.0_amd64.deb) and the [SHA-256 checksum](https://github.com/Rick8108/benchmark-atlas/releases/download/v1.2.0/benchmark-atlas_1.2.0_amd64.deb.sha256), then run in the download directory:
 
 ```bash
 sha256sum -c benchmark-atlas_1.2.0_amd64.deb.sha256
@@ -156,7 +156,7 @@ Open **Atlas** from the applications menu, or run `atlas-desktop`. APT installs 
 <details>
 <summary>Optional: run the web server or API on its own</summary>
 
-On Windows, run `bin\benchmark-atlas.exe` from the repository root. It starts only the backend and needs `config/atlas.json` and `frontend/dist/` from the repository; it is not the `Atlas.exe` in the portable ZIP.
+On Windows, build `frontend/dist/` as described in [Build from source](#build-from-source), then run `cargo run --release --locked --manifest-path backend/Cargo.toml` from the repository root. It serves only the web app and API and needs `config/atlas.json`; it is not the `Atlas.exe` in the portable ZIP.
 
 After installing the Ubuntu DEB, pick one of these:
 
