@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Portions of the ranking logic adapt MIT-licensed code; see
-THIRD_PARTY_NOTICES.md for the original copyright notices and license texts.
-Third-party benchmark data and trademarks remain the property of their
-respective publishers (Epoch AI, LiveBench, ARC Prize, Vals AI, DualEntry,
-Intelligence.ai / DesignArena, AI Coding Daily, OpenCode and others).
-See README.md for attribution and data licensing details.
