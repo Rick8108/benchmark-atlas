@@ -19,8 +19,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { PAGE_COPY } from '@/config/navigation'
-import { COST_UNIT_LABELS } from '@/config/labels'
+import { getPageCopy } from '@/config/navigation'
+import { costUnitLabel } from '@/config/labels'
 import { resolveIcon } from '@/config/icons'
 import { api } from '@/lib/api'
 import { useApiData } from '@/hooks/use-api'
@@ -28,13 +28,14 @@ import { useApp } from '@/lib/app-context'
 import { availableMetrics, buildRankingItems, metricOptions, type ChartMetric } from '@/lib/benchmark-chart'
 import { findCategory } from '@/lib/categories'
 import { formatDate, formatScore } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import type { BenchmarkSummary } from '@/lib/types'
 
-const copy = PAGE_COPY['/leaderboards']
-
 export function LeaderboardsPage() {
   const { meta } = useApp()
+  const { t, locale } = useI18n()
+  const copy = getPageCopy('/leaderboards', locale)!
   const { data, loading, error, reload } = useApiData(api.getBenchmarks)
   const [searchParams, setSearchParams] = useSearchParams()
   const [category, setCategory] = useState(() => searchParams.get('category') ?? 'all')
@@ -191,7 +192,10 @@ export function LeaderboardsPage() {
           <>
             <Badge variant="soft" size="lg" className="h-9 px-3.5">
               <ListFilter />
-              {totalCount} 个榜单 · {meta?.categories.length ?? 0} 条能力线
+              {t(
+                `${totalCount} 个榜单 · ${meta?.categories.length ?? 0} 条能力线`,
+                `${totalCount} leaderboards · ${meta?.categories.length ?? 0} tracks`,
+              )}
             </Badge>
           </>
         }
@@ -205,7 +209,7 @@ export function LeaderboardsPage() {
           className="max-w-full justify-start overflow-x-auto no-scrollbar"
         >
           <ToggleGroupItem value="all" className="gap-1.5">
-            全部
+            {t('全部', 'All')}
             <span className="tnum font-mono text-[10px] opacity-60">{benchmarks.length}</span>
           </ToggleGroupItem>
           {(meta?.categories ?? []).map((cat) => {
@@ -230,7 +234,9 @@ export function LeaderboardsPage() {
             <div className="flex items-center justify-between px-1">
               <div>
                 <p className="eyebrow text-[9.5px]">Benchmark Index</p>
-                <p className="mt-1.5 text-[14px] font-semibold tracking-[-0.02em]">榜单索引</p>
+                <p className="mt-1.5 text-[14px] font-semibold tracking-[-0.02em]">
+                  {t('榜单索引', 'Benchmark Index')}
+                </p>
               </div>
               <span className="tnum font-mono text-[10.5px] text-muted-foreground">
                 {filteredIndex.length}/{benchmarks.length}
@@ -241,7 +247,7 @@ export function LeaderboardsPage() {
               <Input
                 value={indexQuery}
                 onChange={(event) => setIndexQuery(event.target.value)}
-                placeholder="筛选榜单或发布方…"
+                placeholder={t('筛选榜单或发布方…', 'Filter benchmarks or publishers…')}
                 className="h-9 rounded-xl pr-8 pl-8 text-[12.5px]"
               />
               {indexQuery && (
@@ -249,7 +255,7 @@ export function LeaderboardsPage() {
                   type="button"
                   onClick={() => setIndexQuery('')}
                   className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                  aria-label="清除筛选"
+                  aria-label={t('清除筛选', 'Clear filter')}
                 >
                   <X className="size-3.5" />
                 </button>
@@ -259,9 +265,9 @@ export function LeaderboardsPage() {
             <div className="mt-3.5 max-h-[430px] space-y-4 overflow-y-auto pr-1 lg:max-h-[calc(100vh-250px)]">
               {grouped.length === 0 ? (
                 <div className="px-1 py-6 text-center text-[12px] text-muted-foreground">
-                  没有匹配的榜单
+                  {t('没有匹配的榜单', 'No matching benchmarks')}
                   <button type="button" onClick={clearFilters} className="ml-1 text-foreground underline underline-offset-2">
-                    清除筛选
+                    {t('清除筛选', 'Clear filters')}
                   </button>
                 </div>
               ) : (
@@ -341,13 +347,16 @@ export function LeaderboardsPage() {
                     </Badge>
                     <Badge variant="soft">
                       {activeDetail.benchmark.updated_at
-                        ? `更新于 ${activeDetail.benchmark.updated_at}`
-                        : `抓取于 ${formatDate(activeDetail.benchmark.fetched_at)}`}
+                        ? t(`更新于 ${activeDetail.benchmark.updated_at}`, `Updated ${activeDetail.benchmark.updated_at}`)
+                        : t(
+                            `抓取于 ${formatDate(activeDetail.benchmark.fetched_at)}`,
+                            `Fetched ${formatDate(activeDetail.benchmark.fetched_at)}`,
+                          )}
                     </Badge>
                   </div>
                   <Button variant="outline" size="sm" asChild>
                     <a href={activeDetail.benchmark.homepage} target="_blank" rel="noreferrer">
-                      查看原始榜单
+                      {t('查看原始榜单', 'View original leaderboard')}
                       <ExternalLink />
                     </a>
                   </Button>
@@ -373,7 +382,7 @@ export function LeaderboardsPage() {
 
                 <div className="mt-5 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
                   <HeroMetric
-                    label="当前领跑"
+                    label={t('当前领跑', 'Current Leader')}
                     value={activeDetail.rows[0]?.model_name ?? '—'}
                     sub={
                       activeDetail.rows[0]
@@ -383,36 +392,37 @@ export function LeaderboardsPage() {
                     accent={activeCategory.color}
                   />
                   <HeroMetric
-                    label="收录成绩"
-                    value={`${activeDetail.benchmark.row_count} 条`}
-                    sub={`来自 ${activeDetail.benchmark.source_name}`}
+                    label={t('收录成绩', 'Scored Entries')}
+                    value={t(`${activeDetail.benchmark.row_count} 条`, `${activeDetail.benchmark.row_count} rows`)}
+                    sub={t(`来自 ${activeDetail.benchmark.source_name}`, `From ${activeDetail.benchmark.source_name}`)}
                   />
                   <HeroMetric
-                    label="计分口径"
+                    label={t('计分口径', 'Score Label')}
                     value={activeDetail.benchmark.score_label}
                     sub={
                       activeDetail.benchmark.unit === '%'
-                        ? '百分制 · 越高越好'
+                        ? t('百分制 · 越高越好', 'Percentage · higher is better')
                         : activeDetail.benchmark.unit === 'ECI'
-                          ? 'IRT 能力标尺 · 越高越好'
-                          : activeDetail.benchmark.unit === '分'
-                            ? '官方分值 · 越高越好'
-                            : `单位 ${activeDetail.benchmark.unit}`
+                          ? t('IRT 能力标尺 · 越高越好', 'IRT capability scale · higher is better')
+                          : activeDetail.benchmark.unit === '分' || activeDetail.benchmark.unit === 'pts'
+                            ? t('官方分值 · 越高越好', 'Official score · higher is better')
+                            : t(`单位 ${activeDetail.benchmark.unit}`, `Unit ${activeDetail.benchmark.unit}`)
                     }
                   />
                   <HeroMetric
-                    label="成本与配置"
+                    label={t('成本与配置', 'Cost & Config')}
                     value={
                       activeDetail.rows.some((row) => row.cost_usd != null)
-                        ? COST_UNIT_LABELS[
-                            activeDetail.rows.find((row) => row.cost_usd != null)?.cost_unit ?? ''
-                          ] ?? '含成本'
-                        : '未公开成本'
+                        ? costUnitLabel(
+                            activeDetail.rows.find((row) => row.cost_usd != null)?.cost_unit ?? '',
+                            locale,
+                          ) || t('含成本', 'Cost reported')
+                        : t('未公开成本', 'Cost not published')
                     }
                     sub={
                       activeDetail.rows.some((row) => row.harness)
-                        ? '保留 Harness / 推理强度配置'
-                        : '不区分 Harness 配置'
+                        ? t('保留 Harness / 推理强度配置', 'Keeps harness / effort configurations')
+                        : t('不区分 Harness 配置', 'No harness distinctions')
                     }
                   />
                 </div>
@@ -421,13 +431,22 @@ export function LeaderboardsPage() {
               <section className="surface-raised rounded-[28px] p-5 sm:p-6">
                 <SectionHeading
                   eyebrow="Visual Ranking"
-                  title={`Top 12 · 排名图`}
+                  title={t('Top 12 · 排名图', 'Top 12 · Ranking Chart')}
                   info={
                     effectiveMetric === 'score'
-                      ? '按官方名次排列；条形长度表示得分，分数口径因榜而异。'
+                      ? t(
+                          '按官方名次排列；条形长度表示得分，分数口径因榜而异。',
+                          'Ordered by official rank; bar length shows the score, whose scale varies by benchmark.',
+                        )
                       : effectiveMetric === 'cost'
-                        ? '按官方名次排列；条形长度表示该来源公开的成本字段。切换指标时，名次仍沿用官方排名，不按成本重排。'
-                        : '按官方名次排列；条形长度表示单次评测或单题耗时。切换指标时，名次仍沿用官方排名，不按耗时重排。'
+                        ? t(
+                            '按官方名次排列；条形长度表示该来源公开的成本字段。切换指标时，名次仍沿用官方排名，不按成本重排。',
+                            'Ordered by official rank; bar length shows the cost field published by the source. Switching metrics keeps official ranks rather than re-sorting by cost.',
+                          )
+                        : t(
+                            '按官方名次排列；条形长度表示单次评测或单题耗时。切换指标时，名次仍沿用官方排名，不按耗时重排。',
+                            'Ordered by official rank; bar length shows per-eval or per-task latency. Switching metrics keeps official ranks rather than re-sorting by latency.',
+                          )
                   }
                   action={
                     <ToggleGroup
@@ -460,8 +479,8 @@ export function LeaderboardsPage() {
                     />
                   ) : (
                     <EmptyState
-                      title="该口径暂无数据"
-                      description="切换到「得分」即可查看完整排名。"
+                      title={t('该口径暂无数据', 'No data for this metric')}
+                      description={t('切换到「得分」即可查看完整排名。', 'Switch to “Score” to see the full ranking.')}
                       className="border-0 bg-transparent shadow-none"
                     />
                   )}
@@ -469,8 +488,11 @@ export function LeaderboardsPage() {
 
                 <div className="mt-4 text-[11.5px] text-muted-foreground">
                   {ranking && ranking.items.length > 0
-                    ? `图中展示前 ${ranking.items.length} 名 · 共 ${activeDetail.benchmark.row_count} 条成绩`
-                    : '切换指标查看可用数据'}
+                    ? t(
+                        `图中展示前 ${ranking.items.length} 名 · 共 ${activeDetail.benchmark.row_count} 条成绩`,
+                        `Showing the top ${ranking.items.length} · ${activeDetail.benchmark.row_count} scored entries in total`,
+                      )
+                    : t('切换指标查看可用数据', 'Switch metrics to inspect available data')}
                 </div>
               </section>
 
@@ -479,7 +501,7 @@ export function LeaderboardsPage() {
                   <div>
                     <p className="eyebrow">Full Leaderboard</p>
                     <h3 className="mt-1.5 text-[19px] font-semibold tracking-[-0.03em]">
-                      完整榜单
+                      {t('完整榜单', 'Full Leaderboard')}
                       <span className="tnum ml-2 font-mono text-[11px] font-normal text-muted-foreground">
                         {filteredRows.length}/{activeDetail.rows.length}
                       </span>
@@ -490,7 +512,7 @@ export function LeaderboardsPage() {
                     <Input
                       value={tableQuery}
                       onChange={(event) => setTableQuery(event.target.value)}
-                      placeholder="搜索模型、机构、Harness…"
+                      placeholder={t('搜索模型、机构、Harness…', 'Search models, labs, harness…')}
                       className="h-9 rounded-xl pr-8 pl-8 text-[12.5px]"
                     />
                     {tableQuery && (
@@ -498,7 +520,7 @@ export function LeaderboardsPage() {
                         type="button"
                         onClick={() => setTableQuery('')}
                         className="absolute top-1/2 right-2.5 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                        aria-label="清除搜索"
+                        aria-label={t('清除搜索', 'Clear search')}
                       >
                         <X className="size-3.5" />
                       </button>
@@ -516,16 +538,23 @@ export function LeaderboardsPage() {
                       />
                       <div className="mt-3.5 flex flex-col items-center justify-between gap-2.5 px-2 sm:flex-row">
                         <span className="tnum text-[11.5px] text-muted-foreground">
-                          当前显示 {shownRows.length} / {filteredRows.length} 条成绩
-                          {filteredRows.length !== activeDetail.rows.length && `（已按搜索筛选，共 ${activeDetail.rows.length} 条）`}
+                          {t(
+                            `当前显示 ${shownRows.length} / ${filteredRows.length} 条成绩`,
+                            `Showing ${shownRows.length} / ${filteredRows.length} scored entries`,
+                          )}
+                          {filteredRows.length !== activeDetail.rows.length &&
+                            t(
+                              `（已按搜索筛选，共 ${activeDetail.rows.length} 条）`,
+                              ` (filtered by search, ${activeDetail.rows.length} in total)`,
+                            )}
                         </span>
                         {remainingRows > 0 && (
                           <div className="flex items-center gap-2">
                             <Button variant="secondary" size="sm" onClick={() => setTableLimit((value) => value + 30)}>
-                              再显示 30 条
+                              {t('再显示 30 条', 'Show 30 more')}
                             </Button>
                             <Button variant="ghost" size="sm" onClick={() => setTableLimit(filteredRows.length)}>
-                              显示全部
+                              {t('显示全部', 'Show all')}
                             </Button>
                           </div>
                         )}
@@ -533,11 +562,11 @@ export function LeaderboardsPage() {
                     </>
                   ) : (
                     <EmptyState
-                      title="没有匹配的成绩"
-                      description="试试更短的关键词，或清除搜索条件。"
+                      title={t('没有匹配的成绩', 'No matching scores')}
+                      description={t('试试更短的关键词，或清除搜索条件。', 'Try a shorter keyword or clear the search.')}
                       action={
                         <Button variant="secondary" size="sm" onClick={() => setTableQuery('')}>
-                          清除搜索
+                          {t('清除搜索', 'Clear search')}
                         </Button>
                       }
                     />
@@ -548,7 +577,9 @@ export function LeaderboardsPage() {
               <section className="surface-raised grid overflow-hidden rounded-[28px] md:grid-cols-5">
                 <div className="p-5 sm:p-6 md:col-span-3">
                   <p className="eyebrow">Methodology & Notes</p>
-                  <h3 className="mt-1.5 text-[18px] font-semibold tracking-[-0.03em]">评测说明</h3>
+                  <h3 className="mt-1.5 text-[18px] font-semibold tracking-[-0.03em]">
+                    {t('评测说明', 'Methodology & Notes')}
+                  </h3>
                   <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
                     {activeDetail.benchmark.description}
                   </p>
@@ -565,32 +596,38 @@ export function LeaderboardsPage() {
                 </div>
                 <div className="border-t border-border/60 p-5 sm:p-6 md:col-span-2 md:border-t-0 md:border-l">
                   <p className="eyebrow">Provenance</p>
-                  <h3 className="mt-1.5 text-[18px] font-semibold tracking-[-0.03em]">来源与口径</h3>
+                  <h3 className="mt-1.5 text-[18px] font-semibold tracking-[-0.03em]">
+                    {t('来源与口径', 'Provenance')}
+                  </h3>
                   <dl className="mt-4 space-y-3 text-[12.5px]">
-                    <ProvenanceRow label="发布方" value={activeDetail.benchmark.publisher} />
-                    <ProvenanceRow label="数据来源" value={activeDetail.benchmark.source_name} />
-                    <ProvenanceRow label="授权方式" value={activeDetail.benchmark.license ?? '公开页面'} />
+                    <ProvenanceRow label={t('发布方', 'Publisher')} value={activeDetail.benchmark.publisher} />
+                    <ProvenanceRow label={t('数据来源', 'Data source')} value={activeDetail.benchmark.source_name} />
                     <ProvenanceRow
-                      label="最近抓取"
+                      label={t('授权方式', 'License')}
+                      value={activeDetail.benchmark.license ?? t('公开页面', 'Public page')}
+                    />
+                    <ProvenanceRow
+                      label={t('最近抓取', 'Last fetched')}
                       value={`${formatDate(activeDetail.benchmark.fetched_at)}`}
                     />
                     {activeDetail.benchmark.updated_at && (
-                      <ProvenanceRow label="来源更新" value={activeDetail.benchmark.updated_at} />
+                      <ProvenanceRow label={t('来源更新', 'Source updated')} value={activeDetail.benchmark.updated_at} />
                     )}
                     {activeDetail.rows.find((row) => row.cost_usd != null)?.cost_unit && (
                       <ProvenanceRow
-                        label="成本口径"
+                        label={t('成本口径', 'Cost basis')}
                         value={
-                          COST_UNIT_LABELS[
-                            activeDetail.rows.find((row) => row.cost_usd != null)?.cost_unit ?? ''
-                          ] ?? '—'
+                          costUnitLabel(
+                            activeDetail.rows.find((row) => row.cost_usd != null)?.cost_unit ?? '',
+                            locale,
+                          ) || '—'
                         }
                       />
                     )}
                   </dl>
                   <Button variant="outline" size="sm" asChild className="mt-5 w-full">
                     <a href={activeDetail.benchmark.homepage} target="_blank" rel="noreferrer">
-                      访问原始来源
+                      {t('访问原始来源', 'Visit original source')}
                       <ArrowUpRight />
                     </a>
                   </Button>
@@ -615,6 +652,7 @@ function BenchmarkIndexItem({
   color: string
   onSelect: (id: string) => void
 }) {
+  const { t } = useI18n()
   const top = benchmark.top_rows[0]
   return (
     <button
@@ -636,7 +674,7 @@ function BenchmarkIndexItem({
           {benchmark.short_name}
         </p>
         <p className="mt-0.5 truncate text-[10.5px] text-muted-foreground">
-          {benchmark.publisher} · {benchmark.row_count} 条
+          {benchmark.publisher} · {t(`${benchmark.row_count} 条`, `${benchmark.row_count} rows`)}
         </p>
       </div>
       {top && (
@@ -659,11 +697,12 @@ function HeroMetric({
   sub: string
   accent?: string
 }) {
+  const { t } = useI18n()
   return (
     <div className="surface-inset rounded-[18px] px-4 py-3.5">
       <p className="flex items-center gap-1 eyebrow text-[9.5px]">
         {label}
-        {sub && <InfoHint size="sm" label={`${label}说明`}>{sub}</InfoHint>}
+        {sub && <InfoHint size="sm" label={t(`${label}说明`, `${label} details`)}>{sub}</InfoHint>}
       </p>
       <p
         className="mt-1.5 truncate text-[15px] leading-snug font-semibold tracking-[-0.025em]"

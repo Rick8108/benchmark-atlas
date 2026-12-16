@@ -12,16 +12,18 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { resolveIcon } from '@/config/icons'
-import { COST_UNIT_LABELS } from '@/config/labels'
+import { costUnitLabel } from '@/config/labels'
 import { api } from '@/lib/api'
 import { useApiData } from '@/hooks/use-api'
 import { useApp } from '@/lib/app-context'
 import { findCategory } from '@/lib/categories'
 import { formatScore, formatUsd } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 
 export function ModelDetailPage() {
   const { modelId = '' } = useParams()
   const { meta } = useApp()
+  const { t, locale } = useI18n()
   const { data: model, loading, error, reload } = useApiData(() => api.getModel(modelId), [modelId])
 
   const categoryAxes = useMemo(() => {
@@ -65,12 +67,18 @@ export function ModelDetailPage() {
         <Button variant="ghost" size="sm" asChild className="-ml-2">
           <Link to="/models">
             <ArrowLeft />
-            返回模型库
+            {t('返回模型库', 'Back to models')}
           </Link>
         </Button>
         <ErrorState
-          title="没有找到这个模型"
-          message={error ?? '该模型可能不在当前快照中，换一个标识符或返回模型库重新选择。'}
+          title={t('没有找到这个模型', 'Model not found')}
+          message={
+            error ??
+            t(
+              '该模型可能不在当前快照中，换一个标识符或返回模型库重新选择。',
+              'This model may not be in the current snapshot. Try another identifier or pick one from the model directory.',
+            )
+          }
           onRetry={reload}
         />
       </div>
@@ -91,7 +99,7 @@ export function ModelDetailPage() {
       <Button variant="ghost" size="sm" asChild className="-ml-2">
         <Link to="/models">
           <ArrowLeft />
-          返回模型库
+          {t('返回模型库', 'Back to models')}
         </Link>
       </Button>
 
@@ -112,15 +120,17 @@ export function ModelDetailPage() {
                 {model.name}
               </h1>
               <div className="mt-3 flex flex-wrap items-center gap-2">
-                <span className="text-[13.5px] font-medium text-foreground">{model.organization ?? '未知机构'}</span>
+                <span className="text-[13.5px] font-medium text-foreground">
+                  {model.organization ?? t('未知机构', 'Unknown lab')}
+                </span>
                 <OpenBadge isOpen={model.is_open} />
                 {model.country && <Badge variant="soft">{model.country}</Badge>}
                 {model.release_date && (
                   <Badge variant="soft" className="font-mono">
-                    发布 {model.release_date}
+                    {t(`发布 ${model.release_date}`, `Released ${model.release_date}`)}
                   </Badge>
                 )}
-                {model.is_new && <Badge variant="accent">新收录</Badge>}
+                {model.is_new && <Badge variant="accent">{t('新收录', 'New')}</Badge>}
               </div>
             </div>
           </div>
@@ -128,13 +138,13 @@ export function ModelDetailPage() {
             <Button variant="outline" size="pill" asChild>
               <Link to="/models">
                 <Layers />
-                全部模型
+                {t('全部模型', 'All models')}
               </Link>
             </Button>
             <Button size="pill" asChild>
               <Link to={compareHref}>
                 <GitCompareArrows />
-                与其他模型对比
+                {t('与其他模型对比', 'Compare with others')}
               </Link>
             </Button>
           </div>
@@ -143,8 +153,13 @@ export function ModelDetailPage() {
         <div className="relative mt-6 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
           <div className="surface-inset rounded-[18px] px-4 py-4">
             <p className="flex items-center gap-1 eyebrow text-[9.5px]">
-              相对强度
-              <InfoHint size="sm" label="相对强度说明">各榜以榜首为 100 归一后的均值。</InfoHint>
+              {t('相对强度', 'Relative Strength')}
+              <InfoHint size="sm" label={t('相对强度说明', 'Relative strength details')}>
+                {t(
+                  '各榜以榜首为 100 归一后的均值。',
+                  'Mean normalized score with each benchmark leader set to 100.',
+                )}
+              </InfoHint>
             </p>
             <p className="tnum mt-2 text-[28px] leading-none font-semibold tracking-[-0.045em]">
               {model.normalized_index.toFixed(1)}
@@ -153,18 +168,27 @@ export function ModelDetailPage() {
           </div>
           <div className="surface-inset rounded-[18px] px-4 py-4">
             <p className="flex items-center gap-1 eyebrow text-[9.5px]">
-              覆盖榜单
-              <InfoHint size="sm" label="覆盖榜单说明">来自 {model.sources.length} 个公开来源。</InfoHint>
+              {t('覆盖榜单', 'Benchmarks Covered')}
+              <InfoHint size="sm" label={t('覆盖榜单说明', 'Coverage details')}>
+                {t(
+                  `来自 ${model.sources.length} 个公开来源。`,
+                  `From ${model.sources.length} public sources.`,
+                )}
+              </InfoHint>
             </p>
             <p className="tnum mt-2 text-[28px] leading-none font-semibold tracking-[-0.045em]">
               {model.coverage}
-              <span className="ml-1 text-[12px] font-medium text-muted-foreground">个</span>
+              <span className="ml-1 text-[12px] font-medium text-muted-foreground">
+                {t('个', 'boards')}
+              </span>
             </p>
           </div>
           <div className="surface-inset rounded-[18px] px-4 py-4">
             <p className="flex items-center gap-1 eyebrow text-[9.5px]">
-              最佳名次
-              <InfoHint size="sm" label="最佳名次说明">在任一收录榜单中的最高排名。</InfoHint>
+              {t('最佳名次', 'Best Rank')}
+              <InfoHint size="sm" label={t('最佳名次说明', 'Best rank details')}>
+                {t('在任一收录榜单中的最高排名。', 'Highest rank on any covered leaderboard.')}
+              </InfoHint>
             </p>
             <p className="tnum mt-2 text-[28px] leading-none font-semibold tracking-[-0.045em]">
               #{model.best_rank}
@@ -172,14 +196,18 @@ export function ModelDetailPage() {
           </div>
           <div className="surface-inset rounded-[18px] px-4 py-4">
             <p className="flex items-center gap-1 eyebrow text-[9.5px]">
-              成绩条目
-              <InfoHint size="sm" label="成绩条目说明">
-                {model.is_open === true ? '开放权重模型' : model.is_open === false ? '闭源 API 模型' : '权重属性未知'}
+              {t('成绩条目', 'Scored Entries')}
+              <InfoHint size="sm" label={t('成绩条目说明', 'Scored entries details')}>
+                {model.is_open === true
+                  ? t('开放权重模型', 'Open-weight model')
+                  : model.is_open === false
+                    ? t('闭源 API 模型', 'Closed API model')
+                    : t('权重属性未知', 'Weights unknown')}
               </InfoHint>
             </p>
             <p className="tnum mt-2 text-[28px] leading-none font-semibold tracking-[-0.045em]">
               {model.scores.length}
-              <span className="ml-1 text-[12px] font-medium text-muted-foreground">项</span>
+              <span className="ml-1 text-[12px] font-medium text-muted-foreground">{t('项', 'items')}</span>
             </p>
           </div>
         </div>
@@ -189,8 +217,11 @@ export function ModelDetailPage() {
         <section className="surface-raised col-span-12 rounded-[28px] p-5 sm:p-6 xl:col-span-5">
           <SectionHeading
             eyebrow="Capability Profile"
-            title="能力轮廓"
-            info="按能力线取该模型表现最好的一项，以各榜榜首为 100 归一；未收录的类别记为 0。"
+            title={t('能力轮廓', 'Capability Profile')}
+            info={t(
+              '按能力线取该模型表现最好的一项，以各榜榜首为 100 归一；未收录的类别记为 0。',
+              'Takes the model’s best benchmark per capability track, normalized with each benchmark leader at 100; uncovered categories count as 0.',
+            )}
           />
           <div className="surface-inset mt-5 rounded-[22px] p-3 sm:p-4">
             <ModelRadar axes={categoryAxes} series={radarSeries} height={318} />
@@ -214,7 +245,7 @@ export function ModelDetailPage() {
                     <div className="flex items-center justify-between gap-2 text-[11.5px]">
                       <span className="truncate font-medium">{category.name}</span>
                       <span className="tnum font-mono text-[10.5px] text-muted-foreground">
-                        {value > 0 ? value.toFixed(1) : '未收录'}
+                        {value > 0 ? value.toFixed(1) : t('未收录', 'Not covered')}
                       </span>
                     </div>
                     <MetricBar value={value} color={category.color} className="mt-1.5 !h-[4px]" />
@@ -228,11 +259,14 @@ export function ModelDetailPage() {
         <section className="surface-raised col-span-12 rounded-[28px] p-5 sm:p-6 xl:col-span-7">
           <SectionHeading
             eyebrow="Cross-Benchmark Results"
-            title="跨榜成绩"
-            info={`${model.coverage} 个榜单中的表现，按能力线与榜单优先级排列；点击任意一行可跳到对应榜单。`}
+            title={t('跨榜成绩', 'Cross-Benchmark Results')}
+            info={t(
+              `${model.coverage} 个榜单中的表现，按能力线与榜单优先级排列；点击任意一行可跳到对应榜单。`,
+              `Performance across ${model.coverage} benchmarks, ordered by capability track and benchmark priority; click any row to jump to that leaderboard.`,
+            )}
             action={
               <Badge variant="soft" size="lg">
-                {formatScore(model.normalized_index, '分')} 相对强度
+                {formatScore(model.normalized_index, '分')} {t('相对强度', 'relative strength')}
               </Badge>
             }
           />
@@ -267,7 +301,7 @@ export function ModelDetailPage() {
                         {score.cost_usd != null && (
                           <span className="tnum">
                             · {formatUsd(score.cost_usd)}{' '}
-                            {COST_UNIT_LABELS[score.cost_unit ?? ''] ?? ''}
+                            {costUnitLabel(score.cost_unit ?? '', locale)}
                           </span>
                         )}
                       </p>

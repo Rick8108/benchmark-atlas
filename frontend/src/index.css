@@ -120,9 +120,15 @@
 }
 
 @theme inline {
-  --font-sans: "Geist Variable", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI Variable",
-    "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-sans: "Geist Variable", "Noto Sans SC Variable", "SF Pro Display", -apple-system, BlinkMacSystemFont,
+    "Segoe UI Variable", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
   --font-mono: "Geist Mono Variable", "SF Mono", "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+
+  /* Heavier typography: thin strokes read harshly on light panels, especially in CJK. */
+  --font-weight-normal: 500;
+  --font-weight-medium: 600;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 800;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -189,8 +195,21 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     min-height: 100vh;
+    font-weight: 500;
     font-feature-settings: "ss01", "cv11";
     letter-spacing: -0.006em;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 700;
+  }
+
+  strong,
+  b {
+    font-weight: 700;
   }
 
   body::before {
@@ -280,7 +299,7 @@
   line-height: 1.2;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--muted-foreground);
 }
 

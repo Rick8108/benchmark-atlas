@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Info } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { tr } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 interface InfoHintProps {
@@ -15,16 +16,17 @@ export function InfoHint({
   children,
   tone = 'default',
   size = 'md',
-  label = '查看说明',
+  label,
   className,
 }: InfoHintProps) {
+  const resolvedLabel = label ?? tr('查看说明', 'Show details')
   const ink = tone === 'ink'
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
           type="button"
-          aria-label={label}
+          aria-label={resolvedLabel}
           onClick={(event) => event.preventDefault()}
           className={cn(
             'inline-flex shrink-0 items-center justify-center rounded-full outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring/50',

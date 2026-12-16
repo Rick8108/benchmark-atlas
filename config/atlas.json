@@ -4,7 +4,7 @@
     "short_name": "Atlas",
     "tagline": "模型能力观测站",
     "description": "主动抓取全球公开模型评测榜单，统一模型身份、汇总分数与成本，并用一块安静、克制的画布呈现能力全景。",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "attribution": "全部数据来自各公开榜单与数据页，版权归原发布方所有。"
   },
   "refresh_minutes": 360,
@@ -1024,5 +1024,457 @@
         "model_name": "DeepSeek V4.1 Flash"
       }
     }
-  ]
+  ],
+  "en": {
+    "app": {
+      "tagline": "Model Capability Observatory",
+      "description": "Actively fetches public model evaluation leaderboards worldwide, unifying model identities and aggregating scores and costs on a calm, restrained canvas.",
+      "attribution": "All data comes from public leaderboards and data pages; copyright belongs to the original publishers."
+    },
+    "categories": {
+      "composite": {
+        "name": "Composite",
+        "description": "Cross-task composite capability indices and long-horizon delivery scores."
+      },
+      "reasoning": {
+        "name": "Reasoning & Generalization",
+        "description": "Abstract reasoning, expert knowledge and contamination-resistant generalization tests."
+      },
+      "coding": {
+        "name": "Coding & Engineering",
+        "description": "Real repository fixes, multi-file delivery and engineering agent tasks."
+      },
+      "agents": {
+        "name": "Agents & Tools",
+        "description": "Autonomous execution in terminals, desktop environments and long-horizon research."
+      },
+      "design": {
+        "name": "Frontend & Design",
+        "description": "Blind-preference aesthetics and first-pass quality for interactive pages and HTML games."
+      },
+      "vertical": {
+        "name": "Industry Vertical",
+        "description": "Hands-on exams in high-expertise domains such as accounting, finance and law."
+      }
+    },
+    "analysis": {
+      "tagline": "Overall Capability Ranking",
+      "description": "Converts curated leaderboards to a common 0–100 scale and combines them by weight into one score. It answers “where does overall capability rank right now” without replacing each benchmark's raw scores and harness details.",
+      "notes": [
+        "Raw scores on different scales are never added directly; each leaderboard is mapped to a common 0–100 score before entering the weighted average.",
+        "Only each model's highest raw score per benchmark is used; it may come from a different effort level or harness, and the configuration is visible on the source leaderboard.",
+        "Second-order indices such as ECI that already aggregate multiple tests are not counted again; LiveBench 2.0 remains as the dynamic composite suite."
+      ],
+      "benchmarks": {
+        "livebench-2": {
+          "focus": "Cross-domain dynamic composite suite",
+          "rationale": "The official benchmark refreshes its question pool periodically, covering reasoning, coding, long-horizon agents and design. As the only composite suite retained, it receives 15% to observe overall adaptability to fresh questions."
+        },
+        "gpqa-diamond": {
+          "focus": "Graduate-level scientific knowledge",
+          "rationale": "Written by domain experts and protected against search, it separates models that genuinely grasp advanced physics, chemistry and biology. At 10%, it anchors scientific literacy."
+        },
+        "frontiermath": {
+          "focus": "Research-grade mathematical derivation",
+          "rationale": "Private problems requiring multi-step rigorous proofs, one of the hardest current math tests to game by memorization. At 13%, it gives mathematics and symbolic reasoning substantial weight."
+        },
+        "arc-agi-2": {
+          "focus": "Abstract rule induction and generalization",
+          "rationale": "The semi-private validation set requires inducing rules from a few examples, testing transfer rather than memorization. At 12%, it adds an abstract reasoning dimension not captured by math and science knowledge questions."
+        },
+        "aicodingdaily-coding": {
+          "focus": "Real-project coding delivery",
+          "rationale": "Real multi-project tasks cover code quality, bug finding, iteration speed and edge cases, scored separately by effort and harness. Closest to daily development, it carries 20%, the highest single weight."
+        },
+        "vals-terminal-bench-4-1": {
+          "focus": "Agent engineering in terminal environments",
+          "rationale": "Configuring, compiling and debugging in a Docker terminal, uniformly tested with the public Mini-SWE-agent harness. At 15%, it measures tool use and long-horizon task completion."
+        },
+        "designarena-game-dev": {
+          "focus": "Frontend implementation and interaction aesthetics",
+          "rationale": "Real users blind-vote pairwise on single-file HTML games, ranked by Elo and win rate. At 15%, it brings visual and interaction quality into the composite rather than only correctness."
+        }
+      }
+    },
+    "sources": {
+      "epoch_eci": {
+        "description": "A composite index using item response theory (IRT) to fit dozens of independent benchmarks onto one capability scale, with 95% confidence intervals and model openness attributes.",
+        "tags": [
+          "Composite index",
+          "IRT",
+          "Confidence interval"
+        ]
+      },
+      "epoch_hub": {
+        "description": "Epoch AI's public capability evaluation dataset, including its own Inspect runs and external benchmark results collected from official leaderboards.",
+        "tags": [
+          "Open data",
+          "Inspect",
+          "Multi-benchmark"
+        ]
+      },
+      "livebench": {
+        "description": "A modern composite benchmark with a dynamically refreshed question pool covering long-horizon agents, reasoning, coding, browser use, data analysis, research and design, with published full-suite cost.",
+        "tags": [
+          "Dynamic eval",
+          "Long-horizon",
+          "Cost transparent"
+        ]
+      },
+      "arc_prize": {
+        "description": "The official ARC-AGI leaderboard series: abstract and rule-generalization tests emphasizing sample efficiency and contamination resistance, with semi-private validation verified by the organizers.",
+        "tags": [
+          "Abstract reasoning",
+          "Official verification",
+          "Contamination resistant"
+        ]
+      },
+      "vals_ai": {
+        "description": "Industry and engineering leaderboards run by independent evaluator Vals AI, testing models under a uniform harness with published per-task cost, tokens and latency.",
+        "tags": [
+          "Independent eval",
+          "Industry vertical",
+          "Cost transparent"
+        ]
+      },
+      "designarena": {
+        "description": "Blind HTML game development arena: real users pick pairwise winners between single-file browser games generated by models, ranked by Elo with head-to-head win rate as the primary score.",
+        "tags": [
+          "Frontend",
+          "HTML games",
+          "Blind head-to-head"
+        ]
+      },
+      "dualentry": {
+        "name": "DualEntry Accounting Benchmark",
+        "short_name": "DualEntry",
+        "description": "101 real-world accounting scenarios completing classification, journal entries, reconciliation, statements and month-end close in a test ledger, graded by deterministic rules.",
+        "tags": [
+          "Accounting",
+          "Finance practice",
+          "Deterministic scoring"
+        ]
+      },
+      "aicodingdaily": {
+        "description": "An independent developer's real multi-project prompts measuring coding delivery score, per-prompt cost, latency and harness.",
+        "tags": [
+          "Real coding",
+          "Multi-harness",
+          "Cost transparent"
+        ]
+      },
+      "opencode_usage": {
+        "name": "OpenCode Usage Monitor",
+        "short_name": "OpenCode",
+        "description": "Real developer usage from OpenCode's public data page: token volume, share, retention, users and daily trends. It is not part of capability scoring and serves as an ecosystem signal.",
+        "tags": [
+          "Real usage",
+          "Developer ecosystem",
+          "Retention"
+        ],
+        "usage_title": "OpenCode Real Usage",
+        "usage_subtitle": "DeepSeek V4.1 Flash · site-wide usage and retention (public data page)"
+      }
+    },
+    "benchmarks": {
+      "epoch-eci": {
+        "name": "Epoch Capabilities Index",
+        "description": "A composite index using item response theory (IRT) to fit dozens of independent benchmarks onto one capability scale, with 95% confidence intervals and model openness attributes.",
+        "score_label": "Composite Capability Index",
+        "tags": [
+          "IRT",
+          "Composite index",
+          "Confidence interval"
+        ],
+        "notes": [
+          "Epoch AI fits multiple public benchmarks onto a unified capability scale using item response theory (IRT).",
+          "Each row carries a 95% confidence interval (ci_low / ci_high stored in extra metrics)."
+        ]
+      },
+      "livebench-2": {
+        "name": "LiveBench 2.0",
+        "description": "Modern composite benchmark with a dynamically refreshed question pool: covers long-horizon agents, reasoning, coding, browser use, data analysis, research and design, with published full-suite cost.",
+        "score_label": "Weighted Composite Score",
+        "unit": "pts",
+        "tags": [
+          "Dynamic eval",
+          "Long-horizon",
+          "Cost transparent"
+        ],
+        "notes": [
+          "Data comes from the official LiveBench data/20261106 directory (table.csv / categories.json / cost.csv / llm_time.csv).",
+          "The composite score is computed by the backend using official weights: Long Agentic ×2, Coding ×1.5, Design ×1.5, others ×1; cost_usd is the total cost to run the full suite.",
+          "Evaluation version 20261106; composite weighted by official weights: Browser ×1, Coding ×1.5, Data Analysis ×1, Design ×1.5, Long Agentic ×2, Reasoning ×1, Research ×1.",
+          "Raw data comes from the official LiveBench data directory (table.csv / cost.csv / llm_time.csv)."
+        ]
+      },
+      "arc-agi-2": {
+        "description": "The harder successor to ARC-AGI requiring multiple abstract rules to be combined; the official semi-private validation set and compute-cost caps make memorization hard.",
+        "score_label": "Pass rate",
+        "tags": [
+          "Abstract reasoning",
+          "Generalization",
+          "Semi-private set"
+        ],
+        "notes": [
+          "Parsed directly from the official ARC Prize leaderboard page; cost_usd is the total cost for a model to complete the full evaluation in USD.",
+          "Semi-private validation score, published on the official page."
+        ]
+      },
+      "frontiermath": {
+        "description": "Research-grade original math problems (Tiers 1–3, second edition), unreleased and requiring multi-step rigorous derivation.",
+        "score_label": "Pass rate",
+        "tags": [
+          "Research math",
+          "Private set",
+          "Epoch tested"
+        ],
+        "notes": [
+          "Parsed by a shared script from Epoch AI's official data package (benchmark_data.zip); scores are converted to a 0–100 scale using the ratios in the metadata."
+        ]
+      },
+      "gpqa-diamond": {
+        "description": "Expert-level, search-resistant graduate questions in physics, chemistry and biology, run by Epoch with the Inspect framework.",
+        "score_label": "Accuracy",
+        "tags": [
+          "Expert Q&A",
+          "Scientific reasoning",
+          "Epoch tested"
+        ],
+        "notes": [
+          "Parsed by a shared script from Epoch AI's official data package (benchmark_data.zip); scores are converted to a 0–100 scale using the ratios in the metadata."
+        ]
+      },
+      "arc-agi-1": {
+        "description": "The classic abstract grid reasoning test: infer hidden transformation rules from a few examples.",
+        "score_label": "Pass rate",
+        "tags": [
+          "Abstract reasoning",
+          "Official verification"
+        ],
+        "notes": [
+          "Parsed directly from the official ARC Prize leaderboard page; cost_usd is the total cost for a model to complete the full evaluation in USD.",
+          "Classic ARC-AGI public validation set score."
+        ]
+      },
+      "arc-agi-3": {
+        "description": "Interactive reasoning benchmark: models must explore rules and complete tasks in game environments without instructions.",
+        "score_label": "Standard mode score",
+        "tags": [
+          "Interactive reasoning",
+          "Exploration",
+          "Official verification"
+        ],
+        "notes": [
+          "Parsed directly from the official ARC Prize leaderboard page; cost_usd is the total cost for a model to complete the full evaluation in USD.",
+          "Standard mode score; provider adapter results are excluded from this row."
+        ]
+      },
+      "hle": {
+        "description": "A cross-disciplinary, closed-book expert academic question set emphasizing deep knowledge and reasoning, designed to resist direct search lookup.",
+        "score_label": "Accuracy",
+        "tags": [
+          "Expert knowledge",
+          "Multidisciplinary"
+        ],
+        "notes": [
+          "Parsed by a shared script from Epoch AI's official data package (benchmark_data.zip); scores are converted to a 0–100 scale using the ratios in the metadata."
+        ]
+      },
+      "mirrorcode": {
+        "description": "Code reasoning evaluation built by Epoch AI: models understand and rewrite or trace program behavior under a different semantics.",
+        "score_label": "Pass rate",
+        "tags": [
+          "Code reasoning",
+          "Epoch tested"
+        ],
+        "notes": [
+          "Parsed by a shared script from Epoch AI's official data package (benchmark_data.zip); scores are converted to a 0–100 scale using the ratios in the metadata."
+        ]
+      },
+      "simplebench": {
+        "description": "Seemingly simple common-sense, spatial and physical intuition traps from a private pool, testing whether models truly understand the everyday world.",
+        "score_label": "Average score",
+        "tags": [
+          "Common sense",
+          "Intuition traps",
+          "Unleaked set"
+        ],
+        "notes": [
+          "Parsed by a shared script from Epoch AI's official data package (benchmark_data.zip); scores are converted to a 0–100 scale using the ratios in the metadata."
+        ]
+      },
+      "aicodingdaily-coding": {
+        "description": "Real coding delivery leaderboard on a 100-point scale: Laravel / React-TS / Python code quality, bug finding, iteration speed, edge cases and consistency penalty, one row per model × effort × harness.",
+        "score_label": "Total score",
+        "tags": [
+          "Real coding",
+          "Multi-harness",
+          "Cost transparent",
+          "MCP"
+        ],
+        "notes": [
+          "Values and ranks published on the official page are kept as-is; the same model may appear multiple times under different harnesses.",
+          "Each row is a model × effort × harness combination; the score is total real multi-project delivery (out of 100, including consistency penalty) with per-prompt cost and latency."
+        ]
+      },
+      "cursorbench": {
+        "description": "Real IDE coding tasks from Cursor covering multi-file edits and codebase understanding, with published per-task cost and tokens.",
+        "score_label": "Score",
+        "tags": [
+          "IDE coding",
+          "Multi-file edits",
+          "Cost transparent"
+        ],
+        "notes": [
+          "Parsed by a shared script from Epoch AI's official data package (benchmark_data.zip); scores are converted to a 0–100 scale using the ratios in the metadata."
+        ]
+      },
+      "swe-bench-verified": {
+        "description": "Epoch AI's manually curated SWE-bench run, measuring how well models fix GitHub issues in real open-source repositories.",
+        "score_label": "Resolve rate",
+        "tags": [
+          "Real repositories",
+          "Issue fixing",
+          "Epoch tested"
+        ],
+        "notes": [
+          "Parsed by a shared script from Epoch AI's official data package (benchmark_data.zip); scores are converted to a 0–100 scale using the ratios in the metadata."
+        ]
+      },
+      "vals-programbench": {
+        "description": "Long-horizon coding evaluation on real software engineering tasks with high difficulty and high per-run cost, distinguishing “almost done” from “fully solved”.",
+        "score_label": "Pass rate",
+        "tags": [
+          "Real engineering",
+          "Long-horizon coding",
+          "High difficulty"
+        ],
+        "notes": [
+          "Parsed from each Vals AI leaderboard page; cost_usd is per-task test cost and duration_seconds is average per-task latency."
+        ]
+      },
+      "scicode": {
+        "description": "Research-grade scientific computing problems written by scientists, requiring models to translate paper ideas into runnable code.",
+        "score_label": "Pass rate",
+        "tags": [
+          "Scientific computing",
+          "Research coding"
+        ],
+        "notes": [
+          "Parsed by a shared script from Epoch AI's official data package (benchmark_data.zip); scores are converted to a 0–100 scale using the ratios in the metadata."
+        ]
+      },
+      "vals-terminal-bench-4-1": {
+        "description": "Engineering tasks in a pure command-line Docker environment (Vals 4.1), covering configuration, compilation, debugging and multi-step operations.",
+        "score_label": "Pass rate",
+        "tags": [
+          "Terminal agent",
+          "Docker",
+          "Independent harness"
+        ],
+        "notes": [
+          "Parsed from each Vals AI leaderboard page; cost_usd is per-task test cost and duration_seconds is average per-task latency.",
+          "Scores on this page use the Mini-SWE-agent harness."
+        ]
+      },
+      "osworld-2": {
+        "description": "Desktop computer-use (CUA) evaluation: models complete multi-step tasks with keyboard, mouse and tools inside a real operating system.",
+        "score_label": "Task success rate",
+        "tags": [
+          "Desktop use",
+          "CUA",
+          "Multi-step tasks"
+        ],
+        "notes": [
+          "Parsed by a shared script from Epoch AI's official data package (benchmark_data.zip); scores are converted to a 0–100 scale using the ratios in the metadata."
+        ]
+      },
+      "deepresearch-bench": {
+        "description": "Long-horizon report generation for deep research, evaluating retrieval, synthesis and writing quality together.",
+        "score_label": "Average score",
+        "tags": [
+          "Deep research",
+          "Long-horizon reports"
+        ],
+        "notes": [
+          "Parsed by a shared script from Epoch AI's official data package (benchmark_data.zip); scores are converted to a 0–100 scale using the ratios in the metadata."
+        ]
+      },
+      "terminal-bench-epoch": {
+        "description": "Agent evaluation for configuring, compiling and debugging in real Docker terminals; the same model is recorded separately per harness.",
+        "score_label": "Success rate",
+        "tags": [
+          "Terminal agent",
+          "Multi-harness"
+        ],
+        "notes": [
+          "Parsed by a shared script from Epoch AI's official data package (benchmark_data.zip); scores are converted to a 0–100 scale using the ratios in the metadata.",
+          "Scores for the same model under different agents / harnesses are kept separately."
+        ]
+      },
+      "designarena-game-dev": {
+        "name": "DesignArena · HTML Game Dev",
+        "description": "Blind HTML game development arena: real users choose pairwise winners between single-file browser games generated by models, ranked by Elo and scored by head-to-head win rate.",
+        "score_label": "Blind win rate",
+        "tags": [
+          "Frontend",
+          "HTML games",
+          "Blind head-to-head"
+        ],
+        "notes": [
+          "DesignArena is now part of Intelligence.ai; data is parsed from the full model list of the Game Dev (HTML, Non-Agentic) leaderboard.",
+          "Sorted by official Elo; the primary score is blind head-to-head win rate from real users, with elo, battles, average generation cost and more stored in extra metrics."
+        ]
+      },
+      "dualentry-accounting": {
+        "name": "DualEntry Accounting Benchmark",
+        "description": "101 real finance and accounting scenarios covering transaction classification, journal entries, receivables/payables, bank reconciliation, statements, month-end close and accounting knowledge, each graded by fixed rules.",
+        "score_label": "Accuracy",
+        "tags": [
+          "Accounting",
+          "Finance practice",
+          "Deterministic scoring",
+          "Cost transparent"
+        ],
+        "notes": [
+          "Parses DualEntry official leaderboard data in real time; equal accuracy shares the same rank, with consistency and full-run cost stored in extra metrics.",
+          "101 real accounting scenarios across 8 domains, graded by deterministic rules while operating inside an accounting system; includes per-task cost and latency."
+        ]
+      },
+      "vals-finance-index": {
+        "description": "A finance capability index weighted by industry sub-areas, covering finance agents, accounting & tax and financial analysis benchmarks.",
+        "score_label": "Accuracy",
+        "tags": [
+          "Finance",
+          "Industry index"
+        ],
+        "notes": [
+          "Parsed from each Vals AI leaderboard page; cost_usd is per-task test cost and duration_seconds is average per-task latency."
+        ]
+      },
+      "vals-legal-index": {
+        "description": "A professional legal capability index weighted by legal practice areas, combining Legal Research Bench, HLAB and other sub-evaluations.",
+        "score_label": "Accuracy",
+        "tags": [
+          "Legal",
+          "Industry index"
+        ],
+        "notes": [
+          "Parsed from each Vals AI leaderboard page; cost_usd is per-task test cost and duration_seconds is average per-task latency."
+        ]
+      },
+      "gdpval": {
+        "description": "Real occupational deliverables designed by industry experts, measuring the win rate of model outputs against human experts.",
+        "score_label": "Win rate",
+        "tags": [
+          "Real occupational tasks",
+          "Economic value"
+        ],
+        "notes": [
+          "Parsed by a shared script from Epoch AI's official data package (benchmark_data.zip); scores are converted to a 0–100 scale using the ratios in the metadata."
+        ]
+      }
+    }
+  }
 }

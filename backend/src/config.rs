@@ -19,6 +19,99 @@ pub struct AppConfig {
     #[serde(default)]
     pub analysis: AnalysisConfig,
     pub sources: Vec<SourceConfig>,
+    /// English overlays for human-facing config text (keyed by id). Chinese stays in the main fields.
+    #[serde(default)]
+    pub en: LocalizationConfig,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+pub struct LocalizationConfig {
+    #[serde(default)]
+    pub app: LocalizedApp,
+    #[serde(default)]
+    pub categories: BTreeMap<String, LocalizedCategory>,
+    #[serde(default)]
+    pub analysis: LocalizedAnalysis,
+    #[serde(default)]
+    pub sources: BTreeMap<String, LocalizedSource>,
+    #[serde(default)]
+    pub benchmarks: BTreeMap<String, LocalizedBenchmark>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+pub struct LocalizedApp {
+    #[serde(default)]
+    pub tagline: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub attribution: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+pub struct LocalizedCategory {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+pub struct LocalizedAnalysis {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub tagline: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub formula: String,
+    #[serde(default)]
+    pub relative_score: String,
+    #[serde(default)]
+    pub notes: Vec<String>,
+    #[serde(default)]
+    pub benchmarks: BTreeMap<String, LocalizedAnalysisBenchmark>,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+pub struct LocalizedAnalysisBenchmark {
+    #[serde(default)]
+    pub focus: String,
+    #[serde(default)]
+    pub rationale: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+pub struct LocalizedSource {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub short_name: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub usage_title: String,
+    #[serde(default)]
+    pub usage_subtitle: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize, Default)]
+pub struct LocalizedBenchmark {
+    #[serde(default)]
+    pub name: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub score_label: String,
+    #[serde(default)]
+    pub unit: String,
+    #[serde(default)]
+    pub tags: Vec<String>,
+    #[serde(default)]
+    pub notes: Vec<String>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]

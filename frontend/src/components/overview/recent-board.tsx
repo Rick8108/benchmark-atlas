@@ -7,19 +7,21 @@ import { resolveIcon } from '@/config/icons'
 import { findCategory } from '@/lib/categories'
 import { useApp } from '@/lib/app-context'
 import { formatDate, formatScore } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 import type { BenchmarkSummary } from '@/lib/types'
 
 export function RecentBoard({ recent }: { recent: BenchmarkSummary[] }) {
   const { meta } = useApp()
+  const { t } = useI18n()
   return (
     <section className="surface-raised col-span-12 rounded-[28px] p-5 sm:p-6 2xl:col-span-7">
       <SectionHeading
         eyebrow="Latest Updates"
-        title="最近更新的榜单"
+        title={t('最近更新的榜单', 'Recently Updated')}
         action={
           <Button variant="ghost" size="sm" asChild>
             <Link to="/leaderboards">
-              榜单库
+              {t('榜单库', 'Leaderboards')}
               <ArrowUpRight />
             </Link>
           </Button>
@@ -48,8 +50,10 @@ export function RecentBoard({ recent }: { recent: BenchmarkSummary[] }) {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[13.5px] font-semibold tracking-[-0.015em]">{benchmark.name}</p>
                 <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
-                  {benchmark.source_name} · {benchmark.row_count} 条成绩 ·{' '}
-                  {benchmark.updated_at ? `更新于 ${benchmark.updated_at}` : `抓取于 ${formatDate(benchmark.fetched_at)}`}
+                  {benchmark.source_name} · {t(`${benchmark.row_count} 条成绩`, `${benchmark.row_count} scores`)} ·{' '}
+                  {benchmark.updated_at
+                    ? t(`更新于 ${benchmark.updated_at}`, `Updated ${benchmark.updated_at}`)
+                    : t(`抓取于 ${formatDate(benchmark.fetched_at)}`, `Fetched ${formatDate(benchmark.fetched_at)}`)}
                 </p>
               </div>
               {top && (

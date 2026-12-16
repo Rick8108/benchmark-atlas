@@ -13,7 +13,7 @@ import { PageHeader } from '@/components/shared/page-header'
 import { StatCard } from '@/components/shared/stat-card'
 import { ErrorState, PageSkeleton } from '@/components/shared/states'
 import { Button } from '@/components/ui/button'
-import { PAGE_COPY } from '@/config/navigation'
+import { getPageCopy } from '@/config/navigation'
 import { api } from '@/lib/api'
 import { useApiData } from '@/hooks/use-api'
 import {
@@ -23,11 +23,12 @@ import {
   formatMs,
   timeAgo,
 } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 import type { BenchmarkData } from '@/lib/types'
 
-const copy = PAGE_COPY['/']
-
 export function OverviewPage() {
+  const { t, locale } = useI18n()
+  const copy = getPageCopy('/', locale)!
   const { data: overview, loading, error, reload } = useApiData(api.getOverview)
   const [heroId, setHeroId] = useState('')
 
@@ -78,12 +79,12 @@ export function OverviewPage() {
             <Button variant="outline" size="pill" asChild>
               <Link to="/sources">
                 <Database />
-                数据源状态
+                {t('数据源状态', 'Source status')}
               </Link>
             </Button>
             <Button size="pill" asChild>
               <Link to="/leaderboards">
-                进入榜单库
+                {t('进入榜单库', 'Open leaderboards')}
                 <ArrowUpRight />
               </Link>
             </Button>
@@ -96,27 +97,39 @@ export function OverviewPage() {
           icon={Cpu}
           label="Tracked Models"
           value={formatInt(stats.models)}
-          unit="个模型"
-          hint={`已识别 ${formatInt(stats.open_models)} 个开放权重模型 · 覆盖 ${topCategories.length} 条能力线`}
+          unit={t('个模型', 'models')}
+          hint={t(
+            `已识别 ${formatInt(stats.open_models)} 个开放权重模型 · 覆盖 ${topCategories.length} 条能力线`,
+            `${formatInt(stats.open_models)} open-weight models identified · ${topCategories.length} capability tracks`,
+          )}
           accent="var(--chart-1)"
         />
         <StatCard
           icon={Trophy}
           label="Benchmarks"
           value={formatInt(stats.benchmarks)}
-          unit="个榜单"
-          hint={`累计 ${formatInt(stats.rows)} 行成绩 · 统一模型身份后跨榜聚合`}
+          unit={t('个榜单', 'benchmarks')}
+          hint={t(
+            `累计 ${formatInt(stats.rows)} 行成绩 · 统一模型身份后跨榜聚合`,
+            `${formatInt(stats.rows)} score rows aggregated across benchmarks with unified model identities`,
+          )}
           accent="var(--chart-4)"
         />
         <StatCard
           icon={Database}
           label="Data Sources"
           value={`${stats.sources_online}/${stats.sources_total}`}
-          unit="在线"
+          unit={t('在线', 'online')}
           hint={
             onlineAll
-              ? `最近全量抓取 ${formatMs(stats.last_sync_ms)} · 每 ${formatMinutes(stats.refresh_minutes)} 自动刷新`
-              : `最近同步 ${stats.last_sync_at ? timeAgo(stats.last_sync_at) : '—'} · 部分来源保留上次快照`
+              ? t(
+                  `最近全量抓取 ${formatMs(stats.last_sync_ms)} · 每 ${formatMinutes(stats.refresh_minutes)} 自动刷新`,
+                  `Last full fetch ${formatMs(stats.last_sync_ms)} · auto-refresh every ${formatMinutes(stats.refresh_minutes)}`,
+                )
+              : t(
+                  `最近同步 ${stats.last_sync_at ? timeAgo(stats.last_sync_at) : '—'} · 部分来源保留上次快照`,
+                  `Last sync ${stats.last_sync_at ? timeAgo(stats.last_sync_at) : '—'} · some sources retain their previous snapshot`,
+                )
           }
           accent="var(--chart-2)"
         />
@@ -125,11 +138,17 @@ export function OverviewPage() {
           icon={Activity}
           label="Ecosystem Pulse"
           value={usage ? formatCompactZh(usage.totals.tokens, 2) : formatInt(stats.rows)}
-          unit={usage ? 'Token' : '行成绩'}
+          unit={usage ? 'Token' : t('行成绩', 'rows')}
           hint={
             usage
-              ? `${usage.model_name} · 份额 ${usage.token_share?.toFixed(1) ?? '—'}% · 周留存 ${Math.round(usage.weekly_retention ?? 0)}%`
-              : '接入 usage 类型数据源后，这里会显示真实调用与留存信号'
+              ? t(
+                  `${usage.model_name} · 份额 ${usage.token_share?.toFixed(1) ?? '—'}% · 周留存 ${Math.round(usage.weekly_retention ?? 0)}%`,
+                  `${usage.model_name} · share ${usage.token_share?.toFixed(1) ?? '—'}% · weekly retention ${Math.round(usage.weekly_retention ?? 0)}%`,
+                )
+              : t(
+                  '接入 usage 类型数据源后，这里会显示真实调用与留存信号',
+                  'Enable a usage-type source to see real usage and retention signals here',
+                )
           }
           accent="#3b82f6"
         />

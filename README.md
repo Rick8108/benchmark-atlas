@@ -1,6 +1,18 @@
+<div align="center">
+
 # Benchmark Atlas
 
 **把公开的模型评测收进一个桌面应用。看原始成绩，也可以自己定总榜的算法。**
+
+[![Release](https://img.shields.io/github/v/release/Rick8108/benchmark-atlas?style=for-the-badge&label=release&color=0f172a&logo=github&logoColor=white)](https://github.com/Rick8108/benchmark-atlas/releases)
+[![License](https://img.shields.io/github/license/Rick8108/benchmark-atlas?style=for-the-badge&color=22c55e&logo=opensourceinitiative&logoColor=white)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Ubuntu%2024.04-0ea5e9?style=for-the-badge&logo=linux&logoColor=white)](#安装)
+[![Stack](https://img.shields.io/badge/stack-Rust%20%C2%B7%20Tauri%202%20%C2%B7%20React%2019-dea584?style=for-the-badge&logo=rust&logoColor=white)](#从源码构建)
+[![i18n](https://img.shields.io/badge/i18n-%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87%20%7C%20English-8b5cf6?style=for-the-badge)](#中英文界面)
+
+**简体中文** · [English](README.en.md)
+
+</div>
 
 我做 Atlas，是因为我已经不再信任 Artificial Analysis。在我看来，它如今全面倒向了闭源阵营，在开源和闭源模型之间做比较时，已经失去了作为中立评测方的公信力。
 
@@ -8,7 +20,7 @@
 
 要是我另做一张总榜，替所有人决定数学占多少、编程占多少、没参加的测试算几分，你还是得先相信我。于是 Atlas 把这些选择放到了第一次启动的窗口里。你可以直接用推荐配比，也可以改完再看排名。每一项都能回到原榜核对。
 
-[Windows 安装版](dist/Atlas_1.1.0_x64-setup.exe) · [Windows 便携版](dist/Atlas-1.1.0-win64-portable.zip) · [Ubuntu 24.04](dist/benchmark-atlas_1.1.0_amd64.deb) · [安装说明](#安装) · [评测来源](#评测来源) · [从源码构建](#从源码构建) · [MIT](LICENSE)
+[Windows 安装版](dist/Atlas_1.2.0_x64-setup.exe) · [Windows 便携版](dist/Atlas-1.2.0-win64-portable.zip) · [Ubuntu 24.04](dist/benchmark-atlas_1.2.0_amd64.deb) · [安装说明](#安装) · [评测来源](#评测来源) · [从源码构建](#从源码构建) · [MIT](LICENSE)
 
 ![Atlas 总览：综合排名、各榜成绩与覆盖情况](docs/screenshots/overview-light.png)
 
@@ -104,7 +116,16 @@ Atlas 自己的 MIT 代码里，有三块评分机制是在开源项目基础上
 
 ![模型对比：并排查看各模型的覆盖范围、分数与名次](docs/screenshots/compare.png)
 
-[榜单库](docs/screenshots/leaderboards.png) · [模型库](docs/screenshots/models.png) · [抓取日志](docs/screenshots/sources.png) · [深色外观](docs/screenshots/overview-dark.png)
+[榜单库](docs/screenshots/leaderboards.png) · [模型库](docs/screenshots/models.png) · [抓取日志](docs/screenshots/sources.png) · [深色外观](docs/screenshots/overview-dark.png) · [English screenshots](docs/screenshots/en/overview-light.png)
+
+## 中英文界面
+
+v1.2.0 起，桌面端和网页端同时支持简体中文与 English：
+
+- 首次启动会跟随系统语言（`zh-*` 显示中文，其余显示英文），语言选择保存在本地。
+- 顶部栏的语言菜单和侧栏底部的 `中文 / EN` 分段开关都可以随时切换，切换后菜单、页面、图表标签、提示信息和后端返回的说明会一起更新，无需重启。
+- 后端 API 识别 `Accept-Language`，带 `en` 时返回英文的榜单说明、评分解释、提示与错误消息；不带该请求头时保持中文。
+- 拉丁字符使用 Geist Variable，中文使用 Noto Sans SC Variable（随应用打包，不依赖联网字体），并整体提高了正文与标题字重，避免细字重在大屏上发虚刺眼。
 
 ## 安装
 
@@ -112,8 +133,8 @@ Windows 和 Ubuntu 的安装包都带有界面、Rust 后端和初始快照。�
 
 ### Windows 10 / 11 x64
 
-- **[安装版](dist/Atlas_1.1.0_x64-setup.exe)**：双击安装，从开始菜单打开 Atlas。无边框窗口可拖动顶栏移动，右上角可以最小化、最大化或关闭。
-- **[便携版](dist/Atlas-1.1.0-win64-portable.zip)**：先完整解压，再双击 `Atlas.exe`。请把 `WebView2Loader.dll` 留在同一目录，单独复制 EXE 会导致启动失败。
+- **[安装版](dist/Atlas_1.2.0_x64-setup.exe)**：双击安装，从开始菜单打开 Atlas。无边框窗口可拖动顶栏移动，右上角可以最小化、最大化或关闭。
+- **[便携版](dist/Atlas-1.2.0-win64-portable.zip)**：先完整解压，再双击 `Atlas.exe`。请把 `WebView2Loader.dll` 留在同一目录，单独复制 EXE 会导致启动失败。
 
 如果系统缺少 WebView2 Runtime，请安装微软的 [Evergreen Runtime](https://developer.microsoft.com/microsoft-edge/webview2/)。它和便携包里的 DLL 是两回事。
 
@@ -121,11 +142,11 @@ Windows 和 Ubuntu 的安装包都带有界面、Rust 后端和初始快照。�
 
 ### Ubuntu 24.04 amd64
 
-下载 [DEB 安装包](dist/benchmark-atlas_1.1.0_amd64.deb) 和 [SHA-256 校验文件](dist/benchmark-atlas_1.1.0_amd64.deb.sha256)，在下载目录运行：
+下载 [DEB 安装包](dist/benchmark-atlas_1.2.0_amd64.deb) 和 [SHA-256 校验文件](dist/benchmark-atlas_1.2.0_amd64.deb.sha256)，在下载目录运行：
 
 ```bash
-sha256sum -c benchmark-atlas_1.1.0_amd64.deb.sha256
-sudo apt install ./benchmark-atlas_1.1.0_amd64.deb
+sha256sum -c benchmark-atlas_1.2.0_amd64.deb.sha256
+sudo apt install ./benchmark-atlas_1.2.0_amd64.deb
 ```
 
 在应用菜单打开 **Atlas**，或运行 `atlas-desktop`。APT 会安装 GTK 3、WebKit2GTK 4.1 和 Python 绑定。快照、个人设置和 `desktop-backend.log` 默认放在 `~/.local/share/benchmark-atlas/`。卸载用 `sudo apt remove benchmark-atlas`。
@@ -151,7 +172,7 @@ Ubuntu 的桌面应用与当前用户运行的命令行服务共用数据目录�
 
 ## 评测来源
 
-Atlas 不自己跑评测。v1.1.0 随包快照收录了 **24 张榜单、628 个模型、2,378 条成绩**，其中 174 个模型标为开放权重。同步后，数量和排名都会变化。
+Atlas 不自己跑评测。随包快照收录了 **24 张榜单、628 个模型、2,378 条成绩**，其中 174 个模型标为开放权重。同步后，数量和排名都会变化。
 
 | 来源 | 收录内容 |
 | --- | --- |
@@ -185,6 +206,8 @@ curl -fsS http://127.0.0.1:8080/api/overview -o atlas-overview.json
 curl -fsS http://127.0.0.1:8080/api/benchmarks/aicodingdaily-coding -o coding.json
 ```
 
+英文响应只需加上请求头 `-H 'Accept-Language: en'`。
+
 <details>
 <summary>如何核对两条成绩是否属于同一个模型</summary>
 
@@ -212,7 +235,7 @@ curl -fsS http://127.0.0.1:8080/api/benchmarks/aicodingdaily-coding -o coding.js
 | POST | `/api/sync` | 触发全量同步 |
 | POST | `/api/sources/{id}/sync` | 触发单源同步，例如 `/api/sources/aicodingdaily/sync` |
 
-`PUT /api/settings/analysis` 的可调字段包括 `weights`、`scoring`（`robust` / `percentile` / `relative`）、`missing_strategy`（`bayes` / `renormalize` / `zero` / `fixed` / `exclude`）、`missing_score`、`bayes_prior_weight`、`bayes_conf_threshold`、`bayes_penalty_max`、`tie_tolerance`、`dominance_tiebreak`、`min_benchmarks` 和 `min_weight_pct`。非法权重或越界参数返回 `400`。
+所有响应都支持 `Accept-Language: zh` 或 `en`。`PUT /api/settings/analysis` 的可调字段包括 `weights`、`scoring`（`robust` / `percentile` / `relative`）、`missing_strategy`（`bayes` / `renormalize` / `zero` / `fixed` / `exclude`）、`missing_score`、`bayes_prior_weight`、`bayes_conf_threshold`、`bayes_penalty_max`、`tie_tolerance`、`dominance_tiebreak`、`min_benchmarks` 和 `min_weight_pct`。非法权重或越界参数返回 `400`。
 
 同步请求返回 `202` 表示已受理，完成情况查 `/api/status`。同一时间只运行一个同步任务，重复请求返回 `409`。单源同步结束后也会重新计算下一次全量同步的时间。
 
@@ -233,6 +256,8 @@ cargo run --release --locked --manifest-path backend/Cargo.toml
 
 Rust 后端用 Axum 和 Tokio 提供 API，同时托管 `frontend/dist/`。开发前端时，保持后端运行，另开终端执行 `npm --prefix frontend run dev`。Vite 默认将 `/api` 转发到 `127.0.0.1:8080`。
 
+前端字体通过 `@fontsource-variable` 本地打包（Geist Variable 与 Noto Sans SC Variable），构建时不访问 Google Fonts。
+
 ### Windows 桌面版
 
 先构建前端，安装 [Tauri 2 的 Windows 构建依赖](https://v2.tauri.app/start/prerequisites/)，然后运行：
@@ -243,7 +268,7 @@ npm --prefix desktop run build      # 生成 NSIS 安装包
 # 只需要可执行文件时，改用 npm --prefix desktop run build:exe
 ```
 
-[Windows 桌面壳](desktop/src-tauri/src/main.rs)在编译时嵌入前端、配置和 `data/store.json`。使用 MinGW/GNU 工具链时，便携包需包含 `WebView2Loader.dll`。如果项目路径含中文且 `dlltool` 报错，可先在 PowerShell 设置 `$env:CARGO_TARGET_DIR = 'C:\atlas-desktop-target'`。
+[Windows 桌面壳](desktop/src-tauri/src/main.rs)在编译时嵌入前端、配置和 `data/store.json`。使用 MinGW/GNU 工具链时，便携包需包含 `WebView2Loader.dll`。如果项目路径含中文且 `dlltool` 报错，可设置 `$env:CARGO_TARGET_DIR = 'D:\cargo-target'`（或其他纯英文路径）把 Cargo 生成物移出系统盘。
 
 ### Ubuntu 24.04 amd64
 
@@ -252,7 +277,7 @@ npm --prefix desktop run build      # 生成 NSIS 安装包
 ```bash
 cargo build --release --locked --manifest-path backend/Cargo.toml
 python3 scripts/build_deb.py --binary backend/target/release/benchmark-atlas
-python3 scripts/verify_deb.py dist/benchmark-atlas_1.1.0_amd64.deb
+python3 scripts/verify_deb.py dist/benchmark-atlas_1.2.0_amd64.deb
 ```
 
 [打包脚本](scripts/build_deb.py)将 Rust 后端、[GTK 窗口](packaging/linux/desktop.py)和前端装到 `/opt/benchmark-atlas/`，同时打包启动器、菜单项、systemd 单元、初始快照和 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。发布包使用 `x86_64-unknown-linux-musl` 目标，本机原生构建的校验值可能不同。
@@ -264,10 +289,11 @@ python3 scripts/verify_deb.py dist/benchmark-atlas_1.1.0_amd64.deb
 | --- | --- |
 | 调整数据版本、子榜和模型别名 | [config/atlas.json](config/atlas.json) 的 `sources[].settings` 和 `model_rules`。修改后重启服务，刷新相关来源。 |
 | 修改推荐权重、计分方式、贝叶斯参数或同档容差 | 同一文件里的 `analysis`（`default_scoring`、`default_missing_strategy`、`default_bayes_*`、`default_tie_tolerance`、`default_dominance_tiebreak`）。个人设置单独保存在数据目录的 `analysis-settings.json`。 |
+| 修改英文文案 | 同一文件顶层的 `en` 块（应用介绍、分类、榜单与来源名称、说明和标签）。 |
 | 调算法与单元测试 | [backend/src/analysis.rs](backend/src/analysis.rs)。稳健标准分、贝叶斯缺分、共榜支配和同档排序都在这里。 |
 | 接入新网站或适配改版 | [抓取适配器](backend/src/adapters/)解析各站数据，[聚合层](backend/src/aggregate.rs)负责去重、排名和模型档案。 |
 | 修改刷新和存储方式 | [state.rs](backend/src/state.rs) 管理调度、逐源进度和快照写入。 |
-| 调整界面 | [React 组件](frontend/src/components/)使用 [shadcn/ui](frontend/src/components/ui/) 基础控件。Tailwind 主题、明暗配色和阴影在 [index.css](frontend/src/index.css)。 |
+| 调整界面 | [React 组件](frontend/src/components/)使用 [shadcn/ui](frontend/src/components/ui/) 基础控件。Tailwind 主题、明暗配色和阴影在 [index.css](frontend/src/index.css)，中英文文案与切换在 [i18n.tsx](frontend/src/lib/i18n.tsx)，后端响应本地化在 [i18n.rs](backend/src/i18n.rs)。 |
 | 了解打包过程 | [Ubuntu 和 Windows 构建流程](.github/workflows/ci.yml) |
 
 下表为从仓库根目录运行命令行后端时的默认值。桌面应用、Ubuntu 启动器和 systemd 服务会另外指定目录或端口。

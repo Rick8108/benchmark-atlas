@@ -7,12 +7,14 @@ import { SidebarContent } from '@/components/layout/sidebar'
 import { Topbar } from '@/components/layout/topbar'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { useApp } from '@/lib/app-context'
+import { useI18n } from '@/lib/i18n'
 
 export function AppShell() {
   const [commandOpen, setCommandOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
   const { meta, actionError, dismissActionError } = useApp()
+  const { t } = useI18n()
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -41,8 +43,10 @@ export function AppShell() {
           showCloseButton={false}
           className="w-[306px] gap-0 border-r-border/60 p-0 sm:max-w-[320px]"
         >
-          <SheetTitle className="sr-only">导航</SheetTitle>
-          <SheetDescription className="sr-only">Atlas 页面导航与状态</SheetDescription>
+          <SheetTitle className="sr-only">{t('导航', 'Navigation')}</SheetTitle>
+          <SheetDescription className="sr-only">
+            {t('Atlas 页面导航与状态', 'Atlas navigation and status')}
+          </SheetDescription>
           <SidebarContent
             onOpenCommand={() => {
               setMobileOpen(false)
@@ -64,9 +68,12 @@ export function AppShell() {
 
         <footer className="mx-auto flex w-full max-w-[1480px] flex-col items-start justify-between gap-2 px-4 pb-8 text-[11px] leading-relaxed text-muted-foreground/80 sm:flex-row sm:items-center sm:px-6 lg:px-8 xl:px-10">
           <span>
-            {meta?.app.name ?? 'Benchmark Atlas'} · {meta?.app.tagline ?? '模型能力观测站'}
+            {meta?.app.name ?? 'Benchmark Atlas'} · {meta?.app.tagline ?? t('模型能力观测站', 'Model Capability Observatory')}
           </span>
-          <span className="max-w-2xl sm:text-right">{meta?.app.attribution ?? '数据来自公开来源，版权归原发布方所有。'}</span>
+          <span className="max-w-2xl sm:text-right">
+            {meta?.app.attribution ??
+              t('数据来自公开来源，版权归原发布方所有。', 'Data comes from public sources; copyright belongs to the original publishers.')}
+          </span>
         </footer>
       </div>
 
@@ -81,7 +88,7 @@ export function AppShell() {
             type="button"
             onClick={dismissActionError}
             className="rounded-md p-0.5 text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
-            aria-label="关闭提示"
+            aria-label={t('关闭提示', 'Dismiss notification')}
           >
             <X className="size-3.5" />
           </button>

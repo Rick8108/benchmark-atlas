@@ -3,6 +3,7 @@ pub mod aggregate;
 pub mod analysis;
 pub mod api;
 pub mod config;
+pub mod i18n;
 pub mod models;
 pub mod state;
 pub mod util;

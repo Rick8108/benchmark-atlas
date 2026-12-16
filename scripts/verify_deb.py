@@ -2,7 +2,7 @@
 """Verify the structure and checksums of an Atlas .deb without needing dpkg-deb.
 
 Usage:
-    python3 scripts/verify_deb.py dist/benchmark-atlas_1.1.0_amd64.deb
+    python3 scripts/verify_deb.py dist/benchmark-atlas_1.2.0_amd64.deb
 """
 
 from __future__ import annotations

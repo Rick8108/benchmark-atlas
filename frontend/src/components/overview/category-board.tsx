@@ -5,19 +5,21 @@ import { SectionHeading } from '@/components/shared/section-heading'
 import { Button } from '@/components/ui/button'
 import { resolveIcon } from '@/config/icons'
 import { formatScore } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 import type { CategorySummary } from '@/lib/types'
 
 export function CategoryBoard({ categories }: { categories: CategorySummary[] }) {
+  const { t } = useI18n()
   const visible = categories.filter((category) => category.benchmark_count > 0)
   return (
     <section className="surface-raised col-span-12 rounded-[28px] p-5 sm:p-6 2xl:col-span-7">
       <SectionHeading
         eyebrow="Capability Map"
-        title="能力版图"
+        title={t('能力版图', 'Capability Map')}
         action={
           <Button variant="ghost" size="sm" asChild>
             <Link to="/leaderboards">
-              全部榜单
+              {t('全部榜单', 'All leaderboards')}
               <ArrowUpRight />
             </Link>
           </Button>
@@ -47,7 +49,9 @@ export function CategoryBoard({ categories }: { categories: CategorySummary[] })
                   </span>
                   <div>
                     <p className="text-[13.5px] font-semibold tracking-[-0.02em]">{category.name}</p>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">{category.benchmark_count} 个榜单</p>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      {t(`${category.benchmark_count} 个榜单`, `${category.benchmark_count} benchmarks`)}
+                    </p>
                   </div>
                 </div>
                 <ArrowUpRight className="size-4 text-muted-foreground/45 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground" />
@@ -57,7 +61,7 @@ export function CategoryBoard({ categories }: { categories: CategorySummary[] })
                 <div className="mt-auto rounded-[14px] bg-card/65 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]">
                   <div className="flex items-center justify-between gap-2">
                     <span className="min-w-0 truncate text-[12px] font-medium">
-                      <span className="text-muted-foreground">领跑 · </span>
+                      <span className="text-muted-foreground">{t('领跑 · ', 'Leader · ')}</span>
                       {leader.model_name}
                     </span>
                     <span className="tnum shrink-0 text-[12px] font-semibold">
@@ -68,7 +72,7 @@ export function CategoryBoard({ categories }: { categories: CategorySummary[] })
                 </div>
               ) : (
                 <div className="mt-auto rounded-[14px] bg-card/65 px-3 py-3 text-[11.5px] text-muted-foreground">
-                  暂无上榜模型
+                  {t('暂无上榜模型', 'No ranked models yet')}
                 </div>
               )}
             </Link>

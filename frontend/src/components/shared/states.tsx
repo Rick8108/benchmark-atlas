@@ -3,6 +3,7 @@ import { AlertTriangle, Inbox, RefreshCw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
+import { tr } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 export function EmptyState({
@@ -31,7 +32,7 @@ export function EmptyState({
 }
 
 export function ErrorState({
-  title = '加载失败',
+  title,
   message,
   onRetry,
   className,
@@ -41,17 +42,18 @@ export function ErrorState({
   onRetry?: () => void
   className?: string
 }) {
+  const resolvedTitle = title ?? tr('加载失败', 'Failed to load')
   return (
     <div className={cn('surface-inset flex flex-col items-center justify-center rounded-[22px] px-6 py-12 text-center', className)}>
       <span className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive shadow-soft">
         <AlertTriangle className="size-5" />
       </span>
-      <h3 className="mt-4 text-[15px] font-semibold tracking-[-0.02em]">{title}</h3>
+      <h3 className="mt-4 text-[15px] font-semibold tracking-[-0.02em]">{resolvedTitle}</h3>
       <p className="mt-1.5 max-w-md text-[13px] leading-relaxed text-muted-foreground">{message}</p>
       {onRetry && (
         <Button variant="secondary" size="sm" className="mt-5" onClick={onRetry}>
           <RefreshCw />
-          重试
+          {tr('重试', 'Retry')}
         </Button>
       )}
     </div>

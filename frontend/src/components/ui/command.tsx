@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { Command as CommandPrimitive } from 'cmdk'
 import { SearchIcon } from 'lucide-react'
+import { tr } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
@@ -18,8 +19,8 @@ function Command({ className, ...props }: React.ComponentProps<typeof CommandPri
 }
 
 function CommandDialog({
-  title = '命令面板',
-  description = '搜索并快速跳转到任意页面、榜单或模型',
+  title,
+  description,
   children,
   className,
   showCloseButton = true,
@@ -30,11 +31,14 @@ function CommandDialog({
   className?: string
   showCloseButton?: boolean
 }) {
+  const resolvedTitle = title ?? tr('命令面板', 'Command palette')
+  const resolvedDescription =
+    description ?? tr('搜索并快速跳转到任意页面、榜单或模型', 'Search and jump to any page, leaderboard or model')
   return (
     <Dialog {...props}>
       <DialogHeader className="sr-only">
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
+        <DialogTitle>{resolvedTitle}</DialogTitle>
+        <DialogDescription>{resolvedDescription}</DialogDescription>
       </DialogHeader>
       <DialogContent
         className={cn('overflow-hidden border-border/70 bg-popover/95 p-0 shadow-float backdrop-blur-xl sm:max-w-[600px]', className)}

@@ -21,17 +21,17 @@ import {
   CommandList,
 } from '@/components/ui/command'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
-import { PAGE_COPY } from '@/config/navigation'
+import { getPageCopy } from '@/config/navigation'
 import { resolveIcon } from '@/config/icons'
 import { api } from '@/lib/api'
 import { useApiData } from '@/hooks/use-api'
 import { useApp } from '@/lib/app-context'
 import { findCategory } from '@/lib/categories'
 import { clamp, formatScore, formatUsd } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import type { ModelProfile, ModelScore } from '@/lib/types'
 
-const copy = PAGE_COPY['/compare']
 const MAX_MODELS = 4
 const SERIES_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-4)', 'var(--chart-3)']
 
@@ -45,6 +45,8 @@ function parseIds(raw: string | null): string[] {
 
 export function ComparePage() {
   const { meta } = useApp()
+  const { t, locale } = useI18n()
+  const copy = getPageCopy('/compare', locale)!
   const { data, loading, error, reload } = useApiData(api.getModels)
   const [searchParams, setSearchParams] = useSearchParams()
   const [ids, setIds] = useState<string[]>(() => parseIds(searchParams.get('models')))
@@ -231,7 +233,10 @@ export function ComparePage() {
         actions={
           <Badge variant="soft" size="lg" className="h-9 px-3.5">
             <GitCompareArrows />
-            已选 {selected.length}/{MAX_MODELS} 个模型
+            {t(
+              `已选 ${selected.length}/${MAX_MODELS} 个模型`,
+              `${selected.length}/${MAX_MODELS} models selected`,
+            )}
           </Badge>
         }
       />
@@ -261,7 +266,7 @@ export function ComparePage() {
                     {model.name}
                   </Link>
                   <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">
-                    {model.organization ?? '未知机构'}
+                    {model.organization ?? t('未知机构', 'Unknown lab')}
                   </p>
                 </div>
                 <Button
@@ -269,7 +274,7 @@ export function ComparePage() {
                   size="icon-sm"
                   className="-mt-1 -mr-1 shrink-0 text-muted-foreground hover:text-destructive"
                   onClick={() => removeModel(model.id)}
-                  aria-label={`移除 ${model.name}`}
+                  aria-label={t(`移除 ${model.name}`, `Remove ${model.name}`)}
                 >
                   <X />
                 </Button>
@@ -277,14 +282,14 @@ export function ComparePage() {
               <div className="mt-3.5 flex flex-wrap items-center gap-1.5 pl-1.5">
                 <OpenBadge isOpen={model.is_open} size="sm" />
                 <Badge variant="soft" size="sm">
-                  {model.coverage} 榜
+                  {t(`${model.coverage} 榜`, `${model.coverage} benchmarks`)}
                 </Badge>
                 <Badge variant="soft" size="sm">
-                  强度 {model.normalized_index.toFixed(1)}
+                  {t(`强度 ${model.normalized_index.toFixed(1)}`, `Index ${model.normalized_index.toFixed(1)}`)}
                 </Badge>
                 {selected.length > 1 && (
                   <Badge variant={wins[index] > 0 ? 'accent' : 'soft'} size="sm">
-                    领先 {wins[index]} 项
+                    {t(`领先 ${wins[index]} 项`, `Leads ${wins[index]}`)}
                   </Badge>
                 )}
               </div>
@@ -301,8 +306,10 @@ export function ComparePage() {
             <span className="flex size-9 items-center justify-center rounded-xl bg-foreground/[0.05] transition-colors group-hover:bg-foreground/[0.08]">
               <Plus className="size-4" />
             </span>
-            <span className="text-[12.5px] font-medium">添加模型</span>
-            <span className="text-[10.5px] text-muted-foreground/80">从 {data.total} 个模型中选择</span>
+            <span className="text-[12.5px] font-medium">{t('添加模型', 'Add model')}</span>
+            <span className="text-[10.5px] text-muted-foreground/80">
+              {t(`从 ${data.total} 个模型中选择`, `Choose from ${data.total} models`)}
+            </span>
           </button>
         )}
       </div>
@@ -310,12 +317,15 @@ export function ComparePage() {
       {selected.length === 0 ? (
         <EmptyState
           icon={GitCompareArrows}
-          title="还没有选择对比模型"
-          description="添加 1–4 个模型，Atlas 会把它们放到同一套能力坐标、榜单矩阵与逐项表格里对照。"
+          title={t('还没有选择对比模型', 'No models selected yet')}
+          description={t(
+            '添加 1–4 个模型，Atlas 会把它们放到同一套能力坐标、榜单矩阵与逐项表格里对照。',
+            'Add 1–4 models and Atlas places them on the same capability axes, benchmark matrix and per-item table.',
+          )}
           action={
             <Button onClick={() => setPickerOpen(true)}>
               <Plus />
-              选择模型
+              {t('选择模型', 'Select models')}
             </Button>
           }
         />
@@ -325,8 +335,11 @@ export function ComparePage() {
             <section className="surface-raised rounded-[28px] p-5 sm:p-6">
               <SectionHeading
                 eyebrow="Shared Benchmarks"
-                title="共榜胜负"
-                info="只统计两个模型都参加过的榜单，按各榜相对强度逐项比较；没有共同参与的榜单不进入统计。共榜全胜只说明在这些共同项目上占优，不等于综合能力全面更强。"
+                title={t('共榜胜负', 'Head-to-Head on Shared Benchmarks')}
+                info={t(
+                  '只统计两个模型都参加过的榜单，按各榜相对强度逐项比较；没有共同参与的榜单不进入统计。共榜全胜只说明在这些共同项目上占优，不等于综合能力全面更强。',
+                  'Counts only benchmarks both models took, comparing normalized strength item by item. Benchmarks without shared participation are excluded. A clean sweep only means advantage on these shared items, not across all capabilities.',
+                )}
               />
               <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {headToHeads.map(({ model, other, shared, winsA, winsB, ties }) => {
@@ -365,37 +378,41 @@ export function ComparePage() {
 
                       {shared === 0 ? (
                         <p className="mt-3 text-[11.5px] leading-relaxed text-muted-foreground">
-                          没有共同参加的榜单，无法直接对照。
+                          {t('没有共同参加的榜单，无法直接对照。', 'No shared benchmarks, so no direct comparison is possible.')}
                         </p>
                       ) : (
                         <>
                           <p className="mt-2.5 text-[11px] text-muted-foreground">
-                            共同参加 <span className="tnum font-semibold text-foreground">{shared}</span> 项榜单
+                            {t('共同参加 ', 'Shared benchmarks: ')}
+                            <span className="tnum font-semibold text-foreground">{shared}</span>
                           </p>
                           <div className="mt-3 grid grid-cols-3 gap-2 rounded-[14px] bg-card/65 px-3 py-2.5 text-center">
                             <div>
                               <p className="tnum text-[17px] leading-tight font-semibold text-foreground">
                                 {winsA}
                               </p>
-                              <p className="mt-0.5 text-[10px] text-muted-foreground">前者胜</p>
+                              <p className="mt-0.5 text-[10px] text-muted-foreground">{t('前者胜', 'First wins')}</p>
                             </div>
                             <div>
                               <p className="tnum text-[17px] leading-tight font-semibold text-foreground">
                                 {ties}
                               </p>
-                              <p className="mt-0.5 text-[10px] text-muted-foreground">持平</p>
+                              <p className="mt-0.5 text-[10px] text-muted-foreground">{t('持平', 'Tied')}</p>
                             </div>
                             <div>
                               <p className="tnum text-[17px] leading-tight font-semibold text-foreground">
                                 {winsB}
                               </p>
-                              <p className="mt-0.5 text-[10px] text-muted-foreground">后者胜</p>
+                              <p className="mt-0.5 text-[10px] text-muted-foreground">{t('后者胜', 'Second wins')}</p>
                             </div>
                           </div>
                           {(winsA === shared || winsB === shared) && (
                             <div className="mt-3 flex">
                               <Badge variant="accent" size="sm">
-                                {winsA === shared ? model.name : other.name} 共榜全胜
+                                {t(
+                                  `${winsA === shared ? model.name : other.name} 共榜全胜`,
+                                  `${winsA === shared ? model.name : other.name} sweeps shared benchmarks`,
+                                )}
                               </Badge>
                             </div>
                           )}
@@ -412,8 +429,11 @@ export function ComparePage() {
             <section className="surface-raised col-span-12 rounded-[28px] p-5 sm:p-6 xl:col-span-5">
               <SectionHeading
                 eyebrow="Shape of Capability"
-                title="能力轮廓"
-                info="按能力线取该模型表现最好的一项，以各榜榜首为 100 归一；未收录的类别记为 0。能力线得分 = 该类别中最高「相对强度」，覆盖不同的模型之间，缺口也代表尚未被收录的领域。"
+                title={t('能力轮廓', 'Capability Shape')}
+                info={t(
+                  '按能力线取该模型表现最好的一项，以各榜榜首为 100 归一；未收录的类别记为 0。能力线得分 = 该类别中最高「相对强度」，覆盖不同的模型之间，缺口也代表尚未被收录的领域。',
+                  'Takes each model’s best benchmark per capability track, normalized with each benchmark leader at 100; uncovered categories count as 0. Track score = highest relative strength in that category; gaps between models also reflect areas not yet covered.',
+                )}
               />
               <div className="surface-inset mt-5 rounded-[22px] p-3 sm:p-4">
                 <ModelRadar axes={radarAxes} series={radarSeries} height={330} />
@@ -423,18 +443,27 @@ export function ComparePage() {
             <section className="surface-raised col-span-12 rounded-[28px] p-5 sm:p-6 xl:col-span-7">
               <SectionHeading
                 eyebrow="Head to Head"
-                title="重点榜单对比"
+                title={t('重点榜单对比', 'Key Benchmarks')}
                 info={
                   selected.length > 1
-                    ? '按所选模型共同覆盖最多的榜单排序，最多展示 6 个；数值为以各榜榜首为 100 的相对强度。相对强度消除了不同榜单的量纲差异（ECI、百分制、总分），适合看「离榜首有多远」，不等同于原始分数。'
-                    : '单个模型的相对强度分布（最多 6 个榜单）；添加更多模型即可横向对照。数值为以各榜榜首为 100 的相对强度，不等同于原始分数。'
+                    ? t(
+                        '按所选模型共同覆盖最多的榜单排序，最多展示 6 个；数值为以各榜榜首为 100 的相对强度。相对强度消除了不同榜单的量纲差异（ECI、百分制、总分），适合看「离榜首有多远」，不等同于原始分数。',
+                        'Sorted by benchmarks covered by the most selected models, up to 6. Values are relative strength with each benchmark leader at 100. This removes unit differences (ECI, percentages, totals), showing how far a model is from the top; it is not the raw score.',
+                      )
+                    : t(
+                        '单个模型的相对强度分布（最多 6 个榜单）；添加更多模型即可横向对照。数值为以各榜榜首为 100 的相对强度，不等同于原始分数。',
+                        'Relative strength for a single model (up to 6 benchmarks); add more models for side-by-side comparison. Values are relative strength with each benchmark leader at 100, not raw scores.',
+                      )
                 }
               />
               <div className="surface-inset mt-5 rounded-[22px] p-3 sm:p-4">
                 {compareData.length > 0 ? (
                   <CompareBars data={compareData} series={compareSeries} height={292} />
                 ) : (
-                  <EmptyState title="暂无可对比数据" className="border-0 bg-transparent shadow-none" />
+                  <EmptyState
+                    title={t('暂无可对比数据', 'No comparison data yet')}
+                    className="border-0 bg-transparent shadow-none"
+                  />
                 )}
               </div>
             </section>
@@ -445,19 +474,22 @@ export function ComparePage() {
               <div>
                 <p className="eyebrow">Score Matrix</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <h3 className="text-[19px] font-semibold tracking-[-0.03em]">逐项对比</h3>
+                  <h3 className="text-[19px] font-semibold tracking-[-0.03em]">{t('逐项对比', 'Score Matrix')}</h3>
                   <InfoHint>
-                    原始分数与名次并列展示；高亮列表示该项在所选模型中相对强度最高。未收录的榜单显示为「—」。
+                    {t(
+                      '原始分数与名次并列展示；高亮列表示该项在所选模型中相对强度最高。未收录的榜单显示为「—」。',
+                      'Raw scores and ranks shown together; highlighted cells mark the best relative strength among selected models. Uncovered benchmarks show “—”.',
+                    )}
                   </InfoHint>
                   <span className="tnum font-mono text-[11px] font-normal text-muted-foreground">
-                    {columns.length} 个榜单
+                    {t(`${columns.length} 个榜单`, `${columns.length} benchmarks`)}
                   </span>
                 </div>
               </div>
               {selected.length < MAX_MODELS && (
                 <Button variant="secondary" size="sm" onClick={() => setPickerOpen(true)} className="shrink-0 self-start sm:self-auto">
                   <Plus />
-                  添加模型
+                  {t('添加模型', 'Add model')}
                 </Button>
               )}
             </div>
@@ -468,7 +500,7 @@ export function ComparePage() {
                   <TableHeader>
                     <TableRow className="hover:bg-transparent">
                       <TableHead className="sticky left-0 z-10 min-w-[190px] bg-card/95 backdrop-blur">
-                        榜单
+                        {t('榜单', 'Benchmark')}
                       </TableHead>
                       {selected.map((model, index) => (
                         <TableHead key={model.id} className="min-w-[220px]">
@@ -526,7 +558,9 @@ export function ComparePage() {
                             if (!cell) {
                               return (
                                 <TableCell key={model.id} className="align-top">
-                                  <span className="text-[12px] text-muted-foreground/45">— 未收录</span>
+                                  <span className="text-[12px] text-muted-foreground/45">
+                                    {t('— 未收录', '— Not covered')}
+                                  </span>
                                 </TableCell>
                               )
                             }
@@ -553,7 +587,7 @@ export function ComparePage() {
                                   </div>
                                   {isBest && (
                                     <span className="rounded-full bg-chart-1/12 px-2 py-0.5 text-[10px] font-semibold text-chart-1">
-                                      领先
+                                      {t('领先', 'Best')}
                                     </span>
                                   )}
                                 </div>
@@ -579,7 +613,10 @@ export function ComparePage() {
               </div>
             </div>
             <div className="flex justify-end border-t border-border/60 px-5 py-3.5 text-[11px] text-muted-foreground sm:px-6">
-              <span>当前对比：{selected.map((model) => model.name).join(' vs ')}</span>
+              <span>
+                {t('当前对比：', 'Comparing: ')}
+                {selected.map((model) => model.name).join(' vs ')}
+              </span>
             </div>
           </section>
         </>
@@ -588,14 +625,19 @@ export function ComparePage() {
       <CommandDialog
         open={pickerOpen}
         onOpenChange={setPickerOpen}
-        title="添加对比模型"
-        description="搜索并添加一个模型到对比"
+        title={t('添加对比模型', 'Add a model to compare')}
+        description={t('搜索并添加一个模型到对比', 'Search and add a model to the comparison')}
         className="sm:max-w-[580px]"
       >
-        <CommandInput placeholder="搜索模型名称、机构或标识符…" />
+        <CommandInput placeholder={t('搜索模型名称、机构或标识符…', 'Search model name, lab or identifier…')} />
         <CommandList>
-          <CommandEmpty>没有找到匹配的模型。</CommandEmpty>
-          <CommandGroup heading={`可选模型 · ${models.length - ids.length}`}>
+          <CommandEmpty>{t('没有找到匹配的模型。', 'No matching models.')}</CommandEmpty>
+          <CommandGroup
+            heading={t(
+              `可选模型 · ${models.length - ids.length}`,
+              `Available models · ${models.length - ids.length}`,
+            )}
+          >
             {models
               .filter((model) => !ids.includes(model.id))
               .map((model) => (
@@ -608,11 +650,15 @@ export function ComparePage() {
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{model.name}</div>
                     <div className="truncate text-[11px] font-normal text-muted-foreground">
-                      {model.organization ?? '未知机构'} · {model.coverage} 个榜单 · 强度 {model.normalized_index.toFixed(1)}
+                      {model.organization ?? t('未知机构', 'Unknown lab')} ·{' '}
+                      {t(`${model.coverage} 个榜单`, `${model.coverage} benchmarks`)} ·{' '}
+                      {t(`强度 ${model.normalized_index.toFixed(1)}`, `Index ${model.normalized_index.toFixed(1)}`)}
                     </div>
                   </div>
                   {model.is_open === true && (
-                    <span className="rounded-full bg-positive/12 px-2 py-0.5 text-[10px] font-medium text-positive">开源</span>
+                    <span className="rounded-full bg-positive/12 px-2 py-0.5 text-[10px] font-medium text-positive">
+                      {t('开源', 'Open')}
+                    </span>
                   )}
                   <ArrowUpRight className="size-3.5 opacity-50" />
                 </CommandItem>

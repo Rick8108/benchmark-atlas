@@ -13,15 +13,16 @@ import { Input } from '@/components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { formatInt, formatScore, trimDecimal } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import type { AnalysisEntry, AnalysisPayload } from '@/lib/types'
 
 type AnalysisFilter = 'all' | 'open' | 'complete'
 
-const FILTERS: Array<{ value: AnalysisFilter; label: string }> = [
-  { value: 'all', label: '全部' },
-  { value: 'open', label: '开放权重' },
-  { value: 'complete', label: '完整覆盖' },
+const FILTERS: Array<{ value: AnalysisFilter; labelZh: string; labelEn: string }> = [
+  { value: 'all', labelZh: '全部', labelEn: 'All' },
+  { value: 'open', labelZh: '开放权重', labelEn: 'Open weights' },
+  { value: 'complete', labelZh: '完整覆盖', labelEn: 'Complete coverage' },
 ]
 
 function pct(value: number): string {
@@ -37,6 +38,7 @@ function matchesQuery(entry: AnalysisEntry, needle: string): boolean {
 }
 
 export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
+  const { t, locale } = useI18n()
   const [filter, setFilter] = useState<AnalysisFilter>('all')
   const [query, setQuery] = useState('')
 
@@ -71,7 +73,10 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
         rank: entry.rank,
         value: entry.score,
         display: entry.score.toFixed(1),
-        detail: `覆盖 ${entry.coverage}/${entry.total_benchmarks} 项 · 权重覆盖 ${Math.round(entry.coverage_weight_pct)}%`,
+        detail: t(
+          `覆盖 ${entry.coverage}/${entry.total_benchmarks} 项 · 权重覆盖 ${Math.round(entry.coverage_weight_pct)}%`,
+          `Covers ${entry.coverage}/${entry.total_benchmarks} · ${Math.round(entry.coverage_weight_pct)}% weight`,
+        ),
       })),
     [leaderboard],
   )
@@ -108,7 +113,10 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
         action={
           <Badge variant="soft" size="lg" className="tnum hidden shrink-0 sm:inline-flex">
             <Sparkles className="text-chart-1" />
-            {analysis.total_benchmarks} 项精选 · 权重 {trimDecimal(analysis.total_weight, 1)}%
+            {t(
+              `${analysis.total_benchmarks} 项精选 · 权重 ${trimDecimal(analysis.total_weight, 1)}%`,
+              `${analysis.total_benchmarks} curated · ${trimDecimal(analysis.total_weight, 1)}% weight`,
+            )}
           </Badge>
         }
       />
@@ -116,8 +124,11 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
       {!hasData ? (
         <EmptyState
           className="mt-5"
-          title="综合指数尚未生成"
-          description="需要在配置中指定至少一张已收录的榜单，并保证有模型达到覆盖门槛。"
+          title={t('综合指数尚未生成', 'Composite index not generated yet')}
+          description={t(
+            '需要在配置中指定至少一张已收录的榜单，并保证有模型达到覆盖门槛。',
+            'Select at least one ingested benchmark in config and make sure some models clear the coverage floor.',
+          )}
         />
       ) : (
         <>
@@ -126,15 +137,22 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
               <div className="px-1.5 pb-1">
                 <p className="eyebrow text-[9.5px]">Top 10 · Atlas Index</p>
                 <div className="mt-1 flex items-center gap-1">
-                  <p className="text-[13.5px] font-semibold tracking-[-0.02em]">综合指数前列</p>
-                  <InfoHint size="sm">条形长度表示综合得分；悬停条形可查看覆盖项数与权重覆盖率。</InfoHint>
+                  <p className="text-[13.5px] font-semibold tracking-[-0.02em]">
+                    {t('综合指数前列', 'Composite Index Leaders')}
+                  </p>
+                  <InfoHint size="sm">
+                    {t(
+                      '条形长度表示综合得分；悬停条形可查看覆盖项数与权重覆盖率。',
+                      'Bar length shows the composite score; hover a bar to see coverage and weight coverage.',
+                    )}
+                  </InfoHint>
                 </div>
               </div>
 
               <RankingBars
                 data={rankingItems}
                 color="var(--chart-1)"
-                metricLabel="Atlas 指数"
+                metricLabel={t('Atlas 指数', 'Atlas Index')}
                 height={Math.max(280, rankingItems.length * 38 + 24)}
               />
 
@@ -143,17 +161,28 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                   <p className="flex items-start gap-2 text-[11.5px] leading-relaxed text-muted-foreground">
                     <Sparkles className="mt-0.5 size-3.5 shrink-0 text-chart-1" />
                     <span>
-                      <strong className="font-semibold text-foreground">{leader.model_name}</strong> 以{' '}
-                      <span className="tnum font-semibold text-foreground">{leader.score.toFixed(1)}</span>{' '}
-                      居首 · 覆盖 {leader.coverage}/{leader.total_benchmarks} 项（权重{' '}
-                      {Math.round(leader.coverage_weight_pct)}%）
+                      {locale === 'en' ? (
+                        <>
+                          <strong className="font-semibold text-foreground">{leader.model_name}</strong> leads with{' '}
+                          <span className="tnum font-semibold text-foreground">{leader.score.toFixed(1)}</span> ·
+                          covers {leader.coverage}/{leader.total_benchmarks} ({Math.round(leader.coverage_weight_pct)}
+                          % weight)
+                        </>
+                      ) : (
+                        <>
+                          <strong className="font-semibold text-foreground">{leader.model_name}</strong> 以{' '}
+                          <span className="tnum font-semibold text-foreground">{leader.score.toFixed(1)}</span>{' '}
+                          居首 · 覆盖 {leader.coverage}/{leader.total_benchmarks} 项（权重{' '}
+                          {Math.round(leader.coverage_weight_pct)}%）
+                        </>
+                      )}
                     </span>
                   </p>
                   <Link
                     to={`/models/${encodeURIComponent(leader.model_id)}`}
                     className="inline-flex shrink-0 items-center gap-1 self-end text-[11.5px] font-medium text-foreground underline-offset-4 hover:underline sm:self-auto"
                   >
-                    查看档案
+                    {t('查看档案', 'View profile')}
                     <ArrowRight className="size-3.5" />
                   </Link>
                 </div>
@@ -173,11 +202,13 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
               <div className="relative">
                 <p className="eyebrow text-white/45">How the index works</p>
                 <h3 className="mt-1.5 text-[17px] leading-tight font-semibold tracking-[-0.03em] text-white">
-                  分数怎么来
+                  {t('分数怎么来', 'How the score is built')}
                 </h3>
 
                 <div className="mt-3.5 rounded-[16px] border border-white/10 bg-white/[0.055] px-3.5 py-3">
-                  <p className="font-mono text-[9.5px] tracking-[0.14em] text-white/40 uppercase">加权平均</p>
+                  <p className="font-mono text-[9.5px] tracking-[0.14em] text-white/40 uppercase">
+                    {t('加权平均', 'Weighted average')}
+                  </p>
                   <p className="mt-1.5 font-mono text-[11.5px] leading-relaxed font-medium text-white/90">
                     {analysis.formula}
                   </p>
@@ -186,9 +217,12 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
 
                 <div className="mt-4">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="font-mono text-[9.5px] tracking-[0.14em] text-white/40 uppercase">权重分配</p>
+                    <p className="font-mono text-[9.5px] tracking-[0.14em] text-white/40 uppercase">
+                      {t('权重分配', 'Weight allocation')}
+                    </p>
                     <span className="tnum text-[10px] text-white/35">
-                      {benchmarks.length} 项 · {trimDecimal(analysis.total_weight, 1)}%
+                      {t(`${benchmarks.length} 项 · `, `${benchmarks.length} items · `)}
+                      {trimDecimal(analysis.total_weight, 1)}%
                     </span>
                   </div>
                   <div className="mt-2 flex h-2 gap-[2px] overflow-hidden rounded-full bg-white/10">
@@ -224,15 +258,32 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                 <div className="mt-4 flex items-start gap-2 rounded-[14px] border border-white/10 bg-white/[0.04] px-3 py-2.5 text-[10.5px] leading-relaxed text-white/60">
                   <Info className="mt-0.5 size-3.5 shrink-0 text-white/45" />
                   <span>
-                    入榜门槛：至少覆盖{' '}
-                    <strong className="font-semibold text-white/85">
-                      {analysis.min_benchmarks}/{analysis.total_benchmarks}
-                    </strong>{' '}
-                    项，且权重覆盖不低于{' '}
-                    <strong className="font-semibold text-white/85">
-                      {trimDecimal(analysis.min_weight_pct, 1)}%
-                    </strong>
-                    。当前 {formatInt(analysis.qualified_models)} / {formatInt(analysis.tracked_models)} 个模型入榜。
+                    {locale === 'en' ? (
+                      <>
+                        Qualification floor: cover at least{' '}
+                        <strong className="font-semibold text-white/85">
+                          {analysis.min_benchmarks}/{analysis.total_benchmarks}
+                        </strong>{' '}
+                        benchmarks and{' '}
+                        <strong className="font-semibold text-white/85">
+                          {trimDecimal(analysis.min_weight_pct, 1)}%
+                        </strong>{' '}
+                        of total weight. Currently {formatInt(analysis.qualified_models)} /{' '}
+                        {formatInt(analysis.tracked_models)} models qualify.
+                      </>
+                    ) : (
+                      <>
+                        入榜门槛：至少覆盖{' '}
+                        <strong className="font-semibold text-white/85">
+                          {analysis.min_benchmarks}/{analysis.total_benchmarks}
+                        </strong>{' '}
+                        项，且权重覆盖不低于{' '}
+                        <strong className="font-semibold text-white/85">
+                          {trimDecimal(analysis.min_weight_pct, 1)}%
+                        </strong>
+                        。当前 {formatInt(analysis.qualified_models)} / {formatInt(analysis.tracked_models)} 个模型入榜。
+                      </>
+                    )}
                   </span>
                 </div>
 
@@ -254,16 +305,15 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                 <p className="eyebrow">Overall Leaderboard</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <h3 className="text-[19px] leading-tight font-semibold tracking-[-0.03em] sm:text-[21px]">
-                    总排行榜
+                    {t('总排行榜', 'Overall Leaderboard')}
                   </h3>
                   <InfoHint>
-                    {analysis.tie_tolerance > 0
-                      ? `按综合指数降序排列。综合分相差不到 ${trimDecimal(analysis.tie_tolerance, 1)} 分的模型归为同档，同档内按${analysis.dominance_tiebreak ? '共同榜单优势、综合分与覆盖' : '综合分与覆盖'}排序。`
-                      : '按综合指数降序排列，同分并列。'}
-                    表内是各榜的原始成绩，缺失项显示为「—」；覆盖不达标的模型不进入总榜。点击模型可查看完整档案，窄屏可左右滑动表格查看全部列。
+                    {locale === 'en'
+                      ? `${analysis.tie_tolerance > 0 ? `Sorted by composite score. Models within ${trimDecimal(analysis.tie_tolerance, 1)} points share a tier; within a tier, ordering prefers ${analysis.dominance_tiebreak ? 'shared-benchmark dominance, composite score and coverage' : 'composite score and coverage'}. ` : 'Sorted by composite score with exact ties sharing a rank. '}Cells show raw scores per benchmark; missing entries appear as “—”; models below the coverage floor are excluded. Click a model for its full profile; scroll the table horizontally on narrow screens.`
+                      : `${analysis.tie_tolerance > 0 ? `按综合指数降序排列。综合分相差不到 ${trimDecimal(analysis.tie_tolerance, 1)} 分的模型归为同档，同档内按${analysis.dominance_tiebreak ? '共同榜单优势、综合分与覆盖' : '综合分与覆盖'}排序。` : '按综合指数降序排列，同分并列。'}表内是各榜的原始成绩，缺失项显示为「—」；覆盖不达标的模型不进入总榜。点击模型可查看完整档案，窄屏可左右滑动表格查看全部列。`}
                   </InfoHint>
                   <span className="tnum font-mono text-[11px] font-normal text-muted-foreground">
-                    {formatInt(analysis.qualified_models)} 个模型
+                    {t(`${formatInt(analysis.qualified_models)} 个模型`, `${formatInt(analysis.qualified_models)} models`)}
                   </span>
                 </div>
               </div>
@@ -274,15 +324,15 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                   <Input
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="搜索模型或机构…"
-                    aria-label="搜索总排行榜模型或机构"
+                    placeholder={t('搜索模型或机构…', 'Search models or labs…')}
+                    aria-label={t('搜索总排行榜模型或机构', 'Search leaderboard models or labs')}
                     className="h-9 rounded-[12px] pr-8 pl-9 text-[12.5px]"
                   />
                   {query && (
                     <button
                       type="button"
                       onClick={() => setQuery('')}
-                      aria-label="清除搜索"
+                      aria-label={t('清除搜索', 'Clear search')}
                       className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-0.5 text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
                     >
                       <X className="size-3.5" />
@@ -295,22 +345,25 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                   onValueChange={(value) => {
                     if (value) setFilter(value as AnalysisFilter)
                   }}
-                  aria-label="筛选总排行榜"
+                  aria-label={t('筛选总排行榜', 'Filter overall leaderboard')}
                   className="self-start sm:self-auto"
                 >
-                  {FILTERS.map((item) => (
+                  {FILTERS.map((item) => {
+                    const itemLabel = locale === 'en' ? item.labelEn : item.labelZh
+                    return (
                     <ToggleGroupItem
                       key={item.value}
                       value={item.value}
                       className="h-8 px-3 text-[12px]"
-                      aria-label={`${item.label}（${filterCounts[item.value]}）`}
+                      aria-label={t(`${itemLabel}（${filterCounts[item.value]}）`, `${itemLabel} (${filterCounts[item.value]})`)}
                     >
-                      {item.label}
+                      {itemLabel}
                       <span className="tnum font-mono text-[10px] font-normal text-muted-foreground/75">
                         {filterCounts[item.value]}
                       </span>
                     </ToggleGroupItem>
-                  ))}
+                    )
+                  })}
                 </ToggleGroup>
               </div>
             </div>
@@ -327,19 +380,19 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                 </colgroup>
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <TableHead className="sticky left-0 z-20 bg-card/95 pr-2 backdrop-blur">模型</TableHead>
-                    <TableHead>Atlas 指数</TableHead>
-                    <TableHead>覆盖</TableHead>
+                    <TableHead className="sticky left-0 z-20 bg-card/95 pr-2 backdrop-blur">{t('模型', 'Model')}</TableHead>
+                    <TableHead>{t('Atlas 指数', 'Atlas Index')}</TableHead>
+                    <TableHead>{t('覆盖', 'Coverage')}</TableHead>
                     {benchmarks.map((benchmark) => (
                       <TableHead
                         key={benchmark.id}
                         className="h-auto px-2 py-3 align-bottom whitespace-normal last:pr-3"
-                        title={`${benchmark.name} · 权重 ${pct(benchmark.weight_pct)}`}
+                        title={t(`${benchmark.name} · 权重 ${pct(benchmark.weight_pct)}`, `${benchmark.name} · weight ${pct(benchmark.weight_pct)}`)}
                       >
                         <Link
                           to={`/leaderboards?benchmark=${encodeURIComponent(benchmark.id)}`}
                           className="block leading-[1.35] break-words normal-case tracking-normal text-[10px] font-semibold text-foreground underline-offset-4 hover:underline"
-                          title={`查看 ${benchmark.name}`}
+                          title={t(`查看 ${benchmark.name}`, `View ${benchmark.name}`)}
                         >
                           {benchmark.short_name}
                         </Link>
@@ -357,7 +410,7 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                         colSpan={3 + benchmarks.length}
                         className="py-10 text-center text-[12.5px] whitespace-normal text-muted-foreground"
                       >
-                        没有符合条件的模型，换一个关键词或清除筛选。
+                        {t('没有符合条件的模型，换一个关键词或清除筛选。', 'No models match. Try another keyword or clear the filters.')}
                       </TableCell>
                     </TableRow>
                   ) : (
@@ -372,7 +425,10 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                               <span
                                 title={
                                   entry.tier_size > 1
-                                    ? `第 ${entry.rank} 位 · 与同档 ${entry.tier_size} 个模型一起比较（${analysis.tie_tolerance > 0 && analysis.dominance_tiebreak ? '优先看共同榜单优势' : '按综合分与覆盖排序'}）`
+                                    ? t(
+                                        `第 ${entry.rank} 位 · 与同档 ${entry.tier_size} 个模型一起比较（${analysis.tie_tolerance > 0 && analysis.dominance_tiebreak ? '优先看共同榜单优势' : '按综合分与覆盖排序'}）`,
+                                        `#${entry.rank} · compared within a ${entry.tier_size}-model tier (${analysis.tie_tolerance > 0 && analysis.dominance_tiebreak ? 'shared-benchmark dominance first' : 'composite score and coverage'})`,
+                                      )
                                     : undefined
                                 }
                                 className={cn(
@@ -396,9 +452,9 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                                 <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                                   <span
                                     className="max-w-[76px] truncate text-[10.5px] text-muted-foreground"
-                                    title={entry.organization ?? '未知机构'}
+                                    title={entry.organization ?? t('未知机构', 'Unknown lab')}
                                   >
-                                    {entry.organization ?? '未知机构'}
+                                    {entry.organization ?? t('未知机构', 'Unknown lab')}
                                   </span>
                                   <OpenBadge isOpen={entry.is_open} size="sm" />
                                 </div>
@@ -410,8 +466,14 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                               <span
                                 title={
                                   entry.observed_mean != null
-                                    ? `观测均值 ${entry.observed_mean.toFixed(1)} · 先验均值 ${entry.prior_mean?.toFixed(1) ?? '—'} · 稀疏惩罚 ${entry.sparse_penalty?.toFixed(1) ?? '—'}${entry.is_estimated ? '（缺失项已按先验收缩）' : ''}`
-                                    : `单榜得分按当前计分方式换算；综合分 ${entry.score.toFixed(1)}`
+                                    ? t(
+                                        `观测均值 ${entry.observed_mean.toFixed(1)} · 先验均值 ${entry.prior_mean?.toFixed(1) ?? '—'} · 稀疏惩罚 ${entry.sparse_penalty?.toFixed(1) ?? '—'}${entry.is_estimated ? '（缺失项已按先验收缩）' : ''}`,
+                                        `Observed mean ${entry.observed_mean.toFixed(1)} · prior mean ${entry.prior_mean?.toFixed(1) ?? '—'} · sparse penalty ${entry.sparse_penalty?.toFixed(1) ?? '—'}${entry.is_estimated ? ' (missing entries shrunk toward prior)' : ''}`,
+                                      )
+                                    : t(
+                                        `单榜得分按当前计分方式换算；综合分 ${entry.score.toFixed(1)}`,
+                                        `Benchmark scores use the active scoring mode; composite ${entry.score.toFixed(1)}`,
+                                      )
                                 }
                                 className="tnum min-w-[38px] text-[14px] font-semibold tracking-[-0.02em]"
                               >
@@ -432,11 +494,14 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                               className="tnum mt-1 text-[10px] text-muted-foreground"
                               title={
                                 entry.confidence_pct != null
-                                  ? `置信度 ${entry.confidence_pct.toFixed(1)}% · 先验权重 ${entry.prior_weight?.toFixed(1) ?? '—'}`
+                                  ? t(
+                                      `置信度 ${entry.confidence_pct.toFixed(1)}% · 先验权重 ${entry.prior_weight?.toFixed(1) ?? '—'}`,
+                                      `Confidence ${entry.confidence_pct.toFixed(1)}% · prior weight ${entry.prior_weight?.toFixed(1) ?? '—'}`,
+                                    )
                                   : undefined
                               }
                             >
-                              权重 {Math.round(entry.coverage_weight_pct)}%
+                              {t(`权重 ${Math.round(entry.coverage_weight_pct)}%`, `${Math.round(entry.coverage_weight_pct)}% weight`)}
                             </p>
                           </TableCell>
                           {benchmarks.map((benchmark) => {
@@ -460,7 +525,10 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
                                   'tnum px-2 text-[12.5px] last:pr-3',
                                   isBest ? 'font-semibold text-foreground' : 'text-foreground/80',
                                 )}
-                                title={`${benchmark.short_name} · 单榜得分 ${component.normalized?.toFixed(1) ?? '—'} · 权重 ${pct(component.weight_pct)}`}
+                                title={t(
+                                  `${benchmark.short_name} · 单榜得分 ${component.normalized?.toFixed(1) ?? '—'} · 权重 ${pct(component.weight_pct)}`,
+                                  `${benchmark.short_name} · normalized ${component.normalized?.toFixed(1) ?? '—'} · weight ${pct(component.weight_pct)}`,
+                                )}
                               >
                                 {formatScore(component.raw_score, benchmark.unit)}
                               </TableCell>
@@ -475,7 +543,10 @@ export function AtlasAnalysis({ analysis }: { analysis: AnalysisPayload }) {
             </div>
 
             <div className="mt-3 text-[11px] leading-relaxed text-muted-foreground">
-              当前显示 {filtered.length} / {leaderboard.length} 个入榜模型 · 完整覆盖 {completeCount} 个 · 开放权重 {openCount} 个
+              {t(
+                `当前显示 ${filtered.length} / ${leaderboard.length} 个入榜模型 · 完整覆盖 ${completeCount} 个 · 开放权重 ${openCount} 个`,
+                `Showing ${filtered.length} / ${leaderboard.length} ranked models · ${completeCount} fully covered · ${openCount} open weights`,
+              )}
             </div>
           </div>
         </>

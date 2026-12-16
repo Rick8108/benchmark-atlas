@@ -19,7 +19,7 @@ import os
 import tarfile
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 PACKAGE = "benchmark-atlas"
 MAINTAINER = "Rick8108 <rick8108@outlook.com>"
 HOMEPAGE = "https://github.com/Rick8108/benchmark-atlas"

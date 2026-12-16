@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useApp } from '@/lib/app-context'
+import { tr, useI18n } from '@/lib/i18n'
 
 interface ApiState<T> {
   data: T | null
@@ -13,6 +14,7 @@ interface ApiState<T> {
  */
 export function useApiData<T>(loader: () => Promise<T>, deps: unknown[] = []) {
   const { dataVersion } = useApp()
+  const { locale } = useI18n()
   const [state, setState] = useState<ApiState<T>>({ data: null, loading: true, error: null })
   const [tick, setTick] = useState(0)
   const loaderRef = useRef(loader)
@@ -27,7 +29,7 @@ export function useApiData<T>(loader: () => Promise<T>, deps: unknown[] = []) {
         if (!cancelled) setState({ data, loading: false, error: null })
       } catch (error) {
         if (!cancelled) {
-          const message = error instanceof Error ? error.message : '加载失败'
+          const message = error instanceof Error ? error.message : tr('加载失败', 'Failed to load')
           setState((prev) => ({ ...prev, loading: false, error: message }))
         }
       }
@@ -37,7 +39,7 @@ export function useApiData<T>(loader: () => Promise<T>, deps: unknown[] = []) {
       cancelled = true
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dataVersion, tick, ...deps])
+  }, [dataVersion, locale, tick, ...deps])
 
   const reload = useCallback(() => setTick((t) => t + 1), [])
   return { ...state, reload }

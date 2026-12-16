@@ -9,20 +9,20 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
-import { PAGE_COPY } from '@/config/navigation'
+import { getPageCopy } from '@/config/navigation'
 import { api } from '@/lib/api'
 import { useApiData } from '@/hooks/use-api'
 import { formatInt } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 
-const copy = PAGE_COPY['/models']
 const PAGE_SIZE = 24
 const MAX_COMPARE = 4
 
 const SORTS = [
-  { id: 'coverage', label: '覆盖广度优先' },
-  { id: 'strength', label: '相对强度优先' },
-  { id: 'recent', label: '较新发布优先' },
-  { id: 'name', label: '按名称 A → Z' },
+  { id: 'coverage', labelZh: '覆盖广度优先', labelEn: 'Coverage first' },
+  { id: 'strength', labelZh: '相对强度优先', labelEn: 'Relative strength first' },
+  { id: 'recent', labelZh: '较新发布优先', labelEn: 'Newest releases first' },
+  { id: 'name', labelZh: '按名称 A → Z', labelEn: 'Name A → Z' },
 ] as const
 
 type SortId = (typeof SORTS)[number]['id']
@@ -30,6 +30,8 @@ type Ownership = 'all' | 'open' | 'closed'
 
 export function ModelsPage() {
   const navigate = useNavigate()
+  const { t, locale } = useI18n()
+  const copy = getPageCopy('/models', locale)!
   const { data, loading, error, reload } = useApiData(api.getModels)
   const [query, setQuery] = useState('')
   const [ownership, setOwnership] = useState<Ownership>('all')
@@ -62,14 +64,14 @@ export function ModelsPage() {
         case 'recent':
           return (b.release_date ?? '').localeCompare(a.release_date ?? '') || b.coverage - a.coverage
         case 'name':
-          return a.name.localeCompare(b.name, 'zh-CN')
+          return a.name.localeCompare(b.name, locale === 'en' ? 'en-US' : 'zh-CN')
         case 'coverage':
         default:
           return b.coverage - a.coverage || b.normalized_index - a.normalized_index
       }
     })
     return list
-  }, [models, query, ownership, sort])
+  }, [models, query, ownership, sort, locale])
 
   const toggleCompare = (id: string) => {
     setSelected((prev) => {
@@ -109,11 +111,11 @@ export function ModelsPage() {
             <>
               <Button variant="ghost" size="pill" onClick={() => setSelected(new Set())}>
                 <X />
-                清空
+                {t('清空', 'Clear')}
               </Button>
               <Button size="pill" onClick={openCompare}>
                 <GitCompareArrows />
-                对比所选
+                {t('对比所选', 'Compare selected')}
                 <span className="tnum rounded-full bg-primary-foreground/15 px-1.5 py-0.5 font-mono text-[10px]">
                   {selected.size}
                 </span>
@@ -122,7 +124,10 @@ export function ModelsPage() {
           ) : (
             <Badge variant="soft" size="lg" className="h-9 px-3.5">
               <Users />
-              {formatInt(models.length)} 个模型 · {openCount} 个开源 · {multiBenchmark} 个多榜覆盖
+              {t(
+                `${formatInt(models.length)} 个模型 · ${openCount} 个开源 · ${multiBenchmark} 个多榜覆盖`,
+                `${formatInt(models.length)} models · ${openCount} open · ${multiBenchmark} multi-benchmark`,
+              )}
             </Badge>
           )
         }
@@ -134,7 +139,10 @@ export function ModelsPage() {
           <Input
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="搜索模型、机构或标识符，例如 DeepSeek、Fable、OpenAI…"
+            placeholder={t(
+              '搜索模型、机构或标识符，例如 DeepSeek、Fable、OpenAI…',
+              'Search models, labs or identifiers, e.g. DeepSeek, Fable, OpenAI…',
+            )}
             className="h-10 pr-9 pl-10"
           />
           {query && (
@@ -142,7 +150,7 @@ export function ModelsPage() {
               type="button"
               onClick={() => setQuery('')}
               className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              aria-label="清除搜索"
+              aria-label={t('清除搜索', 'Clear search')}
             >
               <X className="size-4" />
             </button>
@@ -156,9 +164,9 @@ export function ModelsPage() {
               if (value) setOwnership(value as Ownership)
             }}
           >
-            <ToggleGroupItem value="all">全部</ToggleGroupItem>
-            <ToggleGroupItem value="open">开源权重</ToggleGroupItem>
-            <ToggleGroupItem value="closed">闭源</ToggleGroupItem>
+            <ToggleGroupItem value="all">{t('全部', 'All')}</ToggleGroupItem>
+            <ToggleGroupItem value="open">{t('开源权重', 'Open weights')}</ToggleGroupItem>
+            <ToggleGroupItem value="closed">{t('闭源', 'Closed')}</ToggleGroupItem>
           </ToggleGroup>
           <Select value={sort} onValueChange={(value) => setSort(value as SortId)}>
             <SelectTrigger className="w-[164px]">
@@ -167,7 +175,7 @@ export function ModelsPage() {
             <SelectContent align="end">
               {SORTS.map((item) => (
                 <SelectItem key={item.id} value={item.id}>
-                  {item.label}
+                  {locale === 'en' ? item.labelEn : item.labelZh}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -177,20 +185,34 @@ export function ModelsPage() {
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] text-muted-foreground">
         <span>
-          找到 <strong className="font-semibold text-foreground">{filtered.length}</strong> 个模型 · 已显示{' '}
-          {Math.min(visible, filtered.length)} 个
+          {locale === 'en' ? (
+            <>
+              Found <strong className="font-semibold text-foreground">{filtered.length}</strong> models · showing{' '}
+              {Math.min(visible, filtered.length)}
+            </>
+          ) : (
+            <>
+              找到 <strong className="font-semibold text-foreground">{filtered.length}</strong> 个模型 · 已显示{' '}
+              {Math.min(visible, filtered.length)} 个
+            </>
+          )}
         </span>
         {selected.size > 0 ? (
-          <span>已选 {selected.size}/{MAX_COMPARE} 个模型，用于并排对比</span>
+          <span>
+            {t(
+              `已选 ${selected.size}/${MAX_COMPARE} 个模型，用于并排对比`,
+              `${selected.size}/${MAX_COMPARE} models selected for side-by-side comparison`,
+            )}
+          </span>
         ) : (
-          <span>点击卡片右上角 + 可加入对比（最多 4 个）</span>
+          <span>{t('点击卡片右上角 + 可加入对比（最多 4 个）', 'Click + on a card to add it to comparison (up to 4)')}</span>
         )}
       </div>
 
       {filtered.length === 0 ? (
         <EmptyState
-          title="没有找到匹配的模型"
-          description="换一个关键词，或放宽开源 / 闭源筛选条件。"
+          title={t('没有找到匹配的模型', 'No matching models')}
+          description={t('换一个关键词，或放宽开源 / 闭源筛选条件。', 'Try another keyword or loosen the open / closed filter.')}
           action={
             <Button
               variant="secondary"
@@ -200,7 +222,7 @@ export function ModelsPage() {
                 setOwnership('all')
               }}
             >
-              重置筛选
+              {t('重置筛选', 'Reset filters')}
             </Button>
           }
         />
@@ -222,15 +244,20 @@ export function ModelsPage() {
             {visible < filtered.length ? (
               <Button variant="secondary" size="pill" onClick={() => setVisible((v) => v + PAGE_SIZE)}>
                 <ChevronDown />
-                加载更多（还有 {filtered.length - visible} 个）
+                {t(
+                  `加载更多（还有 ${filtered.length - visible} 个）`,
+                  `Load more (${filtered.length - visible} remaining)`,
+                )}
               </Button>
             ) : (
-              <p className="text-[11.5px] text-muted-foreground">已经到底了 · 共 {filtered.length} 个模型</p>
+              <p className="text-[11.5px] text-muted-foreground">
+                {t(`已经到底了 · 共 ${filtered.length} 个模型`, `End of list · ${filtered.length} models`)}
+              </p>
             )}
             {selected.size > 0 && (
               <Button size="pill" onClick={openCompare}>
                 <GitCompareArrows />
-                带着 {selected.size} 个模型去对比
+                {t(`带着 ${selected.size} 个模型去对比`, `Compare ${selected.size} models`)}
               </Button>
             )}
           </div>

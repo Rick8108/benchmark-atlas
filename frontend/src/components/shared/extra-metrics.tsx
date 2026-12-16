@@ -1,9 +1,9 @@
-import { EXTRA_METRICS, TABLE_EXTRA_KEYS } from '@/config/labels'
+import { EXTRA_METRICS, TABLE_EXTRA_KEYS, extraMetricLabel as labelForMetric } from '@/config/labels'
 import { formatCompactEn, formatDuration, formatScoreNumber, formatUsd, trimDecimal } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
 export function extraMetricLabel(key: string): string {
-  return EXTRA_METRICS[key]?.label ?? key.replace(/_/g, ' ')
+  return labelForMetric(key)
 }
 
 export function formatExtraMetric(key: string, value: number): string {

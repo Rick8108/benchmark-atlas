@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from 'react'
 import { api, SNAPSHOT_EXPORT_URL } from './api'
+import { tr, useI18n } from './i18n'
 import type {
   AnalysisSettings,
   AnalysisSettingsPayload,
@@ -44,6 +45,7 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const { locale } = useI18n()
   const [meta, setMeta] = useState<MetaPayload | null>(null)
   const [metaError, setMetaError] = useState<string | null>(null)
   const [status, setStatus] = useState<StatusPayload | null>(null)
@@ -55,6 +57,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const metaRef = useRef<MetaPayload | null>(null)
   const lastGeneratedRef = useRef<string | null>(null)
   const wasSyncingRef = useRef(false)
+  const lastLocaleRef = useRef(locale)
 
   metaRef.current = meta
 
@@ -65,7 +68,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setMeta(payload)
       setMetaError(null)
     } catch (error) {
-      setMetaError(error instanceof Error ? error.message : '读取站点配置失败')
+      setMetaError(
+        error instanceof Error ? error.message : tr('读取站点配置失败', 'Failed to read site configuration'),
+      )
     }
   }, [])
 
@@ -75,7 +80,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setBackendError(null)
       setStatus(payload)
     } catch (error) {
-      setBackendError(error instanceof Error ? error.message : '无法连接到后端服务')
+      setBackendError(
+        error instanceof Error ? error.message : tr('无法连接到后端服务', 'Unable to reach the backend service'),
+      )
     }
   }, [])
 
@@ -94,6 +101,27 @@ export function AppProvider({ children }: { children: ReactNode }) {
     void refreshStatus()
     void refreshAnalysisSettings()
   }, [loadMeta, refreshStatus, refreshAnalysisSettings])
+
+  // Switching language re-fetches localized configuration and bumps the view version.
+  useEffect(() => {
+    if (lastLocaleRef.current === locale) return
+    lastLocaleRef.current = locale
+    let cancelled = false
+    api
+      .getMeta()
+      .then((payload) => {
+        if (!cancelled) {
+          setMeta(payload)
+          setMetaError(null)
+        }
+      })
+      .catch(() => {})
+    void refreshAnalysisSettings()
+    setDataVersion((version) => version + 1)
+    return () => {
+      cancelled = true
+    }
+  }, [locale, refreshAnalysisSettings])
 
   useEffect(() => {
     if (status?.ready && !analysisSettings) void refreshAnalysisSettings()
@@ -143,7 +171,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await refreshStatus()
       return { ok: true, message: result.message }
     } catch (error) {
-      const message = error instanceof Error ? error.message : '触发同步失败'
+      const message =
+        error instanceof Error ? error.message : tr('触发同步失败', 'Failed to start sync')
       setActionError(message)
       return { ok: false, message }
     }
@@ -156,7 +185,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         await refreshStatus()
         return { ok: true, message: result.message }
       } catch (error) {
-        const message = error instanceof Error ? error.message : '触发同步失败'
+        const message =
+          error instanceof Error ? error.message : tr('触发同步失败', 'Failed to start sync')
         setActionError(message)
         return { ok: false, message }
       }
@@ -170,9 +200,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const payload = await api.saveAnalysisSettings(settings)
         setAnalysisSettings(payload)
         setDataVersion((version) => version + 1)
-        return { ok: true, message: '综合指数设置已保存' }
+        return { ok: true, message: tr('综合指数设置已保存', 'Composite index settings saved') }
       } catch (error) {
-        const message = error instanceof Error ? error.message : '保存设置失败'
+        const message =
+          error instanceof Error ? error.message : tr('保存设置失败', 'Failed to save settings')
         return { ok: false, message }
       }
     },

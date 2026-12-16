@@ -5,6 +5,7 @@ import { resolveIcon } from '@/config/icons'
 import { findCategory } from '@/lib/categories'
 import { useApp } from '@/lib/app-context'
 import { formatSigned } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 export function OpenBadge({
@@ -18,12 +19,12 @@ export function OpenBadge({
   return isOpen ? (
     <Badge variant="positive" size={size}>
       <Unlock />
-      开源权重
+      {tr('开源权重', 'Open weights')}
     </Badge>
   ) : (
     <Badge variant="soft" size={size}>
       <Lock />
-      闭源
+      {tr('闭源', 'Closed')}
     </Badge>
   )
 }
@@ -55,7 +56,7 @@ export function DeltaBadge({
     return (
       <span className={cn('tnum inline-flex items-center gap-1 text-[12px] text-muted-foreground', className)}>
         <Minus className="size-3" />
-        持平
+        {tr('持平', 'Flat')}
       </span>
     )
   }
@@ -69,7 +70,14 @@ export function DeltaBadge({
       )}
     >
       {positive ? <ArrowUpRight className="size-3.5" /> : <ArrowDownRight className="size-3.5" />}
-      {hasDelta ? formatSigned(delta, digits) : rankDelta != null ? `${rankDelta > 0 ? '+' : '−'}${Math.abs(rankDelta)} 位` : null}
+      {hasDelta
+        ? formatSigned(delta, digits)
+        : rankDelta != null
+          ? tr(
+              `${rankDelta > 0 ? '+' : '−'}${Math.abs(rankDelta)} 位`,
+              `${rankDelta > 0 ? '+' : '−'}${Math.abs(rankDelta)} ranks`,
+            )
+          : null}
       {hasDelta && hasRank && (
         <span className="text-[11px] text-muted-foreground">
           · {rankDelta! > 0 ? '↑' : '↓'}

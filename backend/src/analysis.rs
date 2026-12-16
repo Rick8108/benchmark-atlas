@@ -714,85 +714,197 @@ fn pair_balance(
 }
 
 fn scoring_text(settings: &AnalysisSettings) -> String {
-    let scoring = match settings.scoring {
-        AnalysisScoring::Relative => "单榜得分 = 模型分数 ÷ 该榜最高分 × 100",
-        AnalysisScoring::Percentile => {
-            "单榜得分 =（该榜模型数 − 名次）÷（该榜模型数 − 1）× 100"
+    scoring_text_locale(settings, crate::i18n::Locale::Zh)
+}
+
+pub(crate) fn scoring_text_locale(settings: &AnalysisSettings, locale: crate::i18n::Locale) -> String {
+    use crate::i18n::Locale;
+    match locale {
+        Locale::Zh => {
+            let scoring = match settings.scoring {
+                AnalysisScoring::Relative => "单榜得分 = 模型分数 ÷ 该榜最高分 × 100",
+                AnalysisScoring::Percentile => {
+                    "单榜得分 =（该榜模型数 − 名次）÷（该榜模型数 − 1）× 100"
+                }
+                AnalysisScoring::Robust => {
+                    "单榜得分 = clip(50 + 15 × 稳健 z 分, 0, 100)；z 分以中位数为中心、1.4826×MAD（退化时回退 IQR/标准差）为尺度，截断 ±3"
+                }
+            };
+            let missing = match settings.missing_strategy {
+                MissingStrategy::Renormalize => "缺失项不计入分母，按已覆盖权重折算",
+                MissingStrategy::Zero => "缺失项按 0 分计入全部权重",
+                MissingStrategy::Fixed => "缺失项按固定分计入全部权重",
+                MissingStrategy::Exclude => "仅完整覆盖全部榜单的模型入榜",
+                MissingStrategy::Bayes => "缺失项按经验贝叶斯向全榜中位基线收缩，低覆盖另计二次惩罚",
+            };
+            format!("{scoring}；{missing}")
         }
-        AnalysisScoring::Robust => {
-            "单榜得分 = clip(50 + 15 × 稳健 z 分, 0, 100)；z 分以中位数为中心、1.4826×MAD（退化时回退 IQR/标准差）为尺度，截断 ±3"
+        Locale::En => {
+            let scoring = match settings.scoring {
+                AnalysisScoring::Relative => "Benchmark score = model score ÷ benchmark top score × 100",
+                AnalysisScoring::Percentile => {
+                    "Benchmark score = (models on benchmark − rank) ÷ (models on benchmark − 1) × 100"
+                }
+                AnalysisScoring::Robust => {
+                    "Benchmark score = clip(50 + 15 × robust z, 0, 100); z is centered on the median with a 1.4826×MAD scale (falling back to IQR/std when degenerate), clipped at ±3"
+                }
+            };
+            let missing = match settings.missing_strategy {
+                MissingStrategy::Renormalize => "missing entries are excluded from the denominator and scores renormalize over covered weight",
+                MissingStrategy::Zero => "missing entries count as 0 across all weight",
+                MissingStrategy::Fixed => "missing entries count as a fixed score across all weight",
+                MissingStrategy::Exclude => "only models covering every benchmark qualify",
+                MissingStrategy::Bayes => {
+                    "missing entries shrink toward the panel median baseline under empirical Bayes, with a separate sparse-coverage penalty"
+                }
+            };
+            format!("{scoring}; {missing}")
         }
-    };
-    let missing = match settings.missing_strategy {
-        MissingStrategy::Renormalize => "缺失项不计入分母，按已覆盖权重折算",
-        MissingStrategy::Zero => "缺失项按 0 分计入全部权重",
-        MissingStrategy::Fixed => "缺失项按固定分计入全部权重",
-        MissingStrategy::Exclude => "仅完整覆盖全部榜单的模型入榜",
-        MissingStrategy::Bayes => "缺失项按经验贝叶斯向全榜中位基线收缩，低覆盖另计二次惩罚",
-    };
-    format!("{scoring}；{missing}")
+    }
 }
 
 fn formula_text(settings: &AnalysisSettings) -> String {
-    match settings.missing_strategy {
-        MissingStrategy::Renormalize => "Σ（单榜得分 × 权重）÷ 已覆盖权重".to_string(),
-        MissingStrategy::Zero => "Σ（单榜得分 × 权重）÷ 总权重".to_string(),
-        MissingStrategy::Fixed => format!(
-            "（Σ（单榜得分 × 权重）+ 缺失权重 × {:.0}）÷ 总权重",
-            settings.missing_score.clamp(0.0, 100.0)
-        ),
-        MissingStrategy::Exclude => "Σ（单榜得分 × 权重）÷ 总权重（仅完整覆盖）".to_string(),
-        MissingStrategy::Bayes => format!(
-            "（Σ（单榜得分 × 权重）+ {:.0} × 中位基准）÷（已覆盖权重 + {:.0}）− 稀疏惩罚（上限 {:.0} 分）",
-            settings.bayes_prior_weight.clamp(0.0, 100.0),
-            settings.bayes_prior_weight.clamp(0.0, 100.0),
-            settings.bayes_penalty_max.clamp(0.0, 100.0)
-        ),
+    formula_text_locale(settings, crate::i18n::Locale::Zh)
+}
+
+pub(crate) fn formula_text_locale(settings: &AnalysisSettings, locale: crate::i18n::Locale) -> String {
+    use crate::i18n::Locale;
+    match locale {
+        Locale::Zh => match settings.missing_strategy {
+            MissingStrategy::Renormalize => "Σ（单榜得分 × 权重）÷ 已覆盖权重".to_string(),
+            MissingStrategy::Zero => "Σ（单榜得分 × 权重）÷ 总权重".to_string(),
+            MissingStrategy::Fixed => format!(
+                "（Σ（单榜得分 × 权重）+ 缺失权重 × {:.0}）÷ 总权重",
+                settings.missing_score.clamp(0.0, 100.0)
+            ),
+            MissingStrategy::Exclude => "Σ（单榜得分 × 权重）÷ 总权重（仅完整覆盖）".to_string(),
+            MissingStrategy::Bayes => format!(
+                "（Σ（单榜得分 × 权重）+ {:.0} × 中位基准）÷（已覆盖权重 + {:.0}）− 稀疏惩罚（上限 {:.0} 分）",
+                settings.bayes_prior_weight.clamp(0.0, 100.0),
+                settings.bayes_prior_weight.clamp(0.0, 100.0),
+                settings.bayes_penalty_max.clamp(0.0, 100.0)
+            ),
+        },
+        Locale::En => match settings.missing_strategy {
+            MissingStrategy::Renormalize => "Σ (benchmark score × weight) ÷ covered weight".to_string(),
+            MissingStrategy::Zero => "Σ (benchmark score × weight) ÷ total weight".to_string(),
+            MissingStrategy::Fixed => format!(
+                "(Σ (benchmark score × weight) + missing weight × {:.0}) ÷ total weight",
+                settings.missing_score.clamp(0.0, 100.0)
+            ),
+            MissingStrategy::Exclude => {
+                "Σ (benchmark score × weight) ÷ total weight (full coverage only)".to_string()
+            }
+            MissingStrategy::Bayes => format!(
+                "(Σ (benchmark score × weight) + {:.0} × median baseline) ÷ (covered weight + {:.0}) − sparse penalty (cap {:.0} pts)",
+                settings.bayes_prior_weight.clamp(0.0, 100.0),
+                settings.bayes_prior_weight.clamp(0.0, 100.0),
+                settings.bayes_penalty_max.clamp(0.0, 100.0)
+            ),
+        },
     }
 }
 
 fn effective_notes(cfg: &AnalysisConfig, settings: &AnalysisSettings) -> Vec<String> {
+    effective_notes_locale(cfg, settings, crate::i18n::Locale::Zh)
+}
+
+pub(crate) fn effective_notes_locale(
+    cfg: &AnalysisConfig,
+    settings: &AnalysisSettings,
+    locale: crate::i18n::Locale,
+) -> Vec<String> {
+    use crate::i18n::Locale;
     let mut notes = Vec::new();
-    let missing_note = match settings.missing_strategy {
-        MissingStrategy::Renormalize => {
-            "缺失项处理：不补分，也不计入分母；达到覆盖门槛的模型按已覆盖权重折算。".to_string()
+    match locale {
+        Locale::Zh => {
+            let missing_note = match settings.missing_strategy {
+                MissingStrategy::Renormalize => {
+                    "缺失项处理：不补分，也不计入分母；达到覆盖门槛的模型按已覆盖权重折算。".to_string()
+                }
+                MissingStrategy::Zero => {
+                    "缺失项处理：按 0 分计入全部权重，缺榜会直接拉低综合得分。".to_string()
+                }
+                MissingStrategy::Fixed => format!(
+                    "缺失项处理：按 {:.0} 分计入全部权重。",
+                    settings.missing_score.clamp(0.0, 100.0)
+                ),
+                MissingStrategy::Exclude => {
+                    "缺失项处理：只允许完整覆盖全部精选榜单的模型进入总排行榜。".to_string()
+                }
+                MissingStrategy::Bayes => format!(
+                    "缺失项处理：经验贝叶斯按先验权重 {:.0} 向全榜中位基线收缩；覆盖率低于 {:.0}% 时按上限 {:.0} 分施加二次惩罚。",
+                    settings.bayes_prior_weight.clamp(0.0, 100.0),
+                    settings.bayes_conf_threshold.clamp(1.0, 100.0),
+                    settings.bayes_penalty_max.clamp(0.0, 100.0)
+                ),
+            };
+            notes.push(missing_note);
+            if settings.scoring == AnalysisScoring::Robust {
+                notes.push(
+                    "稳健标准分：每张榜以全体上榜模型的中位数为中心，用 1.4826×MAD 衡量离散程度，单榜截断在 ±3 个稳健标准差，高分不再因离群值被放大。"
+                        .to_string(),
+                );
+            }
+            if settings.tie_tolerance > 1e-9 {
+                let ordering = if settings.dominance_tiebreak {
+                    "同档内，在双方共同参加的榜单上每一项都更高的模型优先，其后按综合分、覆盖与共同榜单净胜排序。"
+                } else {
+                    "同档内按综合分、覆盖与名称稳定排序。"
+                };
+                notes.push(format!(
+                    "同档容差 {:.1} 分：综合分相差不到 {:.1} 分视为同档。{}",
+                    settings.tie_tolerance, settings.tie_tolerance, ordering
+                ));
+            }
+            notes.extend(cfg.notes.iter().cloned());
         }
-        MissingStrategy::Zero => {
-            "缺失项处理：按 0 分计入全部权重，缺榜会直接拉低综合得分。".to_string()
+        Locale::En => {
+            let missing_note = match settings.missing_strategy {
+                MissingStrategy::Renormalize => {
+                    "Missing-score handling: no imputation and no denominator penalty; qualifying models are renormalized over covered weight."
+                        .to_string()
+                }
+                MissingStrategy::Zero => {
+                    "Missing-score handling: missing entries count as 0 across all weight, directly lowering the composite."
+                        .to_string()
+                }
+                MissingStrategy::Fixed => format!(
+                    "Missing-score handling: missing entries count as {:.0} across all weight.",
+                    settings.missing_score.clamp(0.0, 100.0)
+                ),
+                MissingStrategy::Exclude => {
+                    "Missing-score handling: only models covering every selected benchmark enter the overall leaderboard."
+                        .to_string()
+                }
+                MissingStrategy::Bayes => format!(
+                    "Missing-score handling: empirical Bayes shrinks missing entries toward the panel median baseline with prior weight {:.0}; below {:.0}% coverage a quadratic penalty applies up to {:.0} points.",
+                    settings.bayes_prior_weight.clamp(0.0, 100.0),
+                    settings.bayes_conf_threshold.clamp(1.0, 100.0),
+                    settings.bayes_penalty_max.clamp(0.0, 100.0)
+                ),
+            };
+            notes.push(missing_note);
+            if settings.scoring == AnalysisScoring::Robust {
+                notes.push(
+                    "Robust standard score: each benchmark is centered on the median of all ranked models with 1.4826×MAD as the scale, and clipped at ±3 robust sigmas so high scores are no longer inflated by outliers."
+                        .to_string(),
+                );
+            }
+            if settings.tie_tolerance > 1e-9 {
+                let ordering = if settings.dominance_tiebreak {
+                    "Within a tier, models strictly higher on every benchmark both models took rank first, then by composite score, coverage and shared-benchmark pair balance."
+                } else {
+                    "Within a tier, models sort stably by composite score, coverage and name."
+                };
+                notes.push(format!(
+                    "Tie tolerance {:.1} points: composite scores within {:.1} points share a tier. {}",
+                    settings.tie_tolerance, settings.tie_tolerance, ordering
+                ));
+            }
+            // Config-level English notes are appended by `i18n::localize_analysis_payload`.
         }
-        MissingStrategy::Fixed => format!(
-            "缺失项处理：按 {:.0} 分计入全部权重。",
-            settings.missing_score.clamp(0.0, 100.0)
-        ),
-        MissingStrategy::Exclude => {
-            "缺失项处理：只允许完整覆盖全部精选榜单的模型进入总排行榜。".to_string()
-        }
-        MissingStrategy::Bayes => format!(
-            "缺失项处理：经验贝叶斯按先验权重 {:.0} 向全榜中位基线收缩；覆盖率低于 {:.0}% 时按上限 {:.0} 分施加二次惩罚。",
-            settings.bayes_prior_weight.clamp(0.0, 100.0),
-            settings.bayes_conf_threshold.clamp(1.0, 100.0),
-            settings.bayes_penalty_max.clamp(0.0, 100.0)
-        ),
-    };
-    notes.push(missing_note);
-    if settings.scoring == AnalysisScoring::Robust {
-        notes.push(
-            "稳健标准分：每张榜以全体上榜模型的中位数为中心，用 1.4826×MAD 衡量离散程度，单榜截断在 ±3 个稳健标准差，高分不再因离群值被放大。"
-                .to_string(),
-        );
     }
-    if settings.tie_tolerance > 1e-9 {
-        let ordering = if settings.dominance_tiebreak {
-            "同档内，在双方共同参加的榜单上每一项都更高的模型优先，其后按综合分、覆盖与共同榜单净胜排序。"
-        } else {
-            "同档内按综合分、覆盖与名称稳定排序。"
-        };
-        notes.push(format!(
-            "同档容差 {:.1} 分：综合分相差不到 {:.1} 分视为同档。{}",
-            settings.tie_tolerance, settings.tie_tolerance, ordering
-        ));
-    }
-    notes.extend(cfg.notes.iter().cloned());
     notes
 }
 
@@ -871,6 +983,7 @@ mod tests {
                 ],
             },
             sources: vec![],
+            en: Default::default(),
         }
     }
 

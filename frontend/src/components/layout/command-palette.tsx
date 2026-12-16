@@ -13,11 +13,12 @@ import {
 } from '@/components/ui/command'
 import { ModelAvatar } from '@/components/shared/model-avatar'
 import { resolveIcon } from '@/config/icons'
-import { NAV_SECTIONS } from '@/config/navigation'
+import { localizedNav } from '@/config/navigation'
 import { api } from '@/lib/api'
 import { useApp } from '@/lib/app-context'
 import { findCategory } from '@/lib/categories'
 import { formatScore, timeAgo } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 import { useApiData } from '@/hooks/use-api'
 import type { BenchmarksPayload, ModelsPayload } from '@/lib/types'
 
@@ -30,6 +31,7 @@ export function CommandPalette({
 }) {
   const navigate = useNavigate()
   const { meta, syncing, syncAll } = useApp()
+  const { t, locale } = useI18n()
   const [opened, setOpened] = useState(false)
   useEffect(() => {
     if (open) setOpened(true)
@@ -49,17 +51,17 @@ export function CommandPalette({
     action()
   }
 
-  const navItems = NAV_SECTIONS.flatMap((section) => section.items)
+  const navItems = localizedNav(locale).flatMap((section) => section.items)
   const benchmarks = benchData?.benchmarks ?? []
   const models = modelsData?.models ?? []
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
-      <CommandInput placeholder="搜索页面、榜单或模型…" />
+      <CommandInput placeholder={t('搜索页面、榜单或模型…', 'Search pages, leaderboards or models…')} />
       <CommandList>
-        <CommandEmpty>没有找到匹配项，换一个关键词试试。</CommandEmpty>
+        <CommandEmpty>{t('没有找到匹配项，换一个关键词试试。', 'No matches. Try another keyword.')}</CommandEmpty>
 
-        <CommandGroup heading="页面">
+        <CommandGroup heading={t('页面', 'Pages')}>
           {navItems.map((item) => {
             const Icon = resolveIcon(item.icon)
             return (
@@ -79,9 +81,9 @@ export function CommandPalette({
 
         <CommandSeparator />
 
-        <CommandGroup heading="操作">
+        <CommandGroup heading={t('操作', 'Actions')}>
           <CommandItem
-            value="立即抓取全部数据源 同步 刷新 sync"
+            value="立即抓取全部数据源 同步 刷新 sync sync all sources now refresh"
             disabled={syncing}
             onSelect={() =>
               run(() => {
@@ -90,7 +92,9 @@ export function CommandPalette({
             }
           >
             <RefreshCw className={syncing ? 'animate-spin' : undefined} />
-            <span className="font-medium">{syncing ? '正在抓取中…' : '立即抓取全部数据源'}</span>
+            <span className="font-medium">
+              {syncing ? t('正在抓取中…', 'Syncing…') : t('立即抓取全部数据源', 'Sync all sources now')}
+            </span>
             <CommandShortcut>SYNC</CommandShortcut>
           </CommandItem>
         </CommandGroup>
@@ -98,7 +102,7 @@ export function CommandPalette({
         {benchmarks.length > 0 && (
           <>
             <CommandSeparator />
-            <CommandGroup heading={`榜单 · ${benchmarks.length}`}>
+            <CommandGroup heading={t(`榜单 · ${benchmarks.length}`, `Leaderboards · ${benchmarks.length}`)}>
               {benchmarks.map((benchmark) => {
                 const category = findCategory(meta, benchmark.category)
                 const Icon = resolveIcon(category.icon)
@@ -121,8 +125,10 @@ export function CommandPalette({
                     <div className="min-w-0 flex-1">
                       <div className="truncate font-medium">{benchmark.name}</div>
                       <div className="truncate text-[11px] font-normal text-muted-foreground">
-                        {benchmark.publisher} · {benchmark.row_count} 条成绩
-                        {benchmark.updated_at ? ` · 更新于 ${benchmark.updated_at}` : ''}
+                        {benchmark.publisher} · {t(`${benchmark.row_count} 条成绩`, `${benchmark.row_count} scores`)}
+                        {benchmark.updated_at
+                          ? t(` · 更新于 ${benchmark.updated_at}`, ` · updated ${benchmark.updated_at}`)
+                          : ''}
                       </div>
                     </div>
                     {top && (
@@ -140,7 +146,7 @@ export function CommandPalette({
         {models.length > 0 && (
           <>
             <CommandSeparator />
-            <CommandGroup heading={`模型 · ${models.length}`}>
+            <CommandGroup heading={t(`模型 · ${models.length}`, `Models · ${models.length}`)}>
               {models.map((model) => (
                 <CommandItem
                   key={model.id}
@@ -151,11 +157,14 @@ export function CommandPalette({
                   <div className="min-w-0 flex-1">
                     <div className="truncate font-medium">{model.name}</div>
                     <div className="truncate text-[11px] font-normal text-muted-foreground">
-                      {model.organization ?? '未知机构'} · {model.coverage} 个榜单
+                      {model.organization ?? t('未知机构', 'Unknown lab')} ·{' '}
+                      {t(`${model.coverage} 个榜单`, `${model.coverage} benchmarks`)}
                     </div>
                   </div>
                   {model.is_open === true && (
-                    <span className="rounded-full bg-positive/12 px-2 py-0.5 text-[10px] font-medium text-positive">开源</span>
+                    <span className="rounded-full bg-positive/12 px-2 py-0.5 text-[10px] font-medium text-positive">
+                      {t('开源', 'Open')}
+                    </span>
                   )}
                 </CommandItem>
               ))}
@@ -166,17 +175,22 @@ export function CommandPalette({
       <div className="flex items-center justify-between gap-2 border-t border-border/70 px-4 py-2 text-[10.5px] text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <CornerDownLeft className="size-3" />
-          选择
+          {t('选择', 'Select')}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Database className="size-3" />
-          {benchmarks.length ? `${benchmarks.length} 个榜单已索引` : '加载索引中…'}
-          {benchmarks.length > 0 && models.length > 0 && ` · ${models.length} 个模型`}
-          {benchData?.generated_at && ` · 快照 ${timeAgo(benchData.generated_at)}`}
+          {benchmarks.length
+            ? t(`${benchmarks.length} 个榜单已索引`, `${benchmarks.length} leaderboards indexed`)
+            : t('加载索引中…', 'Loading index…')}
+          {benchmarks.length > 0 &&
+            models.length > 0 &&
+            t(` · ${models.length} 个模型`, ` · ${models.length} models`)}
+          {benchData?.generated_at &&
+            t(` · 快照 ${timeAgo(benchData.generated_at)}`, ` · snapshot ${timeAgo(benchData.generated_at)}`)}
         </span>
         <span className="inline-flex items-center gap-1.5">
           <Trophy className="size-3" />
-          ESC 关闭
+          {t('ESC 关闭', 'ESC to close')}
         </span>
       </div>
     </CommandDialog>

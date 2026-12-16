@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { InfoHint } from '@/components/shared/info-hint'
+import { tr } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 interface PageHeaderProps {
@@ -22,7 +23,7 @@ export function PageHeader({ eyebrow, title, info, actions, className }: PageHea
           <h1 className="text-[30px] leading-[1.08] font-semibold tracking-[-0.04em] text-foreground sm:text-[38px]">
             {title}
           </h1>
-          {info && <InfoHint label={`${title}说明`}>{info}</InfoHint>}
+          {info && <InfoHint label={tr(`${title}说明`, `${title} details`)}>{info}</InfoHint>}
         </div>
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2.5">{actions}</div>}

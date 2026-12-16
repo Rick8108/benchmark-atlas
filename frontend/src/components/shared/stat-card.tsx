@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { InfoHint } from '@/components/shared/info-hint'
+import { tr } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 interface StatCardProps {
@@ -48,7 +49,7 @@ export function StatCard({
       <div className="relative flex items-center justify-between gap-3">
         <span className="flex min-w-0 items-center gap-1">
           <span className={cn('eyebrow', ink && 'text-white/50')}>{label}</span>
-          {hint && <InfoHint tone={tone} size="sm" label={`${label}说明`}>{hint}</InfoHint>}
+          {hint && <InfoHint tone={tone} size="sm" label={tr(`${label} 说明`, `${label} details`)}>{hint}</InfoHint>}
         </span>
         <span
           className={cn(

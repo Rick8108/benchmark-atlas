@@ -7,10 +7,12 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useApp } from '@/lib/app-context'
 import { formatScore } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 import type { ModelProfile } from '@/lib/types'
 
 export function SpotlightPanel({ models }: { models: ModelProfile[] }) {
   const { meta } = useApp()
+  const { t } = useI18n()
   const [selectedId, setSelectedId] = useState(models[0]?.id ?? '')
 
   useEffect(() => {
@@ -51,9 +53,14 @@ export function SpotlightPanel({ models }: { models: ModelProfile[] }) {
           <div className="mt-1.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-1.5">
               <h2 className="text-[20px] leading-tight font-semibold tracking-[-0.03em] text-white sm:text-[21px]">
-                焦点模型
+                {t('焦点模型', 'Spotlight Models')}
               </h2>
-              <InfoHint tone="ink">跨榜单对齐后的模型档案，优先展示近期最受关注的新版本。</InfoHint>
+              <InfoHint tone="ink">
+                {t(
+                  '跨榜单对齐后的模型档案，优先展示近期最受关注的新版本。',
+                  'Cross-benchmark model profiles, highlighting the newest releases drawing attention.',
+                )}
+              </InfoHint>
             </div>
             <Select value={selected.id} onValueChange={setSelectedId}>
               <SelectTrigger
@@ -78,17 +85,17 @@ export function SpotlightPanel({ models }: { models: ModelProfile[] }) {
                 {selected.name}
               </h3>
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                <span className="text-[12px] text-white/60">{selected.organization ?? '未知机构'}</span>
+                <span className="text-[12px] text-white/60">{selected.organization ?? t('未知机构', 'Unknown lab')}</span>
                 <span className="text-white/25">·</span>
                 {selected.is_open === true ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-2 py-0.5 text-[10.5px] font-medium text-emerald-200">
                     <Unlock className="size-2.5" />
-                    开放权重
+                    {t('开放权重', 'Open weights')}
                   </span>
                 ) : selected.is_open === false ? (
                   <span className="inline-flex items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] px-2 py-0.5 text-[10.5px] font-medium text-white/65">
                     <Lock className="size-2.5" />
-                    闭源
+                    {t('闭源', 'Closed')}
                   </span>
                 ) : null}
                 {selected.release_date && (
@@ -101,8 +108,13 @@ export function SpotlightPanel({ models }: { models: ModelProfile[] }) {
           <div className="mt-6 grid grid-cols-3 divide-x divide-white/10 rounded-[18px] border border-white/10 bg-white/[0.045] py-3.5 backdrop-blur-sm">
             <div className="px-3">
               <p className="flex items-center gap-1 font-mono text-[9.5px] tracking-[0.14em] text-white/45 uppercase">
-                相对强度
-                <InfoHint tone="ink" size="sm">以各榜榜首为 100 归一后的平均相对分。</InfoHint>
+                {t('相对强度', 'Relative Strength')}
+                <InfoHint tone="ink" size="sm">
+                  {t(
+                    '以各榜榜首为 100 归一后的平均相对分。',
+                    'Mean normalized score with each benchmark leader set to 100.',
+                  )}
+                </InfoHint>
               </p>
               <p className="tnum mt-2 text-[24px] leading-none font-semibold tracking-[-0.04em] text-white">
                 {selected.normalized_index.toFixed(1)}
@@ -110,8 +122,13 @@ export function SpotlightPanel({ models }: { models: ModelProfile[] }) {
             </div>
             <div className="px-3">
               <p className="flex items-center gap-1 font-mono text-[9.5px] tracking-[0.14em] text-white/45 uppercase">
-                覆盖榜单
-                <InfoHint tone="ink" size="sm">来自 {selected.sources.length} 个来源的榜单覆盖数。</InfoHint>
+                {t('覆盖榜单', 'Coverage')}
+                <InfoHint tone="ink" size="sm">
+                  {t(
+                    `来自 ${selected.sources.length} 个来源的榜单覆盖数。`,
+                    `Benchmarks covered across ${selected.sources.length} sources.`,
+                  )}
+                </InfoHint>
               </p>
               <p className="tnum mt-2 text-[24px] leading-none font-semibold tracking-[-0.04em] text-white">
                 {selected.coverage}
@@ -119,8 +136,10 @@ export function SpotlightPanel({ models }: { models: ModelProfile[] }) {
             </div>
             <div className="px-3">
               <p className="flex items-center gap-1 font-mono text-[9.5px] tracking-[0.14em] text-white/45 uppercase">
-                最佳名次
-                <InfoHint tone="ink" size="sm">在任一收录榜单中的最高排名。</InfoHint>
+                {t('最佳名次', 'Best Rank')}
+                <InfoHint tone="ink" size="sm">
+                  {t('在任一收录榜单中的最高排名。', 'Highest rank on any covered leaderboard.')}
+                </InfoHint>
               </p>
               <p className="tnum mt-2 text-[24px] leading-none font-semibold tracking-[-0.04em] text-white">
                 #{selected.best_rank}
@@ -131,7 +150,9 @@ export function SpotlightPanel({ models }: { models: ModelProfile[] }) {
 
         {/* Right column on xl, lower block on 2xl */}
         <div className="relative min-w-0 2xl:mt-5">
-          <p className="font-mono text-[9.5px] tracking-[0.14em] text-white/45 uppercase">跨榜成绩 · Top 5</p>
+          <p className="font-mono text-[9.5px] tracking-[0.14em] text-white/45 uppercase">
+            {t('跨榜成绩 · Top 5', 'Cross-benchmark · Top 5')}
+          </p>
           <div className="mt-2 space-y-0.5">
             {visibleScores.map((score) => (
               <Link
@@ -158,14 +179,14 @@ export function SpotlightPanel({ models }: { models: ModelProfile[] }) {
       <div className="relative mt-6 flex items-center gap-2 pt-1">
         <Button variant="ink-solid" size="sm" asChild className="flex-1">
           <Link to={`/models/${encodeURIComponent(selected.id)}`}>
-            完整档案
+            {t('完整档案', 'Full profile')}
             <ArrowUpRight />
           </Link>
         </Button>
         <Button variant="ink" size="sm" asChild className="flex-1">
           <Link to={compareHref}>
             <GitCompareArrows />
-            加入对比
+            {t('加入对比', 'Compare')}
           </Link>
         </Button>
       </div>

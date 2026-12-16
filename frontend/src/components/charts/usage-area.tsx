@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/chart'
 import type { UsagePoint } from '@/lib/types'
 import { formatCompactZh } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 
 interface UsageAreaProps {
   series: UsagePoint[]
@@ -21,7 +22,7 @@ export function UsageArea({ series, color, metric = 'tokens', height = 168, tick
   const gradientId = React.useId().replace(/:/g, '')
   const config: ChartConfig = {
     [metric]: {
-      label: metric === 'tokens' ? '每日 Token' : '每日活跃用户',
+      label: metric === 'tokens' ? tr('每日 Token', 'Daily tokens') : tr('每日活跃用户', 'Daily active users'),
       color,
     },
   }

@@ -4,16 +4,18 @@ import { SectionHeading } from '@/components/shared/section-heading'
 import { Badge } from '@/components/ui/badge'
 import { resolveIcon } from '@/config/icons'
 import { formatInt, formatScore, trimDecimal } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 import type { AnalysisPayload } from '@/lib/types'
 
 export function BenchmarkGuide({ analysis }: { analysis: AnalysisPayload }) {
+  const { t } = useI18n()
   if (analysis.benchmarks.length === 0) return null
 
   return (
     <section className="surface-raised col-span-12 min-w-0 rounded-[28px] p-5 sm:p-6">
       <SectionHeading
         eyebrow="Benchmark Guide"
-        title="这些榜分别在测什么"
+        title={t('这些榜分别在测什么', 'What Each Benchmark Measures')}
       />
 
       <div className="mt-5 grid gap-3.5 lg:grid-cols-2 2xl:grid-cols-3">
@@ -54,7 +56,9 @@ export function BenchmarkGuide({ analysis }: { analysis: AnalysisPayload }) {
               </p>
 
               <div className="mt-3.5 rounded-[14px] bg-card/65 px-3.5 py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]">
-                <p className="eyebrow text-[9px]">为什么占 {trimDecimal(benchmark.weight_pct, 1)}%</p>
+                <p className="eyebrow text-[9px]">
+                  {t(`为什么占 ${trimDecimal(benchmark.weight_pct, 1)}%`, `Why ${trimDecimal(benchmark.weight_pct, 1)}%`)}
+                </p>
                 <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted-foreground">
                   {benchmark.rationale}
                 </p>
@@ -64,7 +68,7 @@ export function BenchmarkGuide({ analysis }: { analysis: AnalysisPayload }) {
                 <div className="min-w-0 text-[11px] leading-snug">
                   {benchmark.top_model ? (
                     <>
-                      <span className="text-muted-foreground">当前领先 </span>
+                      <span className="text-muted-foreground">{t('当前领先 ', 'Current leader ')}</span>
                       <Link
                         to={`/models/${encodeURIComponent(benchmark.top_model.model_id)}`}
                         className="font-medium text-foreground decoration-foreground/30 underline-offset-4 hover:underline"
@@ -77,7 +81,7 @@ export function BenchmarkGuide({ analysis }: { analysis: AnalysisPayload }) {
                       </span>
                     </>
                   ) : (
-                    <span className="text-muted-foreground">暂无上榜成绩</span>
+                    <span className="text-muted-foreground">{t('暂无上榜成绩', 'No ranked scores yet')}</span>
                   )}
                 </div>
 
@@ -86,15 +90,18 @@ export function BenchmarkGuide({ analysis }: { analysis: AnalysisPayload }) {
                     to={`/leaderboards?benchmark=${encodeURIComponent(benchmark.id)}`}
                     className="inline-flex items-center gap-1 text-[11px] font-medium text-foreground underline-offset-4 hover:underline"
                   >
-                    查看榜单
+                    {t('查看榜单', 'View leaderboard')}
                     <ArrowUpRight className="size-3" />
                   </Link>
                   <a
                     href={benchmark.homepage}
                     target="_blank"
                     rel="noreferrer"
-                    aria-label={`访问 ${benchmark.publisher} 的 ${benchmark.name} 原始页面`}
-                    title={`${benchmark.source_name} · 原始来源`}
+                    aria-label={t(
+                      `访问 ${benchmark.publisher} 的 ${benchmark.name} 原始页面`,
+                      `Open the original ${benchmark.name} page by ${benchmark.publisher}`,
+                    )}
+                    title={t(`${benchmark.source_name} · 原始来源`, `${benchmark.source_name} · original source`)}
                     className="inline-flex size-6 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground"
                   >
                     <ExternalLink className="size-3.5" />
@@ -103,8 +110,12 @@ export function BenchmarkGuide({ analysis }: { analysis: AnalysisPayload }) {
               </div>
 
               <p className="mt-2 text-[10px] text-muted-foreground/75">
-                {benchmark.source_name} · {formatInt(benchmark.row_count)} 条成绩 ·{' '}
-                {formatInt(benchmark.covered_models)} 个模型有记录
+                {benchmark.source_name} ·{' '}
+                {t(`${formatInt(benchmark.row_count)} 条成绩`, `${formatInt(benchmark.row_count)} scores`)} ·{' '}
+                {t(
+                  `${formatInt(benchmark.covered_models)} 个模型有记录`,
+                  `${formatInt(benchmark.covered_models)} models covered`,
+                )}
               </p>
             </article>
           )

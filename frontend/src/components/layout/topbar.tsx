@@ -4,10 +4,12 @@ import { getCurrentWindow } from '@tauri-apps/api/window'
 import { Copy, Menu, Minus, Search, Square, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SyncAllButton } from '@/components/shared/sync-button'
+import { LocaleMenu } from '@/components/layout/locale-toggle'
 import { ThemeMenu } from '@/components/layout/theme-toggle'
-import { PAGE_COPY } from '@/config/navigation'
+import { getPageCopy } from '@/config/navigation'
 import { useApp } from '@/lib/app-context'
 import { timeAgo } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 function hasDesktopShell(): boolean {
@@ -15,6 +17,7 @@ function hasDesktopShell(): boolean {
 }
 
 function DesktopWindowControls() {
+  const { t } = useI18n()
   const desktopShell = hasDesktopShell()
   const [maximized, setMaximized] = useState(false)
 
@@ -55,8 +58,8 @@ function DesktopWindowControls() {
         size="icon"
         className="size-8 rounded-lg text-muted-foreground"
         onClick={() => void win.minimize()}
-        aria-label="最小化窗口"
-        title="最小化"
+        aria-label={t('最小化窗口', 'Minimize window')}
+        title={t('最小化', 'Minimize')}
       >
         <Minus className="size-3.5" />
       </Button>
@@ -65,8 +68,8 @@ function DesktopWindowControls() {
         size="icon"
         className="size-8 rounded-lg text-muted-foreground"
         onClick={() => void win.toggleMaximize()}
-        aria-label={maximized ? '还原窗口' : '最大化窗口'}
-        title={maximized ? '还原' : '最大化'}
+        aria-label={maximized ? t('还原窗口', 'Restore window') : t('最大化窗口', 'Maximize window')}
+        title={maximized ? t('还原', 'Restore') : t('最大化', 'Maximize')}
       >
         {maximized ? <Copy className="size-3.5" /> : <Square className="size-3" />}
       </Button>
@@ -75,8 +78,8 @@ function DesktopWindowControls() {
         size="icon"
         className="size-8 rounded-lg text-muted-foreground hover:bg-destructive/12 hover:text-destructive"
         onClick={() => void win.close()}
-        aria-label="关闭窗口"
-        title="关闭"
+        aria-label={t('关闭窗口', 'Close window')}
+        title={t('关闭', 'Close')}
       >
         <X className="size-4" />
       </Button>
@@ -92,12 +95,13 @@ export function Topbar({
   onOpenCommand: () => void
 }) {
   const { status, syncing, meta } = useApp()
+  const { t, locale } = useI18n()
   const location = useLocation()
   const desktopShell = hasDesktopShell()
 
-  let copy = PAGE_COPY[location.pathname]
+  let copy = getPageCopy(location.pathname, locale)
   if (!copy && location.pathname.startsWith('/models/')) {
-    copy = { eyebrow: 'MODEL PROFILE', title: '模型档案', description: '' }
+    copy = { eyebrow: 'MODEL PROFILE', title: t('模型档案', 'Model Profile'), description: '' }
   }
   if (!copy) {
     copy = { eyebrow: 'ATLAS', title: meta?.app.name ?? 'Atlas', description: '' }
@@ -107,8 +111,11 @@ export function Topbar({
   const total = status?.counts.sources_total ?? 0
   const progress = status?.progress
   const statusLabel = syncing
-    ? `同步中 ${progress?.completed ?? 0}/${progress?.total ?? total}`
-    : `在线 ${online}/${total}`
+    ? t(
+        `同步中 ${progress?.completed ?? 0}/${progress?.total ?? total}`,
+        `Syncing ${progress?.completed ?? 0}/${progress?.total ?? total}`,
+      )
+    : t(`在线 ${online}/${total}`, `Online ${online}/${total}`)
 
   return (
     <header
@@ -121,7 +128,7 @@ export function Topbar({
           size="icon"
           className="size-9 rounded-xl lg:hidden"
           onClick={onOpenMenu}
-          aria-label="打开导航"
+          aria-label={t('打开导航', 'Open navigation')}
         >
           <Menu />
         </Button>
@@ -152,7 +159,11 @@ export function Topbar({
           />
           <span className="font-medium text-foreground/85">{statusLabel}</span>
           <span className="text-muted-foreground/50">·</span>
-          <span className="tnum">{status?.generated_at ? `同步于 ${timeAgo(status.generated_at)}` : '等待首次抓取'}</span>
+          <span className="tnum">
+            {status?.generated_at
+              ? t(`同步于 ${timeAgo(status.generated_at)}`, `Synced ${timeAgo(status.generated_at)}`)
+              : t('等待首次抓取', 'Awaiting first fetch')}
+          </span>
         </div>
 
         <Button
@@ -160,17 +171,18 @@ export function Topbar({
           size="icon"
           className="size-9 rounded-xl lg:hidden"
           onClick={onOpenCommand}
-          aria-label="搜索"
+          aria-label={t('搜索', 'Search')}
         >
           <Search />
         </Button>
 
         <SyncAllButton
           size="sm"
-          label="立即抓取"
-          syncingLabel="抓取中…"
+          label={t('立即抓取', 'Sync now')}
+          syncingLabel={t('抓取中…', 'Syncing…')}
           className="h-9 rounded-full px-3.5"
         />
+        <LocaleMenu />
         <ThemeMenu className="lg:hidden" />
         <DesktopWindowControls />
       </div>

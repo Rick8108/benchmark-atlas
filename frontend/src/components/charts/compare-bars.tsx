@@ -8,6 +8,7 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from '@/components/ui/chart'
+import { tr } from '@/lib/i18n'
 
 export interface CompareSeries {
   id: string
@@ -52,7 +53,9 @@ export function CompareBars({ data, series, height = 286 }: CompareBarsProps) {
           content={
             <ChartTooltipContent
               indicator="dot"
-              formatter={(value) => (value == null ? '未收录' : `${Number(value).toFixed(1)} / 100`)}
+              formatter={(value) =>
+                value == null ? tr('未收录', 'Not covered') : `${Number(value).toFixed(1)} / 100`
+              }
             />
           }
         />

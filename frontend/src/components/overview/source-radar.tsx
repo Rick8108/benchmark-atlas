@@ -3,7 +3,9 @@ import { ArrowUpRight } from 'lucide-react'
 import { SectionHeading } from '@/components/shared/section-heading'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { HEALTH_LABELS } from '@/config/labels'
+import { healthLabel } from '@/config/labels'
+import { formatInt } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import type { SourceBrief } from '@/lib/types'
 
@@ -15,16 +17,17 @@ function dotClass(status: string): string {
 }
 
 export function SourceRadar({ sources }: { sources: SourceBrief[] }) {
+  const { t, locale } = useI18n()
   const online = sources.filter((source) => source.status === 'ok' || source.status === 'syncing').length
   return (
     <section className="surface-raised col-span-12 rounded-[28px] p-5 sm:p-6 2xl:col-span-5">
       <SectionHeading
         eyebrow="Source Health"
-        title="数据源雷达"
+        title={t('数据源雷达', 'Source Radar')}
         action={
           <Button variant="ghost" size="sm" asChild>
             <Link to="/sources">
-              管理数据源
+              {t('管理数据源', 'Manage sources')}
               <ArrowUpRight />
             </Link>
           </Button>
@@ -43,8 +46,11 @@ export function SourceRadar({ sources }: { sources: SourceBrief[] }) {
               <p className="mt-0.5 truncate text-[10.5px] text-muted-foreground">
                 {source.publisher} ·{' '}
                 {source.kind === 'usage'
-                  ? `${source.rows_count} 天用量序列`
-                  : `${source.benchmarks_count} 个榜单 · ${source.rows_count.toLocaleString('zh-CN')} 行`}
+                  ? t(`${source.rows_count} 天用量序列`, `${source.rows_count}-day usage series`)
+                  : t(
+                      `${source.benchmarks_count} 个榜单 · ${formatInt(source.rows_count)} 行`,
+                      `${source.benchmarks_count} benchmarks · ${formatInt(source.rows_count)} rows`,
+                    )}
               </p>
             </div>
             <Badge
@@ -56,7 +62,7 @@ export function SourceRadar({ sources }: { sources: SourceBrief[] }) {
                 source.status === 'error' && 'bg-destructive/10 text-destructive',
               )}
             >
-              {HEALTH_LABELS[source.status] ?? source.status}
+              {healthLabel(source.status, locale)}
             </Badge>
           </Link>
         ))}

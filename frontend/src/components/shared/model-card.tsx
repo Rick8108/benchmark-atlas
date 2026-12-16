@@ -9,6 +9,7 @@ import { resolveIcon } from '@/config/icons'
 import { findCategory } from '@/lib/categories'
 import { useApp } from '@/lib/app-context'
 import { formatScore } from '@/lib/format'
+import { tr, useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import type { ModelProfile } from '@/lib/types'
 
@@ -27,6 +28,7 @@ export function ModelCard({
   onToggleCompare,
   className,
 }: ModelCardProps) {
+  useI18n()
   const { meta } = useApp()
   const topScores = [...model.scores].sort((a, b) => b.normalized - a.normalized).slice(0, 4)
 
@@ -47,7 +49,7 @@ export function ModelCard({
             {model.name}
           </Link>
           <p className="mt-1 truncate text-[12px] text-muted-foreground">
-            {model.organization ?? '未知机构'}
+            {model.organization ?? tr('未知机构', 'Unknown lab')}
             {model.release_date ? ` · ${model.release_date}` : ''}
           </p>
         </div>
@@ -60,17 +62,17 @@ export function ModelCard({
                 className="shrink-0"
                 disabled={compareDisabled && !compareSelected}
                 onClick={() => onToggleCompare(model.id)}
-                aria-label={compareSelected ? '移出对比' : '加入对比'}
+                aria-label={compareSelected ? tr('移出对比', 'Remove from compare') : tr('加入对比', 'Add to compare')}
               >
                 {compareSelected ? <Check /> : <Plus />}
               </Button>
             </TooltipTrigger>
             <TooltipContent>
               {compareSelected
-                ? '从对比清单中移除'
+                ? tr('从对比清单中移除', 'Remove from comparison')
                 : compareDisabled
-                  ? '最多同时对比 4 个模型'
-                  : '加入对比清单'}
+                  ? tr('最多同时对比 4 个模型', 'Compare up to 4 models at once')
+                  : tr('加入对比清单', 'Add to comparison')}
             </TooltipContent>
           </Tooltip>
         )}
@@ -84,23 +86,23 @@ export function ModelCard({
           </span>
         )}
         {!model.is_open && !model.country && (
-          <span className="text-[10.5px] text-muted-foreground/70">权重属性待补充</span>
+          <span className="text-[10.5px] text-muted-foreground/70">{tr('权重属性待补充', 'Weights unknown')}</span>
         )}
       </div>
 
       <div className="mt-4 grid grid-cols-3 gap-1.5">
         <div className="surface-inset rounded-[14px] px-3 py-2.5">
-          <p className="font-mono text-[9px] tracking-[0.12em] text-muted-foreground uppercase">强度</p>
+          <p className="font-mono text-[9px] tracking-[0.12em] text-muted-foreground uppercase">{tr('强度', 'Index')}</p>
           <p className="tnum mt-1 text-[17px] leading-none font-semibold tracking-[-0.035em]">
             {model.normalized_index.toFixed(1)}
           </p>
         </div>
         <div className="surface-inset rounded-[14px] px-3 py-2.5">
-          <p className="font-mono text-[9px] tracking-[0.12em] text-muted-foreground uppercase">覆盖</p>
+          <p className="font-mono text-[9px] tracking-[0.12em] text-muted-foreground uppercase">{tr('覆盖', 'Coverage')}</p>
           <p className="tnum mt-1 text-[17px] leading-none font-semibold tracking-[-0.035em]">{model.coverage}</p>
         </div>
         <div className="surface-inset rounded-[14px] px-3 py-2.5">
-          <p className="font-mono text-[9px] tracking-[0.12em] text-muted-foreground uppercase">最佳</p>
+          <p className="font-mono text-[9px] tracking-[0.12em] text-muted-foreground uppercase">{tr('最佳', 'Best')}</p>
           <p className="tnum mt-1 text-[17px] leading-none font-semibold tracking-[-0.035em]">#{model.best_rank}</p>
         </div>
       </div>
@@ -134,11 +136,11 @@ export function ModelCard({
 
       <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/60 pt-3.5">
         <span className="truncate text-[11px] text-muted-foreground">
-          {model.scores.length} 项成绩 · {model.sources.length} 个来源
+          {tr(`${model.scores.length} 项成绩 · ${model.sources.length} 个来源`, `${model.scores.length} scores · ${model.sources.length} sources`)}
         </span>
         <Button variant="ghost" size="sm" asChild className="h-7 px-2 text-[12px]">
           <Link to={`/models/${encodeURIComponent(model.id)}`}>
-            查看档案
+            {tr('查看档案', 'View profile')}
             <ArrowUpRight />
           </Link>
         </Button>

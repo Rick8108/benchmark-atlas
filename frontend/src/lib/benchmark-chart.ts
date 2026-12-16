@@ -1,7 +1,8 @@
 import type { BenchmarkData } from './types'
 import type { RankingItem } from '@/components/charts/ranking-bars'
-import { COST_UNIT_LABELS } from '@/config/labels'
+import { costUnitLabel } from '@/config/labels'
 import { formatDuration, formatScore, formatUsd } from './format'
+import { tr } from './i18n'
 
 export type ChartMetric = 'score' | 'cost' | 'duration'
 
@@ -14,9 +15,9 @@ export interface ChartMetricOption {
 
 export function metricOptions(categoryColor: string): ChartMetricOption[] {
   return [
-    { id: 'score', label: '得分', color: categoryColor, metricLabel: '得分' },
-    { id: 'cost', label: '成本', color: 'var(--chart-3)', metricLabel: '成本' },
-    { id: 'duration', label: '耗时', color: 'var(--chart-4)', metricLabel: '耗时' },
+    { id: 'score', label: tr('得分', 'Score'), color: categoryColor, metricLabel: tr('得分', 'Score') },
+    { id: 'cost', label: tr('成本', 'Cost'), color: 'var(--chart-3)', metricLabel: tr('成本', 'Cost') },
+    { id: 'duration', label: tr('耗时', 'Latency'), color: 'var(--chart-4)', metricLabel: tr('耗时', 'Latency') },
   ]
 }
 
@@ -61,7 +62,7 @@ export function buildRankingItems(
         }
       })
   } else if (metric === 'cost') {
-    metricLabel = '成本'
+    metricLabel = tr('成本', 'Cost')
     color = 'var(--chart-3)'
     items = data.rows
       .filter((row) => row.cost_usd != null && row.cost_usd > 0)
@@ -72,10 +73,10 @@ export function buildRankingItems(
         rank: row.rank,
         value: row.cost_usd as number,
         display: formatUsd(row.cost_usd),
-        detail: `${COST_UNIT_LABELS[row.cost_unit ?? ''] ?? '成本'} · 原榜第 ${row.rank} 名`,
+        detail: `${costUnitLabel(row.cost_unit ?? '') || tr('成本', 'Cost')} · ${tr(`原榜第 ${row.rank} 名`, `#${row.rank} on source leaderboard`)}`,
       }))
   } else {
-    metricLabel = '耗时'
+    metricLabel = tr('耗时', 'Latency')
     color = 'var(--chart-4)'
     items = data.rows
       .filter((row) => row.duration_seconds != null && row.duration_seconds > 0)
@@ -86,7 +87,9 @@ export function buildRankingItems(
         rank: row.rank,
         value: row.duration_seconds as number,
         display: formatDuration(row.duration_seconds),
-        detail: row.harness ? `Harness · ${row.harness}` : `原榜第 ${row.rank} 名`,
+        detail: row.harness
+          ? `Harness · ${row.harness}`
+          : tr(`原榜第 ${row.rank} 名`, `#${row.rank} on source leaderboard`),
       }))
   }
   return { items, metricLabel, color, categoryColor }

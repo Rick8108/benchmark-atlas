@@ -6,10 +6,12 @@ import { api } from '@/lib/api'
 import { useApiData } from '@/hooks/use-api'
 import { useApp } from '@/lib/app-context'
 import { formatMs, timeAgo } from '@/lib/format'
+import { useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 export function BootScreen() {
   const { meta, status, backendError, metaError, syncing, retryBootstrap, syncAll } = useApp()
+  const { t } = useI18n()
   const { data: sourcesData } = useApiData(api.getSources)
   const sourceNames = new Map(
     (sourcesData?.sources ?? []).map((source) => [
@@ -59,18 +61,27 @@ export function BootScreen() {
           <p className="eyebrow mt-5">Atlas · Live Aggregation</p>
           <h1 className="mt-3 text-[28px] leading-tight font-semibold tracking-[-0.04em] sm:text-[34px]">
             {backendError && !status
-              ? '暂时无法连接到观测服务'
+              ? t('暂时无法连接到观测服务', 'Unable to reach the observatory service')
               : bootFailed
-                ? '首次抓取没有全部完成'
-                : '正在建立模型能力基线'}
+                ? t('首次抓取没有全部完成', 'Initial fetch did not fully complete')
+                : t('正在建立模型能力基线', 'Building the model capability baseline')}
           </h1>
           <p className="mt-3 max-w-md text-[14px] leading-relaxed text-muted-foreground">
             {backendError && !status
-              ? 'Atlas 的 Rust 后端还没有响应。请确认服务已启动后重试。'
+              ? t(
+                  'Atlas 的 Rust 后端还没有响应。请确认服务已启动后重试。',
+                  'The Atlas Rust backend is not responding yet. Make sure the service is running, then retry.',
+                )
               : bootFailed
-                ? '部分数据源抓取失败，前端尚无可用快照。查看下方错误信息后重新抓取即可。'
+                ? t(
+                    '部分数据源抓取失败，前端尚无可用快照。查看下方错误信息后重新抓取即可。',
+                    'Some sources failed and no snapshot is available yet. Check the errors below, then fetch again.',
+                  )
                 : meta?.app.description ??
-                  '并行抓取公开榜单，统一模型身份、分数与成本。首次需要几秒钟，之后每次打开都会直接读取本地快照。'}
+                  t(
+                    '并行抓取公开榜单，统一模型身份、分数与成本。首次需要几秒钟，之后每次打开都会直接读取本地快照。',
+                    'Fetching public leaderboards in parallel and unifying model identities, scores and costs. The first run takes a few seconds; later launches read the local snapshot instantly.',
+                  )}
           </p>
         </div>
 
@@ -82,28 +93,30 @@ export function BootScreen() {
                 <div>
                   <p className="font-medium text-foreground">{backendError}</p>
                   <p className="mt-1.5">
-                    在项目根目录运行{' '}
+                    {t('在项目根目录运行 ', 'Run from the project root: ')}
                     <code className="rounded bg-foreground/[0.06] px-1.5 py-0.5 font-mono text-[11px] text-foreground">
                       cargo run --manifest-path backend/Cargo.toml
                     </code>
-                    ，或直接使用 <code className="font-mono text-[11px]">npm run dev</code> 一键启动。
+                    {t('，或直接使用 ', ', or use ')}
+                    <code className="font-mono text-[11px]">npm run dev</code>
+                    {t(' 一键启动。', ' to start everything.')}
                   </p>
                 </div>
               </div>
               <Button className="w-full" onClick={retry}>
                 <RefreshCw />
-                重新连接后端
+                {t('重新连接后端', 'Reconnect backend')}
               </Button>
             </div>
           ) : metaError && !meta ? (
             <div className="space-y-4">
               <div className="surface-inset rounded-2xl p-4 text-[12.5px] text-muted-foreground">
-                <p className="font-medium text-foreground">无法读取站点配置</p>
+                <p className="font-medium text-foreground">{t('无法读取站点配置', 'Unable to read site configuration')}</p>
                 <p className="mt-1.5">{metaError}</p>
               </div>
               <Button className="w-full" onClick={() => void retryBootstrap()}>
                 <RefreshCw />
-                重试
+                {t('重试', 'Retry')}
               </Button>
             </div>
           ) : (
@@ -113,14 +126,17 @@ export function BootScreen() {
                   <p className="eyebrow">Bootstrap progress</p>
                   <p className="mt-1.5 text-[14px] font-semibold tracking-[-0.02em]">
                     {bootFailed
-                      ? '抓取未完成'
+                      ? t('抓取未完成', 'Fetch incomplete')
                       : waiting
-                        ? '正在连接后端…'
+                        ? t('正在连接后端…', 'Connecting to backend…')
                         : finishing
-                          ? '整理模型身份与榜单…'
+                          ? t('整理模型身份与榜单…', 'Reconciling model identities and leaderboards…')
                           : completed > 0
-                            ? `已在并行抓取与整理 · ${completed}/${total}`
-                            : '任务已排队，准备抓取'}
+                            ? t(
+                                `已在并行抓取与整理 · ${completed}/${total}`,
+                                `Fetching and reconciling in parallel · ${completed}/${total}`,
+                              )
+                            : t('任务已排队，准备抓取', 'Queued and ready to fetch')}
                   </p>
                 </div>
                 <span className="tnum font-mono text-[13px] font-medium text-muted-foreground">
@@ -152,7 +168,7 @@ export function BootScreen() {
                       </span>
                       <span className="min-w-0 flex-1 truncate font-medium">{result.source_name}</span>
                       <span className="tnum shrink-0 font-mono text-[10.5px] text-muted-foreground">
-                        {ok ? formatMs(result.duration_ms) : '失败'}
+                        {ok ? formatMs(result.duration_ms) : t('失败', 'Failed')}
                       </span>
                     </div>
                   )
@@ -166,7 +182,7 @@ export function BootScreen() {
                     <span className="min-w-0 flex-1 truncate font-medium">
                       {sourceNames.get(id) ?? id}
                     </span>
-                    <span className="font-mono text-[10.5px] text-muted-foreground">抓取中</span>
+                    <span className="font-mono text-[10.5px] text-muted-foreground">{t('抓取中', 'Fetching')}</span>
                   </div>
                 ))}
               </div>
@@ -188,15 +204,22 @@ export function BootScreen() {
               {bootFailed && (
                 <Button className="mt-5 w-full" onClick={retry}>
                   <RefreshCw />
-                  重新抓取全部数据源
+                  {t('重新抓取全部数据源', 'Fetch all sources again')}
                 </Button>
               )}
 
               {!bootFailed && (
                 <div className="mt-5 flex items-center justify-between gap-3 text-[11px] text-muted-foreground">
-                  <span>{(total || status?.counts.sources_total || 0) > 0 ? `${total || status?.counts.sources_total} 个来源` : '全部来源'}并行抓取，预计 5–15 秒</span>
+                  <span>
+                    {t(
+                      `${(total || status?.counts.sources_total || 0) > 0 ? `${total || status?.counts.sources_total} 个来源` : '全部来源'}并行抓取，预计 5–15 秒`,
+                      `Fetching ${(total || status?.counts.sources_total || 0) > 0 ? `${total || status?.counts.sources_total} sources` : 'all sources'} in parallel · about 5–15s`,
+                    )}
+                  </span>
                   <span className="tnum">
-                    {status?.generated_at ? `上次基线 ${timeAgo(status.generated_at)}` : '首次启动 · 建立本地快照'}
+                    {status?.generated_at
+                      ? t(`上次基线 ${timeAgo(status.generated_at)}`, `Last baseline ${timeAgo(status.generated_at)}`)
+                      : t('首次启动 · 建立本地快照', 'First launch · building local snapshot')}
                   </span>
                 </div>
               )}
@@ -205,7 +228,8 @@ export function BootScreen() {
         </div>
 
         <p className="mt-5 text-center text-[11px] text-muted-foreground/80">
-          {meta?.app.name ?? 'Benchmark Atlas'} · 数据仅来自公开榜单与数据页
+          {meta?.app.name ?? 'Benchmark Atlas'} ·{' '}
+          {t('数据仅来自公开榜单与数据页', 'Data comes only from public leaderboards and data pages')}
         </p>
       </div>
     </div>

@@ -1,3 +1,4 @@
+import { acceptLanguage, tr } from './i18n'
 import type {
   AnalysisSettings,
   AnalysisSettingsPayload,
@@ -27,12 +28,19 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       ...init,
       headers: {
         Accept: 'application/json',
+        'Accept-Language': acceptLanguage(),
         ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
         ...(init?.headers ?? {}),
       },
     })
   } catch {
-    throw new ApiError('无法连接到 Atlas 后端，请确认 Rust 服务已启动。', 0)
+    throw new ApiError(
+      tr(
+        '无法连接到 Atlas 后端，请确认 Rust 服务已启动。',
+        'Unable to reach the Atlas backend. Make sure the Rust service is running.',
+      ),
+      0,
+    )
   }
   const text = await response.text()
   let payload: unknown = null
@@ -47,7 +55,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const message =
       payload && typeof payload === 'object' && 'error' in payload
         ? String((payload as { error: unknown }).error)
-        : `请求失败（HTTP ${response.status}）`
+        : tr(`请求失败（HTTP ${response.status}）`, `Request failed (HTTP ${response.status})`)
     throw new ApiError(message, response.status)
   }
   return payload as T

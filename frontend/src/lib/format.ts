@@ -1,7 +1,12 @@
-const numberFormatter = new Intl.NumberFormat('zh-CN')
+import { currentLocale, pick, type Locale } from './i18n'
+
+const formatters: Record<Locale, Intl.NumberFormat> = {
+  zh: new Intl.NumberFormat('zh-CN'),
+  en: new Intl.NumberFormat('en-US'),
+}
 
 export function formatInt(value: number): string {
-  return numberFormatter.format(Math.round(value))
+  return formatters[currentLocale()].format(Math.round(value))
 }
 
 export function trimDecimal(value: number, digits: number): string {
@@ -17,6 +22,7 @@ export function formatScore(score: number | null | undefined, unit: string): str
     case '%':
       return `${score.toFixed(1)}%`
     case '分':
+    case 'pts':
       return score.toFixed(2)
     case 'Elo':
       return Math.round(score).toString()
@@ -33,6 +39,7 @@ export function formatScoreNumber(score: number | null | undefined, unit: string
     case '%':
       return score.toFixed(1)
     case '分':
+    case 'pts':
       return score.toFixed(2)
     default:
       return trimDecimal(score, 2)
@@ -61,9 +68,10 @@ export function formatUsd(value: number | null | undefined): string {
   return `$${trimDecimal(abs, 4)}`
 }
 
-/** Chinese compact units for token-scale / user-scale numbers. */
-export function formatCompactZh(value: number | null | undefined, digits = 2): string {
+/** Compact scale: Chinese units (万/亿) on zh, K/M/B on en. */
+export function formatCompact(value: number | null | undefined, digits = 2, locale: Locale = currentLocale()): string {
   if (value == null || !Number.isFinite(value)) return '—'
+  if (locale === 'en') return formatCompactEn(value)
   const abs = Math.abs(value)
   const sign = value < 0 ? '−' : ''
   if (abs >= 1e16) return `${sign}${trimDecimal(abs / 1e15, 2)} 千万亿`
@@ -75,10 +83,16 @@ export function formatCompactZh(value: number | null | undefined, digits = 2): s
   return `${sign}${trimDecimal(abs, 2)}`
 }
 
+/** Backwards-compatible alias: now locale-aware. */
+export function formatCompactZh(value: number | null | undefined, digits = 2): string {
+  return formatCompact(value, digits)
+}
+
 /** Compact English scale used for token-per-task style numbers. */
 export function formatCompactEn(value: number | null | undefined): string {
   if (value == null || !Number.isFinite(value)) return '—'
   const abs = Math.abs(value)
+  if (abs >= 1e12) return `${trimDecimal(value / 1e12, 2)}T`
   if (abs >= 1e9) return `${trimDecimal(value / 1e9, 2)}B`
   if (abs >= 1e6) return `${trimDecimal(value / 1e6, 2)}M`
   if (abs >= 1e3) return `${trimDecimal(value / 1e3, 1)}K`
@@ -134,21 +148,36 @@ export function timeAgo(value: string | null | undefined): string {
   const minute = 60_000
   const hour = 60 * minute
   const day = 24 * hour
+  const en = currentLocale() === 'en'
+  if (abs < 45_000) {
+    return future ? pick('即将', 'in a moment', currentLocale()) : pick('刚刚', 'just now', currentLocale())
+  }
   let body: string
-  if (abs < 45_000) return future ? '即将' : '刚刚'
-  if (abs < hour) body = `${Math.round(abs / minute)} 分钟`
-  else if (abs < day) body = `${Math.round(abs / hour)} 小时`
-  else if (abs < 30 * day) body = `${Math.round(abs / day)} 天`
-  else return formatDate(value)
-  return future ? `${body}后` : `${body}前`
+  if (abs < hour) {
+    const n = Math.round(abs / minute)
+    body = en ? `${n} min` : `${n} 分钟`
+  } else if (abs < day) {
+    const n = Math.round(abs / hour)
+    body = en ? `${n} hr` : `${n} 小时`
+  } else if (abs < 30 * day) {
+    const n = Math.round(abs / day)
+    body = en ? `${n} d` : `${n} 天`
+  } else {
+    return formatDate(value)
+  }
+  return future
+    ? pick(`${body}后`, `in ${body}`, currentLocale())
+    : pick(`${body}前`, `${body} ago`, currentLocale())
 }
 
 export function formatMinutes(minutes: number): string {
   if (!Number.isFinite(minutes) || minutes <= 0) return '—'
-  if (minutes < 60) return `${minutes} 分钟`
+  if (minutes < 60) return pick(`${minutes} 分钟`, `${minutes} min`, currentLocale())
   const h = Math.floor(minutes / 60)
   const m = Math.round(minutes % 60)
-  return m > 0 ? `${h} 小时 ${m} 分钟` : `${h} 小时`
+  return m > 0
+    ? pick(`${h} 小时 ${m} 分钟`, `${h} h ${m} min`, currentLocale())
+    : pick(`${h} 小时`, `${h} h`, currentLocale())
 }
 
 export function formatRank(rank: number): string {

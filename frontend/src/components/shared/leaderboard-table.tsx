@@ -5,8 +5,9 @@ import { MetricBar } from '@/components/shared/metric-bar'
 import { ModelAvatar } from '@/components/shared/model-avatar'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
-import { COST_UNIT_SHORT } from '@/config/labels'
+import { costUnitShort } from '@/config/labels'
 import { formatDuration, formatScore, formatUsd } from '@/lib/format'
+import { tr, useI18n } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 import type { Benchmark, ScoreRow } from '@/lib/types'
 
@@ -18,6 +19,7 @@ interface LeaderboardTableProps {
 }
 
 export function LeaderboardTable({ benchmark, rows, color, className }: LeaderboardTableProps) {
+  const { locale } = useI18n()
   const hasDeltas = rows.some((row) => row.is_new || row.delta != null || row.rank_delta != null)
   const hasCost = rows.some((row) => row.cost_usd != null)
   const hasDuration = rows.some((row) => row.duration_seconds != null)
@@ -27,13 +29,13 @@ export function LeaderboardTable({ benchmark, rows, color, className }: Leaderbo
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead className="w-[64px]">排名</TableHead>
-            <TableHead>模型</TableHead>
-            <TableHead className="w-[172px]">得分</TableHead>
-            {hasDeltas && <TableHead className="hidden w-[110px] lg:table-cell">变化</TableHead>}
-            {hasCost && <TableHead className="hidden w-[136px] md:table-cell">成本</TableHead>}
-            {hasDuration && <TableHead className="hidden w-[96px] xl:table-cell">耗时</TableHead>}
-            <TableHead className="hidden w-[168px] lg:table-cell">配置</TableHead>
+            <TableHead className="w-[64px]">{tr('排名', 'Rank')}</TableHead>
+            <TableHead>{tr('模型', 'Model')}</TableHead>
+            <TableHead className="w-[172px]">{tr('得分', 'Score')}</TableHead>
+            {hasDeltas && <TableHead className="hidden w-[110px] lg:table-cell">{tr('变化', 'Change')}</TableHead>}
+            {hasCost && <TableHead className="hidden w-[136px] md:table-cell">{tr('成本', 'Cost')}</TableHead>}
+            {hasDuration && <TableHead className="hidden w-[96px] xl:table-cell">{tr('耗时', 'Latency')}</TableHead>}
+            <TableHead className="hidden w-[168px] lg:table-cell">{tr('配置', 'Config')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -64,7 +66,7 @@ export function LeaderboardTable({ benchmark, rows, color, className }: Leaderbo
                         {row.model_name}
                       </Link>
                       <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
-                        <span className="truncate">{row.organization ?? '未知机构'}</span>
+                        <span className="truncate">{row.organization ?? tr('未知机构', 'Unknown lab')}</span>
                         {(row.effort || row.harness) && (
                           <span className="sm:hidden">
                             {[row.effort, row.harness].filter(Boolean).join(' · ')}
@@ -77,7 +79,7 @@ export function LeaderboardTable({ benchmark, rows, color, className }: Leaderbo
                         {row.cost_usd != null && (
                           <span className="tnum">
                             {formatUsd(row.cost_usd)}
-                            <span className="opacity-70"> {COST_UNIT_SHORT[row.cost_unit ?? ''] ?? ''}</span>
+                            <span className="opacity-70"> {costUnitShort(row.cost_unit ?? '', locale)}</span>
                           </span>
                         )}
                         {hasDeltas && (
@@ -111,7 +113,7 @@ export function LeaderboardTable({ benchmark, rows, color, className }: Leaderbo
                       <div className="tnum flex items-baseline gap-1 text-[13px] font-medium whitespace-nowrap">
                         {formatUsd(row.cost_usd)}
                         <span className="text-[10px] font-normal text-muted-foreground">
-                          {COST_UNIT_SHORT[row.cost_unit ?? ''] ?? ''}
+                          {costUnitShort(row.cost_unit ?? '', locale)}
                         </span>
                       </div>
                     ) : (
